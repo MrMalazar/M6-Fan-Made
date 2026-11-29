@@ -88,8 +88,10 @@ export const ABILITA_ASSORBITE = Object.freeze({
 
 /**
  * I nomi delle Sfere, per riconoscere i tratti dei PNG maghi scritti a mano
- * («Forze», tre dadi): il tratto resta un caso a dadi e in più accende il
- * Dominio nella Magick del nemico. Italiano e inglese, come nei file di lingua.
+ * («Forze», tre dadi): il tratto accende il Dominio nella Magick del nemico,
+ * e i suoi dadi restano nel registro fra gli oggetti tolti. Italiano e
+ * inglese, come nei file di lingua. Il nome può portare un segno davanti e
+ * i pallini in coda («⊕ Spirito 3»): si guarda la parola che resta.
  */
 export const NOMI_SFERE = Object.freeze({
   correspondence: Object.freeze(["Corrispondenza", "Correspondence"]),
@@ -102,6 +104,18 @@ export const NOMI_SFERE = Object.freeze({
   spirit: Object.freeze(["Spirito", "Spirit"]),
   time: Object.freeze(["Tempo", "Time"])
 });
+
+/**
+ * I nomi che da soli non dicono se sono una Sfera: «Forza» è l'Attributo, ma
+ * nel mondo di Milano i PNG delle Case portano «Forza 3» per le Forze. Un
+ * tratto così accende il Dominio solo se porta il segno della Sfera
+ * d'affinità davanti, o se sulla stessa scheda c'è un'altra Sfera scritta
+ * per bene. Da solo resta un caso a dadi.
+ */
+export const NOMI_DUBBI = Object.freeze({ forces: Object.freeze(["Forza"]) });
+
+/** Il segno che nel mondo del modulo sta davanti alla Sfera d'affinità di un PNG («⊕ Spirito 3»). */
+export const SEGNO_AFFINITA = "⊕";
 
 /**
  * Le barre dei segnalini: l'attributo di prima e il nostro. La Salute ha la

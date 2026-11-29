@@ -60,10 +60,10 @@ assert.deepEqual(primo.compendi, { "wod5e.macros": { folder: "a" }, "m6.mage-pre
 // Il rapporto.
 assert.deepEqual(primo.rapporto.portati.map((voce) => [voce.nome, voce.da, voce.a]), [["Ada", "mortal", "mago"], ["Sgherro", "spc", "png"], ["Via - Nome", "spc", "png"], ["Anziano", "vampire", "mago"]]);
 assert.deepEqual(primo.rapporto.assorbite, [
-  { di: "Ada", voci: [{ nome: "Mischia (armi)", pallini: 2 }, { nome: "Furtività", pallini: 1 }] },
-  { di: "Anziano", voci: [{ nome: "Intimidire", pallini: 4 }] }
+  { id: "mago000000000001", di: "Ada", voci: [{ nome: "Mischia (armi)", pallini: 2 }, { nome: "Furtività", pallini: 1 }] },
+  { id: "vamp000000000001", di: "Anziano", voci: [{ nome: "Intimidire", pallini: 4 }] }
 ]);
-assert.deepEqual(primo.rapporto.condizioni, [{ di: "Ada", nome: "Mano fasciata", dadi: [{ dadi: -2, tiri: ["physical"] }] }]);
+assert.deepEqual(primo.rapporto.condizioni, [{ id: "mago000000000001", oggetto: "ogg0000000000003", di: "Ada", nome: "Mano fasciata", dadi: [{ dadi: -2, tiri: ["physical"] }] }]);
 assert.deepEqual(primo.rapporto.casi.find((voce) => voce.di === "Via - Nome").nomi, ["Intimidire", "Guardia del corpo"]);
 assert.deepEqual(primo.rapporto.domini.find((voce) => voce.di === "Via - Nome").sfere, ["forces", "mind"]);
 assert.ok(primo.rapporto.scarti.some((voce) => voce.di === "Anziano" && voce.nome === "Dominazione" && voce.tipo === "power"));
@@ -175,6 +175,20 @@ assert.equal(mondo.pacchi[0].voci[0].fonte.flags.m6.formula.sfera, "forces");
   assert.equal(contiDi(coiGiri).actors, 4);
   assert.equal(contiDi(coiGiri).scenes, 1);
   assert.deepEqual(coiGiri.scarti.map((voce) => voce.nome).slice(-1), ["Scorta"]);
+}
+
+// Due schede con lo stesso nome (una vecchia da cancellare accanto a quella buona) restano due voci nel rapporto,
+// anche dopo due giri: le distingue l'id.
+{
+  const doppio = mondoDelModulo();
+  const gemella = structuredClone(doppio.raccolte.actors[0].fonte);
+  gemella._id = "mago000000000002";
+  doppio.raccolte.actors.push({ fonte: gemella, invalido: true });
+  const piano = pianoDelPassaggio(doppio, { quando: "2026-11-29" });
+  const unito = unisciRapporti(piano.rapporto, piano.rapporto);
+  assert.equal(unito.portati.filter((voce) => voce.nome === "Ada").length, 2, "due Ada portate");
+  assert.equal(unito.assorbite.filter((voce) => voce.di === "Ada").length, 2);
+  assert.deepEqual(unito.portati.filter((voce) => voce.nome === "Ada").map((voce) => voce.id), ["mago000000000001", "mago000000000002"]);
 }
 
 // Un mondo nato col sistema: niente da fare.

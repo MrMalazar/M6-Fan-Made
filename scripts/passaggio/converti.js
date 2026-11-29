@@ -25,10 +25,12 @@ import {
   IMMAGINE_ATTORE,
   IMMAGINE_OGGETTO,
   IMMAGINI_VECCHIE,
+  NOMI_DUBBI,
   NOMI_SFERE,
   NUOVO,
   REGISTRO,
   RESTO,
+  SEGNO_AFFINITA,
   TESTI,
   TIPI_ATTORE,
   TIPI_OGGETTO,
@@ -287,11 +289,22 @@ export function restoDelSistema(vecchio, tipoPrima, tipoDopo) {
   return pota(resto);
 }
 
-/** La Sfera che un nome scritto a mano indica, o "". */
-export function sferaDalNome(nome) {
-  const pulito = String(nome ?? "").trim().toLocaleLowerCase("it");
+/** La parola di un nome scritto a mano, senza il segno davanti e senza i pallini in coda: «⊕ Spirito 3» è «spirito». */
+function parolaDelNome(nome) {
+  return String(nome ?? "").toLocaleLowerCase("it").replace(/^[^\p{L}]+/u, "").replace(/[^\p{L}]+$/u, "");
+}
+
+/**
+ * La Sfera che un nome scritto a mano indica, o "". Un nome dubbio (la
+ * tavola NOMI_DUBBI: «Forza») vale solo col segno dell'affinità davanti, o
+ * se chi chiama sa che sulla scheda ci sono altre Sfere (`conAltre`).
+ */
+export function sferaDalNome(nome, { conAltre = false } = {}) {
+  const pulito = parolaDelNome(nome);
   if (!pulito) return "";
   for (const [id, nomi] of Object.entries(NOMI_SFERE)) if (nomi.some((voce) => voce.toLocaleLowerCase("it") === pulito)) return id;
+  if (!conAltre && !String(nome ?? "").trimStart().startsWith(SEGNO_AFFINITA)) return "";
+  for (const [id, nomi] of Object.entries(NOMI_DUBBI)) if (nomi.some((voce) => voce.toLocaleLowerCase("it") === pulito)) return id;
   return "";
 }
 
@@ -375,6 +388,8 @@ function passaOggetti(oggetti, { tipo, condizioniVecchie = false, casiPrima = {}
   const giaTolte = new Set((Array.isArray(registroPrima.condizioni) ? registroPrima.condizioni : []).map((voce) => voce?._id));
   const segnati = new Set(Array.isArray(registroPrima.daTogliere) ? registroPrima.daTogliere : []);
   let posto = prossimoPosto(casiPrima);
+  // Un nome dubbio («Forza») è una Sfera solo accanto a un'altra Sfera scritta per bene sulla stessa scheda.
+  const conAltre = tipo === "png" && (Array.isArray(oggetti) ? oggetti : []).some((voce) => voce?.type === TIPO_TRATTO && !voce._tombstone && sferaDalNome(voce.name));
   for (const fonte of Array.isArray(oggetti) ? oggetti : []) {
     if (!fonte || typeof fonte !== "object" || fonte._tombstone) {
       tenuti.push(fonte);
@@ -388,9 +403,9 @@ function passaOggetti(oggetti, { tipo, condizioniVecchie = false, casiPrima = {}
       if (giaScritti.has(fonte._id)) continue;
       scarti.push(scarto);
       if (tipo === "png" && fonte.type === TIPO_TRATTO) {
-        const sfera = sferaDalNome(fonte.name);
-        if (sfera) domini.push(sfera);
-        else casi[`tratto_${fonte._id}`] = { nome: String(fonte.name ?? ""), campo: "", dadi: intero(fonte.system?.dice), skill: "", sort: posto++ };
+        const sfera = sferaDalNome(fonte.name, { conAltre });
+        if (!sfera) casi[`tratto_${fonte._id}`] = { nome: String(fonte.name ?? ""), campo: "", dadi: intero(fonte.system?.dice), skill: "", sort: posto++ };
+        else if (!domini.includes(sfera)) domini.push(sfera);
       }
       continue;
     }
@@ -582,7 +597,7 @@ export function convertiScena(fonte, tipi = () => null, { inCorso = false, soloP
       const scheda = tipi(segnalino?.actorId) ?? {};
       const esito = convertiSegnalino(segnalino, { tipo: scheda.dopo ?? "", tipoPrima: scheda.prima ?? "", inCorso, soloPreparare });
       if (esito.rifai) rifai.push({ id: segnalino?._id, nome: String(segnalino?.name ?? "") });
-      if (Object.values(esito.note).some((voce) => Array.isArray(voce) && voce.length)) note.push({ segnalino: String(segnalino?.name ?? ""), ...esito.note });
+      if (Object.values(esito.note).some((voce) => Array.isArray(voce) && voce.length)) note.push({ segnalino: String(segnalino?.name ?? ""), id: segnalino?._id, ...esito.note });
       return esito.dati;
     });
   }

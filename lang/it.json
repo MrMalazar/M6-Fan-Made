@@ -3345,6 +3345,8 @@
         "png": "PNG",
         "trait": "Tratto a dadi",
         "power": "Potere",
+        "gift": "Dono",
+        "perk": "Beneficio",
         "customRoll": "Tiro su misura"
       },
       "Sezioni": {

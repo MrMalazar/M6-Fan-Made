@@ -172,6 +172,17 @@ assert.equal(restoDelSistema({ biography: "<p></p>", exp: { value: 0, max: 0 }, 
 assert.equal(sferaDalNome(" FORZE "), "forces");
 assert.equal(sferaDalNome("Prime"), "prime");
 assert.equal(sferaDalNome("Forza"), "");
+// Come sono scritte nel mondo di Milano: il segno dell'affinità davanti, i pallini in coda.
+assert.equal(sferaDalNome("⊕ Spirito 3"), "spirit");
+assert.equal(sferaDalNome("Corrispondenza 3"), "correspondence");
+assert.equal(sferaDalNome("Mente •••"), "mind");
+assert.equal(sferaDalNome("Reame: Time 2"), "", "un nome che contiene una Sfera non è una Sfera");
+assert.equal(sferaDalNome("Tempo libero 2"), "");
+// «Forza» è l'Attributo: è la Sfera solo col segno davanti, o accanto a un'altra Sfera sulla stessa scheda.
+assert.equal(sferaDalNome("Forza 3"), "");
+assert.equal(sferaDalNome("⊕ Forza 3"), "forces");
+assert.equal(sferaDalNome("Forza 3", { conAltre: true }), "forces");
+assert.equal(sferaDalNome("Glamour 5", { conAltre: true }), "");
 
 // ------------------------------------------------------------------ i nemici
 {
@@ -237,6 +248,29 @@ assert.equal(sferaDalNome("Forza"), "");
   const finito = applicaTogli(applicaAggiornamento(GERARCHIA, "Actor", applicato, giro2.cambia), giro2.togli);
   assert.deepEqual(Object.keys(finito.flags.m6.nemico.casi), ["assorbita_intimidation", "tratto_ogg0000000000023"], "i casi non si raddoppiano");
   assert.deepEqual(aggiornamento("Actor", finito, convertiAttore(finito, { togliSubito: true }).dati), { cambia: null, togli: [] });
+  // I PNG delle Case nel mondo di Milano: «⊕ Spirito 3» e «Forza 3». Accanto a una Sfera scritta per bene
+  // «Forza» è le Forze; da sola resta un caso a dadi, e la scheda non diventa di un Risvegliato.
+  {
+    const casa = pngDiPrima();
+    casa.items = [
+      { _id: "ogg0000000000031", name: "Forza 3", type: "trait", system: { dice: 3 }, flags: {}, effects: [] },
+      { _id: "ogg0000000000032", name: "⊕ Corrispondenza 3", type: "trait", system: { dice: 3 }, flags: {}, effects: [] },
+      { _id: "ogg0000000000033", name: "⊕ Corrispondenza 3", type: "trait", system: { dice: 3 }, flags: {}, effects: [] }
+    ];
+    casa.system.exceptionaldicepools = {};
+    const delleCase = convertiAttore(casa, { togliSubito: true });
+    assert.deepEqual(delleCase.note.domini, ["forces", "correspondence"], "una Sfera scritta due volte si accende una volta");
+    assert.deepEqual(delleCase.dati.flags.m6.nemico, { magick: { on: true, domini: { forces: true, correspondence: true } }, natura: "risvegliato" });
+    assert.deepEqual(delleCase.note.casi, []);
+    assert.deepEqual(delleCase.dati.flags.m6.passaggio.oggetti.map((voce) => [voce.name, voce.system.dice]), [["Forza 3", 3], ["⊕ Corrispondenza 3", 3], ["⊕ Corrispondenza 3", 3]], "i dadi restano nel registro");
+    const sola = pngDiPrima();
+    sola.items = [{ _id: "ogg0000000000034", name: "Forza 3", type: "trait", system: { dice: 3 }, flags: {}, effects: [] }];
+    sola.system.exceptionaldicepools = {};
+    const daSola = convertiAttore(sola, { togliSubito: true });
+    assert.deepEqual(daSola.note.domini, []);
+    assert.deepEqual(daSola.note.casi, ["Forza 3"]);
+    assert.equal(daSola.dati.flags.m6.nemico.magick, undefined);
+  }
   // Chi può, fa tutto in un giro solo (una scheda già aperta, o portata da fuori).
   const subito = convertiAttore(pngDiPrima(), { togliSubito: true });
   assert.equal(subito.dati.items.length, 1);
@@ -284,7 +318,7 @@ assert.equal(sferaDalNome("Forza"), "");
   assert.equal(nuovo.items[0].img, "icons/svg/item-bag.svg");
   assert.deepEqual(nuovo.flags.m6.nemico, { fazione: "Scritta sul segnalino", casi: { tratto_ogg0000000000042: { nome: "Scorta", campo: "", dadi: 4, skill: "", sort: 1 } } });
   assert.deepEqual(nuovo.flags.m6.passaggio, { resto: { health: { superficial: 3 } }, oggetti: [{ _id: "ogg0000000000042", name: "Scorta", type: "trait", img: "systems/wod5e/assets/icons/items/item-default.svg", system: { dice: 4 } }] });
-  assert.deepEqual(note, [{ segnalino: "Via - Nome", scarti: nuovo.flags.m6.passaggio.oggetti, condizioni: [], casi: ["Scorta"], domini: [] }]);
+  assert.deepEqual(note, [{ segnalino: "Via - Nome", id: "segn000000000002", scarti: nuovo.flags.m6.passaggio.oggetti, condizioni: [], casi: ["Scorta"], domini: [] }]);
   // L'aggiornamento tocca i segnalini ma non il delta da rifare, e non c'è niente da togliere dentro.
   const { cambia, togli } = aggiornamento("Scene", prima, dati);
   assert.deepEqual(Object.keys(cambia), ["tokens"]);

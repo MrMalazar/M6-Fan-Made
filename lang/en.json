@@ -3345,6 +3345,8 @@
         "png": "NPC",
         "trait": "Dice trait",
         "power": "Power",
+        "gift": "Gift",
+        "perk": "Perk",
         "customRoll": "Custom roll"
       },
       "Sezioni": {

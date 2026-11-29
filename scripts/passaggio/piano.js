@@ -56,14 +56,20 @@ function operazione({ raccolta, documento, pacco = "", fonte, dopo, invalido = f
   return { raccolta, documento, pacco, id: fonte._id, nome: String(dopo?.name ?? fonte?.name ?? ""), invalido: Boolean(invalido), cambia, togli, rifai };
 }
 
-/** Le voci del rapporto che vengono dalle note di una scheda o di un segnalino. */
-function annota(rapporto, di, note) {
-  if (note.assorbite?.length) rapporto.assorbite.push({ di, voci: note.assorbite.map((voce) => ({ nome: voce.nome, pallini: voce.pallini })) });
-  for (const scarto of note.scarti ?? []) rapporto.scarti.push({ di, nome: String(scarto.name ?? ""), tipo: String(scarto.type ?? ""), dadi: Math.trunc(Number(scarto.system?.dice) || 0) });
-  for (const condizione of note.condizioni ?? []) rapporto.condizioni.push({ di, nome: String(condizione.name ?? ""), dadi: (condizione.dadi ?? []).map((voce) => ({ dadi: voce.dadi, tiri: voce.tiri })) });
-  if (note.casi?.length) rapporto.casi.push({ di, nomi: note.casi });
-  if (note.domini?.length) rapporto.domini.push({ di, sfere: note.domini });
-  if (note.testi) rapporto.testi.push({ di, testi: note.testi });
+/**
+ * Le voci del rapporto che vengono dalle note di una scheda o di un
+ * segnalino. `id` dice di quale documento sono: due schede con lo stesso
+ * nome restano due voci, e la stessa voce detta in due giri resta una. Un
+ * oggetto tolto porta anche il suo id: due poteri con lo stesso nome sulla
+ * stessa scheda sono due righe.
+ */
+function annota(rapporto, di, note, id) {
+  if (note.assorbite?.length) rapporto.assorbite.push({ id, di, voci: note.assorbite.map((voce) => ({ nome: voce.nome, pallini: voce.pallini })) });
+  for (const scarto of note.scarti ?? []) rapporto.scarti.push({ id, oggetto: scarto._id, di, nome: String(scarto.name ?? ""), tipo: String(scarto.type ?? ""), dadi: Math.trunc(Number(scarto.system?.dice) || 0) });
+  for (const condizione of note.condizioni ?? []) rapporto.condizioni.push({ id, oggetto: condizione._id, di, nome: String(condizione.name ?? ""), dadi: (condizione.dadi ?? []).map((voce) => ({ dadi: voce.dadi, tiri: voce.tiri })) });
+  if (note.casi?.length) rapporto.casi.push({ id, di, nomi: note.casi });
+  if (note.domini?.length) rapporto.domini.push({ id, di, sfere: note.domini });
+  if (note.testi) rapporto.testi.push({ id, di, testi: note.testi });
 }
 
 /**
@@ -85,8 +91,8 @@ function passaScheda(piano, { raccolta, pacco = "", fonte, invalido: comeLaDaFou
   // Una scheda che Foundry non apre ancora non si può svuotare: gli oggetti da togliere aspettano il giro dopo.
   if (invalido && esito.togli.length) piano.aspettano = true;
   piano.operazioni.push(op);
-  if (esito.note.portato) piano.rapporto.portati.push({ nome, da: esito.note.da, a: esito.note.a, pacco });
-  annota(piano.rapporto, nome, esito.note);
+  if (esito.note.portato) piano.rapporto.portati.push({ id: fonte?._id, nome, da: esito.note.da, a: esito.note.a, pacco });
+  annota(piano.rapporto, nome, esito.note, fonte?._id);
 }
 
 /**
@@ -107,7 +113,7 @@ function passaScena(piano, { raccolta, pacco = "", fonte, invalido }, tipi, { in
   for (const nota of piena.note) {
     const di = `${nota.segnalino} (${String(fonte?.name ?? "")})`;
     piano.rapporto.segnalini.push(di);
-    annota(piano.rapporto, di, nota);
+    annota(piano.rapporto, di, nota, `${fonte?._id}.${nota.id}`);
   }
   if (schedeIntere) {
     piano.operazioni.push({ ...op, riscrivi: true });
