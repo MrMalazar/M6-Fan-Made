@@ -69,7 +69,7 @@ riprende da dove era alla prossima entrata del Narratore.
 | Tiri salvati in chat | Si leggono con la carta del sistema. I dadi usciti non cambiano |
 | Abilità che il sistema non ha più | Finiscono nel rapporto coi loro pallini, da travasare a mano |
 | Condizioni scritte a mano coi dadi in meno | Tolte ai Maghi e scritte nel rapporto. Nel sistema quei dadi pesano sul tiro, e una Condizione vecchia comincerebbe a contare da sola |
-| Tratti a dadi di un PNG | Casi della scheda del nemico. Un tratto col nome di una Sfera accende il Dominio |
+| Tratti a dadi di un PNG | Casi della scheda del nemico. Un tratto col nome di una Sfera accende il Dominio, anche scritto col segno davanti e i pallini in coda, come «⊕ Spirito 3». «Forza» resta l'Attributo. Vale per le Forze solo con quel segno, o accanto a un'altra Sfera sulla stessa scheda |
 | Oggetti di un tipo che il sistema non ha, come poteri e tiri su misura | Tolti dalle schede. Nome e dati restano nel registro della scheda |
 | Barre dei segnalini sulla Salute di wod5e | Sulla Salute del sistema. Le altre barre di wod5e si spengono |
 
