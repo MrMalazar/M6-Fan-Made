@@ -217,11 +217,14 @@ const dopo = registraUso({}, conoscoRiga);
 assert.deepEqual(dopo, { r2: { sessione: 1 } });
 assert.deepEqual(puoUsare(conoscoRiga, { usi: dopo, quintessence: 5 }).motivo, "usi");
 // Il Sistema: chi non ha la Quintessenza paga il potere in Paradosso, punto per punto; il costo non si spezza.
-assert.deepEqual([puoUsare(pronto, { usi: {}, quintessence: 1 }).ok, puoUsare(pronto, { usi: {}, quintessence: 1 }).paga], [true, "paradosso"]);
+// Il potere si paga in Paradosso solo col Primordio (Blue, 1/12): senza, e senza Quintessenza, non si usa.
+assert.deepEqual([puoUsare(pronto, { usi: {}, quintessence: 1, primordio: true }).ok, puoUsare(pronto, { usi: {}, quintessence: 1, primordio: true }).paga], [true, "paradosso"]);
+assert.deepEqual([puoUsare(pronto, { usi: {}, quintessence: 1 }).ok, puoUsare(pronto, { usi: {}, quintessence: 1 }).motivo], [false, "quintessenza"]);
 assert.deepEqual([puoUsare(pronto, { usi: {}, quintessence: 2 }).ok, puoUsare(pronto, { usi: {}, quintessence: 2 }).paga], [true, "quintessenza"]);
-assert.deepEqual(pagamentoDelPotere(2, 1), { costo: 2, inParadosso: true, quintessenza: 0, paradosso: 2 });
-assert.deepEqual(pagamentoDelPotere(2, 2), { costo: 2, inParadosso: false, quintessenza: 2, paradosso: 0 });
-assert.deepEqual(pagamentoDelPotere(0, 0), { costo: 0, inParadosso: false, quintessenza: 0, paradosso: 0 }, "senza costo niente da pagare");
+assert.deepEqual(pagamentoDelPotere(2, 1, { primordio: true }), { costo: 2, inParadosso: true, manca: false, quintessenza: 0, paradosso: 2 });
+assert.deepEqual(pagamentoDelPotere(2, 1), { costo: 2, inParadosso: false, manca: true, quintessenza: 0, paradosso: 0 }, "senza il Primordio non si paga in Paradosso");
+assert.deepEqual(pagamentoDelPotere(2, 2), { costo: 2, inParadosso: false, manca: false, quintessenza: 2, paradosso: 0 });
+assert.deepEqual(pagamentoDelPotere(0, 0), { costo: 0, inParadosso: false, manca: false, quintessenza: 0, paradosso: 0 }, "senza costo niente da pagare");
 assert.deepEqual([cartaPotere(pronto, { spent: 2, inParadosso: true }).inParadosso, cartaPotere(pronto, { spent: 2 }).inParadosso, cartaPotere(pronto, { spent: 0, inParadosso: true }).inParadosso], [true, false, false]);
 // Senza periodo contato la bandiera non cambia.
 assert.deepEqual(registraUso(dopo, pronto), dopo);
@@ -304,7 +307,7 @@ console.log("poteri, tasto Usa: ok");
 
   const riga = (id, sphere, scelta = "") => ({ ...normalizzaPotere(id, { ...nuovoPotere(sphere, POTERI.find((power) => power.id === id)), scelta }), id: `riga-${id}` });
 
-  // Appoggio: la Potenza non conta fino a 4 (l'eccedenza conta), solo nella Magick.
+  // Appoggio: l'Intensità non conta fino a 4 (l'eccedenza conta), solo nella Magick.
   const appoggio = riga("appoggio", "forces");
   assert.deepEqual(variantiDelPotere(appoggio), { passivo: true, attivo: false });
   assert.equal(tiroDelPotere(appoggio), "magick");

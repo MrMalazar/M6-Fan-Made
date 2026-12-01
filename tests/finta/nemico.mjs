@@ -169,10 +169,10 @@ assert.deepEqual([daQualcheParte.nome, daQualcheParte.grado, daQualcheParte.sfer
 assert.ok(daQualcheParte.attivo.voci[0].testo.startsWith("Ti chiudi in una piega dello spazio") && daQualcheParte.passivo.voci[0].testo.startsWith("Sei sempre un po' altrove"));
 assert.equal(c.magick.dominiTesto, "Forze, Mente");
 // La soglia si conta sugli Ambiti con l'Areté del nemico (il Sistema). Suggestionare e Cancellare sono scritti prima
-// del 29/9, con l'Impatto, che non conta: resta l'Epicità 1 con un Ambito a 1. La Scarica: la Potenza 3 fa da base, e
+// del 29/9, con l'Impatto, che non conta: resta l'Epicità 1 con un Ambito a 1. La Scarica: l'Intensità 3 fa da base, e
 // la Portata 2 con Areté 2 non aggiunge niente.
 assert.deepEqual(c.magick.effetti.map((e) => [e.nome, e.soglia, e.resisteTesto, e.daLabel, e.comeLabel, e.sfera?.id]), [["Suggestionare", 1, "Fermezza + Autocontrollo", "Grimorio", "Accidentale", "mind"], ["Cancellare", 1, "Fermezza + Autocontrollo", "Grimorio", "Accidentale", "mind"], ["Scarica del guanto", 3, "", "a mano", "Volgare", "forces"]]);
-assert.equal(c.magick.effetti[2].danni, 3, "tre dadi dei danni: la Potenza 3");
+assert.equal(c.magick.effetti[2].danni, 3, "tre dadi dei danni: l'Intensità 3");
 assert.equal(N.resistenzaTesto({ attribute: "resolve", skill: "composure" }, { attributi: { resolve: "Fermezza", composure: "Autocontrollo" } }), "Fermezza + Autocontrollo", "un secondo Attributo senza prefisso si legge fra gli Attributi");
 assert.deepEqual(c.oggettiGruppi.map((g) => [g.id, g.righe.map((r) => r.name)]), [["weapon", ["Pistola"]], ["armor", ["Tessuto balistico"]], ["gear", ["Manette"]]]);
 assert.equal(c.oggetti.weapon[0].nota, "crea Spara");
@@ -228,7 +228,8 @@ conTutti(gioco, [
   'data-action="nemicoAzioneApri" data-azione="arma:w1" aria-expanded="true"', "<b>Spara</b>", ">Pistola</span>",
   '<span class="m6-nemico-dato">danno <b>4</b></span>',
   'm6-nemico-tira stretto" data-action="nemicoAzioneTira" data-azione="arma:w1"',
-  "<p>danno 4 · Un tiro di pistola</p>", "tira Mira",
+  "<p>danno 4 · Un tiro di pistola</p>", "agisce con Mira · ci si difende con Schivare", 'data-action="nemicoAzioneAgguato" data-azione="arma:w1"',
+  '<div class="m6-nemico-difese">', 'title="Manda l\'azione in chat: il nemico non tira,',
   'm6-nemico-usa on" data-action="nemicoAzioneUsa" data-azione="z3"', ">Attivo<",
   'data-blocco="magick"', '<h3 class="m6-nemico-titolo">Magick</h3>',
   '<span class="m6-nemico-tenue">Areté</span><b>2</b>', "<span>Tecnomagick</span>",
@@ -252,7 +253,7 @@ conTutti(T.gioco(contesto(actor, items, { aperte: new Set(["effetto:e4"]) })), [
 const scrivi = grigi({ modo: "scrivi" });
 const cs = contesto(scrivi, items, { aperte: new Set(["arma:w1", "z3", "m3", "effetto:e1", "effetto:e2"]), cassetto: "mano", mano: { nome: "Scarica del guanto", cosa: "Una scarica dal guanto colpisce un bersaglio nella stanza.", attribute: "dexterity", skill: "skill:athletics", dominio: "forces", come: "volgare", livelli: { potency: 3, range: 2 }, lenti: {} } });
 assert.deepEqual([cs.modo, cs.scrivi], ["scrivi", true]);
-assert.deepEqual([cs.mano.ambiti.soglia, cs.mano.ambiti.conto, cs.mano.ambiti.danni], [3, "Potenza 3", 3], "la Potenza 3 fa da base; l'Epicità 1 e la Portata 2, con Areté 2, non aggiungono niente; tre dadi dei danni");
+assert.deepEqual([cs.mano.ambiti.soglia, cs.mano.ambiti.conto, cs.mano.ambiti.danni], [3, "Intensità 3", 3], "l'Intensità 3 fa da base; l'Epicità 1 e la Portata 2, con Areté 2, non aggiungono niente; tre dadi dei danni");
 const testaScrivi = T.testa(cs);
 conTutti(testaScrivi, [
   'data-modo="scrivi"', 'data-action="ritrattoCambia"',
@@ -286,7 +287,7 @@ conTutti(giocoScrivi, [
   'name="flags.m6.nemico.magick.effetti.m3.soglia" value="3" min="0" max="10" title="Il conto degli Ambiti con Areté 2: 3. Un altro numero resta scritto a mano."><input type="hidden" name="flags.m6.nemico.magick.effetti.m3.conto" value="3">',
   'm6-nemico-manca" data-action="nemicoMagickApri" data-effetto="m3"', "resistenza</button>",
   'name="flags.m6.nemico.magick.effetti.m3.nome" value="Scarica del guanto"', 'name="flags.m6.nemico.magick.effetti.m3.breve" value="5 danni nella stanza"',
-  'name="flags.m6.nemico.magick.effetti.m3.resiste.attribute"', 'data-action="nemicoMagickTogli" data-effetto="m3"', "Volgare · Ambiti: Portata 2 · Potenza 3 · a mano · dadi dei danni: 3",
+  'name="flags.m6.nemico.magick.effetti.m3.resiste.attribute"', 'data-action="nemicoMagickTogli" data-effetto="m3"', "Volgare · Ambiti: Portata 2 · Intensità 3 · a mano · dadi dei danni: 3",
   'm6-nemico-aggiungi on" data-action="nemicoCassetto" data-cassetto="mano" aria-expanded="true"',
   'm6-nemico-pastiglia on" data-action="nemicoCassettoVia" data-cassetto="mano" aria-pressed="true"', 'data-action="nemicoCassettoVia" data-cassetto="grimorio" aria-pressed="false"',
   'data-mano="nome" value="Scarica del guanto"',
@@ -294,7 +295,7 @@ conTutti(giocoScrivi, [
   'data-action="nemicoLente" data-scope="potency"', 'm6-nemico-ambito alto" data-scope="potency"',
   'class="on" data-action="nemicoAmbito" data-scope="potency" data-level="3"', 'class="" data-action="nemicoAmbito" data-scope="potency" data-level="4"',
   'm6-nemico-ambito base" data-scope="epic"', 'class="on" data-action="nemicoAmbito" data-scope="epic" data-level="1"',
-  '<b class="m6-nemico-grande">3</b>', "Potenza 3 · dadi dei danni: 3",
+  '<b class="m6-nemico-grande">3</b>', "Intensità 3 · dadi dei danni: 3",
   'data-action="nemicoManoAggiungi"',
   'data-action="nemicoEffettoCatalogo"', 'data-action="nemicoEffettoTogli" data-effetto="e2"', "Togli il potere"
 ], "gioco, Scrivi");

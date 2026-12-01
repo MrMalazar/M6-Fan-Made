@@ -42,7 +42,7 @@ assert.equal(renderRollSymbols([]), "");
 const symbolsHtml = renderRollSymbols(symbols, localize);
 assert.match(symbolsHtml, /^<div class="m6-roll-symbols">/);
 assert.match(symbolsHtml, /m6-roll-symbol-sphere" title="Forze"><img src="[^"]*forces\.png" alt="Forze"><\/span>/);
-assert.match(symbolsHtml, /m6-roll-symbol-scope" title="Potenza 2"><i class="fa-solid fa-burst" aria-hidden="true"><\/i><b>2<\/b>/);
+assert.match(symbolsHtml, /m6-roll-symbol-scope" title="Intensità 2"><i class="fa-solid fa-burst" aria-hidden="true"><\/i><b>2<\/b>/);
 assert.match(symbolsHtml, /m6-roll-symbol-arete"[^>]*><img [^>]*arete\.svg[^>]*><b>\+3<\/b>/);
 
 // La scritta grande, in chiaro.
@@ -78,7 +78,7 @@ assert.equal(
   '<details class="m6-roll-card-details"><summary>Dettagli</summary><div class="m6-roll-card">'
   + row("goal", "Obiettivo", "Ferire con un'onda &lt;d'urto&gt;")
   + row("spheres", "Sfere", '<span class="m6-roll-symbol m6-roll-symbol-sphere" title="Forze"><img src="systems/m6/assets/icons/sheet/forces.png" alt="Forze"></span>')
-  + row("scopes", "Ambiti", '<span class="m6-roll-symbol m6-roll-symbol-scope" title="Potenza 2"><i class="fa-solid fa-burst" aria-hidden="true"></i><b>2</b></span>')
+  + row("scopes", "Ambiti", '<span class="m6-roll-symbol m6-roll-symbol-scope" title="Intensità 2"><i class="fa-solid fa-burst" aria-hidden="true"></i><b>2</b></span>')
   + row("threshold", "Soglia", "4")
   + row("prize", "Premio dell'Areté", "+3")
   + row("type", "Tipo", "Accidentale")

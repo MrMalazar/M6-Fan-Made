@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dadiDeiDanni, danniDellaCarta, leggiDanni, LENTE_DANNI, renderDanni, renderDanniButton } from "../scripts/danni.js";
 import { danniMagick } from "../scripts/nemico.js";
 
-// Il dado dei danni (il Sistema, voce Potenza): un dado per livello di Potenza con la lente Danni;
+// Il dado dei danni (il Sistema, voce Intensità): un dado per livello di Intensità con la lente Danni;
 // la vuota non fa danni, la scintilla ne fa 2, la stellina 4. L'Areté non c'entra.
 const dado = (result) => ({ result, active: true });
 
@@ -17,7 +17,7 @@ assert.deepEqual(leggiDanni([dado(1), dado(5)]), { dadi: 2, vuote: 2, scintille:
 assert.equal(leggiDanni([dado(10), dado(10)]).danni, 8, "le stelline dei danni non fanno coppia: 4 l'una");
 assert.equal(leggiDanni([]).danni, 0);
 
-// Il nemico: i dadi dei danni di un suo effetto sono la Potenza, non più l'Areté più la Potenza.
+// Il nemico: i dadi dei danni di un suo effetto sono l'Intensità, non più l'Areté più l'Intensità.
 assert.deepEqual([danniMagick(3), danniMagick(0), danniMagick(12)], [3, 0, 7]);
 
 // Il tasto compare sotto un lancio riuscito che porta dadi dei danni.
@@ -43,7 +43,7 @@ assert.match(html, /magick-scintilla\.svg" alt="2"/);
 assert.match(html, /magick-stellina\.svg" alt="4"/);
 assert.match(html, /<div class="m6-danni-totale"><b>6<\/b><span>danni · dadi 3: scintille 1, stelline 1<\/span><\/div>/);
 assert.doesNotMatch(renderDanni({ titolo: "<b>x</b>", risultati: [] }, localize, format), /<small><b>/, "il titolo non porta codice in chat");
-assert.match(renderDanniButton(3, localize, format), /data-danni="tira" title="Dadi dei danni della Potenza: 3\.[^"]*">Tira i danni <b>3<\/b><\/button>/);
+assert.match(renderDanniButton(3, localize, format), /data-danni="tira" title="Dadi dei danni dell'Intensità: 3\.[^"]*">Tira i danni <b>3<\/b><\/button>/);
 
 // La macchina: la carta del lancio porta i dadi, il tasto è registrato, il nemico li tira dalla sua carta.
 const tiro = readFileSync(new URL("../scripts/tiro-scheda.js", import.meta.url), "utf8");
@@ -56,7 +56,7 @@ for (const lang of ["it", "en"]) {
   const strings = JSON.parse(readFileSync(new URL(`../lang/${lang}.json`, import.meta.url), "utf8")).M6;
   for (const key of ["Titolo", "Tira", "Hint", "Conto", "Applica", "Applicati"]) assert.equal(typeof strings.Danni[key], "string", `${lang} Danni.${key}`);
   for (const key of ["DadiDanni", "DadiDanniCarta", "TiraDanni"]) assert.equal(typeof strings.Nemico[key], "string", `${lang} Nemico.${key}`);
-  assert.equal(strings.Nemico.DanniMagick, undefined, "i danni non sono più l'Areté più la Potenza");
+  assert.equal(strings.Nemico.DanniMagick, undefined, "i danni non sono più l'Areté più l'Intensità");
 }
 
 console.log("Dado dei danni: test passati.");

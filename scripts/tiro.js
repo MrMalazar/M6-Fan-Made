@@ -29,6 +29,14 @@
  * - il premio dell'Areté abbassa la soglia di quant'è l'Areté, quando la
  *   narrazione lo merita e il Narratore dà l'ok: la casella resta, accesa
  *   quando si clicca l'Areté; la soglia di un lancio non scende sotto 1;
+ * - contro chi si difende (Blue, 1/12): quando l'incantesimo è lanciato contro
+ *   un personaggio o un PNG si scrive la sua difesa nella riga «Contro»; la
+ *   soglia è la più alta fra il conto degli Ambiti e quella difesa, intera, e
+ *   il premio non la abbassa: dà tanti dadi in più quant'è l'Areté, fuori dal
+ *   tetto;
+ * - le difese (Blue, 1/12): Animo, Lucidità e Guardia si tirano da sole, due
+ *   Attributi senza Abilità e senza Specializzazione; nel riquadro prendono
+ *   il posto dell'Attributo e dell'Abilità;
  * - un dado riesce sempre dal 6: il dado che riusciva dall'8 è uscito dal
  *   gioco, coi testimoni e con le Condizioni;
  * - un potere solo per lancio: i suoi effetti li applica poteri.js, e il
@@ -50,6 +58,7 @@ import { ambitiDelLancio, normalizeScopeLevels, SCOPE_ALIASES } from "./scopes.j
 import {
   BONUS_MAX,
   contoAmbiti,
+  DIFESE_ORDINE,
   MALUS_DIFFICOLTA_MAX,
   oltreIlMetro,
   RIUSCITA_DA,
@@ -85,6 +94,13 @@ export function emptyTiro() {
     attribute: null,
     skill: null,
     specialty: null,
+    // La difesa che si tira (1/12): "", oppure "animo", "lucidita" o "guardia". Prende il posto di Attributo e Abilità.
+    difesa: "",
+    // Contro chi si difende (1/12): la difesa del bersaglio di un incantesimo, intera; 0 se non c'è nessuno.
+    contro: 0,
+    // Da che cosa ci si difende (1/12): null, oppure l'azione del nemico che ha aperto questo tiro,
+    // { nome, nemico, danno, aggravato, condizione }. La carta del tiro ne dice l'esito.
+    attacco: null,
     traits: [],
     power: null,
     // Il potere vale anche fuori dalla Magick (tappa 3): non accende l'Areté e resta quando si spegne.
@@ -144,6 +160,7 @@ export function toggleArete(tiro) {
     next.prize = false;
     next.spheres = [];
     next.scopes = {};
+    next.contro = 0;
     if (!next.powerAny) next.power = null;
     next.kind = null;
     return next;
@@ -206,7 +223,39 @@ export function pickAttribute(tiro, id) {
   const next = clone(tiro);
   const key = String(id ?? "");
   next.attribute = next.attribute === key ? null : (key || null);
+  if (next.attribute) next.difesa = "";
   return next;
+}
+
+/**
+ * Una difesa (1/12): Animo, Lucidità o Guardia. Si tira da sola, due Attributi
+ * senza Abilità e senza Specializzazione: entra al posto dell'Attributo e
+ * dell'Abilità, e la stessa una seconda volta si toglie.
+ */
+export function pickDifesa(tiro, id) {
+  const next = clone(tiro);
+  const key = DIFESE_ORDINE.includes(String(id ?? "")) ? String(id) : "";
+  if (!key || next.difesa === key) {
+    next.difesa = "";
+    return next;
+  }
+  next.difesa = key;
+  next.attribute = null;
+  next.skill = null;
+  next.specialty = null;
+  return next;
+}
+
+/** Contro chi si difende (1/12): la difesa del bersaglio di un incantesimo, da 0 (nessuno) a 10. Solo nella Magick. */
+export function setContro(tiro, value) {
+  const next = clone(tiro);
+  next.contro = next.arete ? Math.min(count(value), SOGLIA_MAGICK_MAX) : 0;
+  return next;
+}
+
+/** Il meno e il più della riga «Contro». */
+export function bumpContro(tiro, delta) {
+  return setContro(tiro, count(tiro?.contro) + Math.trunc(Number(delta) || 0));
 }
 
 /** L'Abilità è una (chiave `skill:id` o `custom:id`); cambiarla azzera la Specializzazione. */
@@ -220,6 +269,7 @@ export function pickSkill(tiro, key) {
   }
   next.skill = value;
   next.specialty = null;
+  next.difesa = "";
   return next;
 }
 
@@ -235,6 +285,7 @@ export function pickSpecialty(tiro, skillKey, name) {
   }
   next.skill = key;
   next.specialty = value;
+  next.difesa = "";
   return next;
 }
 
@@ -435,6 +486,8 @@ export function removePill(tiro, pill) {
     case "sphere": return toggleSphere(tiro, pill.id);
     case "scope": return setScope(tiro, pill.id, 0);
     case "attribute": return pickAttribute(tiro, pill.id);
+    case "difesa": return pickDifesa(tiro, pill.id);
+    case "contro": return setContro(tiro, 0);
     case "skill": return pickSkill(tiro, pill.id);
     case "specialty": return pickSpecialty(tiro, pill.skill, pill.id);
     case "trait": return toggleTrait(tiro, pill.id);
@@ -458,6 +511,7 @@ export function tiroSize(tiro) {
     + (tiro?.spheres?.length ?? 0)
     + Object.keys(tiro?.scopes ?? {}).length
     + (tiro?.attribute ? 1 : 0)
+    + (tiro?.difesa ? 1 : 0)
     + (tiro?.skill ? 1 : 0)
     + (tiro?.specialty ? 1 : 0)
     + (tiro?.traits?.length ?? 0)
@@ -470,7 +524,7 @@ export function tiroSize(tiro) {
  * Tratti. `names` dice come si chiama ogni pezzo e quanto vale:
  * { arete: {label, value}, spheres: {id: label}, scopes: {id: label},
  *   attributes: {id: {label, value}}, skills: {key: {label, value}},
- *   power: {id: label}, traits: {id: {label, value}} }.
+ *   difese: {id: {label, value}}, power: {id: label}, traits: {id: {label, value}} }.
  * Torna [{ kind, id, label, value?, level?, skill? }].
  */
 export function pillsOf(tiro, names = {}) {
@@ -492,6 +546,9 @@ export function pillsOf(tiro, names = {}) {
   }
   if (tiro?.attribute) {
     pills.push({ kind: "attribute", id: tiro.attribute, ...name(names.attributes, tiro.attribute) });
+  }
+  if (tiro?.difesa) {
+    pills.push({ kind: "difesa", id: tiro.difesa, ...name(names.difese, tiro.difesa) });
   }
   if (tiro?.skill) {
     pills.push({ kind: "skill", id: tiro.skill, ...name(names.skills, tiro.skill) });
@@ -523,7 +580,7 @@ export function quintessenceDice(requested, { available = 0, extra = 0 } = {}) {
 
 /**
  * La lettura di «non conta sino al livello N» (tappa 3): i livelli fino a
- * N non contano, sopra N conta l'eccedenza (Potenza 5 con N 4 vale 1).
+ * N non contano, sopra N conta l'eccedenza (Intensità 5 con N 4 vale 1).
  * L'altra lettura (sopra N l'Ambito conta per intero) aspetta il verdetto
  * di Blue: qui si cambia in un punto solo.
  */
@@ -533,8 +590,9 @@ export function livelloContato(level, free) {
 
 /**
  * Il conto del tiro composto. Prende lo stato e i numeri della scheda:
- * arete, attributeValue, skillValue, traitDice (la somma dei Tratti scelti),
- * harmony, bussola (l'effetto di bussola.js: `dadi`, +2 a favore o −2
+ * arete, attributeValue, skillValue, difesaValue (la somma dei due Attributi
+ * della difesa scelta, che prende il posto di Attributo e Abilità), traitDice
+ * (la somma dei Tratti scelti), harmony, bussola (l'effetto di bussola.js: `dadi`, +2 a favore o −2
  * contro, e `difficolta`, −1 o +1), quintessenceAvailable, power (il
  * potere scelto, per i suoi effetti) e powerCtx (quello che le sue condizioni
  * chiedono: Sfere conosciute, poteri per Sfera, Salute sotto metà).
@@ -552,6 +610,7 @@ export function contoTiro(tiro, {
   arete = 0,
   attributeValue = 0,
   skillValue = 0,
+  difesaValue = 0,
   traitDice = 0,
   harmony = 0,
   bussola = null,
@@ -563,7 +622,9 @@ export function contoTiro(tiro, {
 } = {}) {
   const magick = isMagick(tiro);
   const areteValue = count(arete);
-  const specialtyDice = tiro?.skill && tiro?.specialty ? SKILL_SPECIALTY_DICE : 0;
+  // Una difesa si tira senza Abilità e senza Specializzazione (1/12).
+  const inDifesa = Boolean(tiro?.difesa);
+  const specialtyDice = !inDifesa && tiro?.skill && tiro?.specialty ? SKILL_SPECIALTY_DICE : 0;
   // La Bussola (la scala del 16/11): a favore i dadi stanno fuori dal tetto; contro si tolgono, senza
   // tetto, come i dadi in meno. La sua difficoltà (−1 o +1) sta anche lei fuori dal tetto.
   const bussolaDadi = Math.trunc(Number(bussola?.dadi) || 0);
@@ -587,7 +648,12 @@ export function contoTiro(tiro, {
   const formulaAttiva = magick && Boolean(formula?.attiva);
   const prizeBase = magick && tiro?.prize && !formulaAttiva ? calculateAretePrize(areteValue) : 0;
   const powered = applyPotere({ threshold: 0, dice: 0, difficulty: null, prize: prizeBase }, power, ctx);
-  const prize = magick ? count(powered.prize) : 0;
+  // Contro chi si difende (1/12): la difesa del bersaglio, intera. Lì il premio non abbassa la
+  // soglia: dà tanti dadi in più quant'è l'Areté, fuori dal tetto.
+  const contro = magick ? Math.min(count(tiro?.contro), SOGLIA_MAGICK_MAX) : 0;
+  const prizeValue = magick ? count(powered.prize) : 0;
+  const prize = contro > 0 ? 0 : prizeValue;
+  const prizeDice = contro > 0 ? prizeValue : 0;
 
   // Dentro il tetto dei +3: l'Armonia e i dadi dati al tavolo, poi la Quintessenza (Blue, 15/11).
   // La Quintessenza dà dadi nei lanci di Magick; in un tiro di Abilità solo col potere che lo dice.
@@ -596,10 +662,11 @@ export function contoTiro(tiro, {
   const formulaDice = formulaAttiva ? Math.min(count(formula?.dadi), Math.max(BONUS_MAX - extra, 0)) : 0;
   const quintessenceAllowed = magick || Boolean(powered.quintessenceOnSkills);
   const quintessence = quintessenceAllowed ? quintessenceDice(tiro?.quintessence, { available: quintessenceAvailable, extra: extra + formulaDice }) : 0;
-  // Fuori dal tetto: la Specializzazione, la Bussola e i Vantaggi, che arrivano a 5 (in meno non hanno tetto).
+  // Fuori dal tetto: la Specializzazione, la Bussola, i Vantaggi, che arrivano a 5 (in meno non hanno
+  // tetto), e il premio dell'Areté quando è in dadi.
   const vantaggi = Math.min(Math.trunc(Number(traitDice) || 0), VANTAGGI_MAX);
-  const traits = count(attributeValue) + count(skillValue);
-  const bonus = extra + formulaDice + quintessence + vantaggi + specialtyDice + bussolaDice;
+  const traits = inDifesa ? count(difesaValue) : count(attributeValue) + count(skillValue);
+  const bonus = extra + formulaDice + quintessence + vantaggi + specialtyDice + bussolaDice + prizeDice;
   const riserva = Math.max(traits + bonus, 0);
   // Il potere, finché il catalogo non passa al Sistema: i suoi dadi, e la soglia che spostava girata in dadi.
   const powerDice = count(powered.dice) - Math.trunc(Number(powered.thresholdDelta) || 0);
@@ -625,10 +692,10 @@ export function contoTiro(tiro, {
   const sogliaMano = manual ? Math.trunc(Number(tiro.soglia) || 0) : 0;
   const scopeThreshold = magick ? contoAmbiti(scopeLevels, areteValue).soglia : 0;
   const lancio = magick
-    ? sogliaMagick({ ambiti: countedLevels, arete: areteValue, premio: prize, mano: sogliaMano, bussola: bussolaDifficolta })
+    ? sogliaMagick({ ambiti: countedLevels, arete: areteValue, premio: prizeValue, mano: sogliaMano, bussola: bussolaDifficolta, difesa: contro })
     : null;
   // La soglia senza la mano del Narratore: serve a chi deve dire di quanto la si è spostata.
-  const sogliaSenzaMano = magick ? Math.max(sogliaMagick({ ambiti: countedLevels, arete: areteValue, premio: prize, bussola: bussolaDifficolta }).soglia, SOGLIA_MIN) : 0;
+  const sogliaSenzaMano = magick ? Math.max(sogliaMagick({ ambiti: countedLevels, arete: areteValue, premio: prizeValue, bussola: bussolaDifficolta, difesa: contro }).soglia, SOGLIA_MIN) : 0;
   // Il conto degli Ambiti col potere dentro, prima della difficoltà a mano e del premio.
   const computed = lancio ? Math.min(lancio.grezzo, SOGLIA_MAGICK_MAX) : 0;
   const difficulty = magick
@@ -661,7 +728,12 @@ export function contoTiro(tiro, {
     // I dadi che si tirano: tutta la riserva. La soglia non ne toglie.
     pool: dadi,
     scopeThreshold,
+    // Il premio dell'Areté: `prize` è quanto toglie alla soglia; contro chi si difende vale zero, e il
+    // premio sta in `prizeDice`, i dadi in più. `contro` è la difesa del bersaglio.
     prize,
+    prizeDice,
+    contro,
+    difesa: inDifesa ? String(tiro.difesa) : "",
     computed,
     manual,
     sogliaMano,

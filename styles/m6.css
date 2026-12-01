@@ -6637,7 +6637,7 @@
   box-shadow: 0 0 5px var(--mage-rosso, #b5433c);
 }
 
-/* Il tasto dei danni (il Sistema): i dadi dei danni della Potenza, sotto il lancio riuscito. */
+/* Il tasto dei danni (il Sistema): i dadi dei danni dell'Intensità, sotto il lancio riuscito. */
 .m6-roll-actions > .m6-danni-button {
   background: rgb(143 209 154 / 14%);
   border-color: #6fbf66;
@@ -6704,18 +6704,7 @@
   font-size: 12.5px;
 }
 
-/* I due tasti dell'Ustione, del solo Narratore: Brucia (rosso), Prende per sé (viola). */
-.m6-roll-actions > .m6-ustione-brucia {
-  background: rgb(224 90 90 / 18%);
-  border-color: #e05a5a;
-  color: #f1dcd8;
-}
-
-.m6-roll-actions > .m6-ustione-brucia:hover:not(:disabled) {
-  border-color: #ff7a7a;
-  box-shadow: 0 0 5px #e05a5a;
-}
-
+/* Il tasto di riserva dell'Ustione, del solo Narratore: «Prende l'Ustione», in viola. */
 .m6-roll-actions > .m6-ustione-narratore {
   background: rgb(126 87 194 / 18%);
   border-color: #7e57c2;
@@ -20708,4 +20697,132 @@
 
 .m6.m6w.actor.sheet.m6-chiara .m6-tiro-paga-tasto.paradosso.acceso {
   color: #FAF0F0;
+}
+
+/* Le difese (1/12): Animo, Lucidità e Guardia in una riga sola sotto gli
+   Attributi, col nome e il valore, che è calcolato. Scelta, la difesa sta
+   nel Tiro al posto di Attributo e Abilità. */
+.m6.m6w.actor.sheet .m6-difese {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.m6.m6w.actor.sheet .m6-difesa {
+  align-items: center;
+  background: var(--mage-riga-fondo);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: none;
+  color: var(--mage-testo);
+  cursor: pointer;
+  display: flex;
+  font-size: 0.86rem;
+  font-weight: 600;
+  gap: 4px;
+  justify-content: space-between;
+  line-height: 1.1;
+  min-height: 26px;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+.m6.m6w.actor.sheet .m6-difesa > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m6.m6w.actor.sheet .m6-difesa > b {
+  color: var(--mage-oro);
+  font-size: 1rem;
+}
+
+.m6.m6w.actor.sheet .m6-difesa:hover {
+  background: var(--mage-riga-sorvolo);
+  box-shadow: none;
+  color: var(--mage-oro);
+}
+
+.m6.m6w.actor.sheet .m6-difesa:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.m6.m6w.actor.sheet .m6-difesa.scelta {
+  background: var(--mage-viola);
+  border-color: var(--mage-viola-chiaro);
+  color: var(--mage-scelta-testo);
+}
+
+.m6.m6w.actor.sheet .m6-difesa.scelta > b {
+  color: var(--mage-scelta-testo);
+}
+
+.m6.m6w.actor.sheet.m6-chiara .m6-difesa {
+  border-color: #E0D5B8;
+}
+
+.m6.m6w.actor.sheet.m6-chiara .m6-difesa > b,
+.m6.m6w.actor.sheet.m6-chiara .m6-difesa:hover {
+  color: #8A6D2F;
+}
+
+.m6.m6w.actor.sheet.m6-chiara .m6-difesa.scelta {
+  border-color: #282051;
+}
+
+.m6.m6w.actor.sheet.m6-chiara .m6-difesa.scelta > b {
+  color: var(--mage-scelta-testo);
+}
+
+/* Le tre difese del nemico (1/12), sotto le riserve: la soglia per chi agisce
+   contro di lui e, fra parentesi, il valore intero contro gli incantesimi. */
+.m6.m6w.actor.sheet.m6-nemico .m6-nemico-difese {
+  align-items: baseline;
+  color: var(--mage-tenue);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  gap: 4px 10px;
+  padding: 2px 4px;
+}
+
+.m6.m6w.actor.sheet.m6-nemico .m6-nemico-difese > span:first-child {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.m6.m6w.actor.sheet.m6-nemico .m6-nemico-difese small {
+  opacity: 0.75;
+}
+
+/* L'agguato: il tasto piccolo nella riga aperta di un'azione, per quando tira il Narratore. */
+.m6.m6w.actor.sheet.m6-nemico .m6-nemico-agguato {
+  align-items: center;
+  align-self: flex-start;
+  background: transparent;
+  border: 1px solid rgb(152 119 43 / 40%);
+  border-radius: 6px;
+  color: var(--mage-tenue);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.74rem;
+  gap: 5px;
+  line-height: 1.2;
+  min-height: 0;
+  padding: 2px 8px;
+  width: auto;
+}
+
+.m6.m6w.actor.sheet.m6-nemico .m6-nemico-agguato:hover {
+  box-shadow: none;
+  color: var(--mage-oro);
+}
+
+/* La difesa che tiene, sulla carta del tiro di chi si è difeso. */
+.chat-message .m6-nemico-esito.difeso {
+  font-weight: 600;
 }

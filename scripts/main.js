@@ -221,7 +221,7 @@ Hooks.once("init", () => {
   registerIndulgere();
   registerSaggezza();
   registerPrezzo();
-  // Il dado dei danni (il Sistema): il tasto sotto i lanci riusciti con la Potenza in Danni, e la carta dei danni.
+  // Il dado dei danni (il Sistema): il tasto sotto i lanci riusciti con l'Intensità in Danni, e la carta dei danni.
   registerDanni();
   // Gli avanzamenti delle Formule (il Sistema): il tasto sotto il lancio di una Formula fallito.
   registerAvanzamenti();

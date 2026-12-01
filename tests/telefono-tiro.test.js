@@ -10,6 +10,8 @@ assert.equal(hasSoglia(tiro), true);
 // Senza soglia il tiro resta senza: sarà il tiro della scheda a dire che manca.
 assert.equal(hasSoglia(tiroDallaScelta({ attributo: "dexterity", abilita: "athletics" })), false);
 assert.deepEqual([tiroDallaScelta({}).attribute, tiroDallaScelta({}).skill], [null, null]);
+// Una difesa (1/12) si tira da sola, al posto di Attributo e Abilità.
+assert.deepEqual([tiroDallaScelta({ difesa: "guardia", soglia: 2 }).difesa, tiroDallaScelta({ difesa: "guardia", soglia: 2 }).attribute, tiroDallaScelta({ difesa: "guardia", soglia: 2 }).soglia], ["guardia", null, 2]);
 // La soglia sta nei limiti del tiro di Abilità.
 assert.equal(tiroDallaScelta({ attributo: "wits", abilita: "awareness", soglia: 12 }).soglia, 7);
 

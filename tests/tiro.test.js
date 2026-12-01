@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
+  bumpContro,
   bumpSoglia,
   clearTiro,
   contoTiro,
@@ -11,6 +13,7 @@ import {
   livelloContato,
   loadSpell,
   pickAttribute,
+  pickDifesa,
   pickPower,
   pickSkill,
   pickSpecialty,
@@ -18,6 +21,7 @@ import {
   powerSphere,
   quintessenceDice,
   removePill,
+  setContro,
   setDadi,
   setSoglia,
   setExtra,
@@ -152,7 +156,7 @@ assert.deepEqual(clearTiro(), emptyTiro());
 const names = {
   arete: { label: "Areté", value: 4 },
   spheres: { forces: "Forze" },
-  scopes: { potency: "Potenza" },
+  scopes: { potency: "Intensità" },
   attributes: { dexterity: { label: "Destrezza", value: 4 } },
   skills: { "skill:occult": { label: "Velo", value: 5 } },
   power: { "forces-1-2": "Forze 1 · 2" },
@@ -160,7 +164,7 @@ const names = {
 };
 const pills = pillsOf(tiro, names);
 assert.deepEqual(pills.map((pill) => pill.kind), ["arete", "sphere", "scope", "attribute", "skill", "specialty", "power", "trait"]);
-assert.deepEqual(pills.map((pill) => pill.label), ["Areté", "Forze", "Potenza", "Destrezza", "Velo", "rituali", "Forze 1 · 2", "Occhio di lince"]);
+assert.deepEqual(pills.map((pill) => pill.label), ["Areté", "Forze", "Intensità", "Destrezza", "Velo", "rituali", "Forze 1 · 2", "Occhio di lince"]);
 assert.equal(pills[2].level, 4);
 assert.equal(pills[3].value, 4);
 assert.equal(pills[5].value, 1, "la Specializzazione vale un dado");
@@ -178,7 +182,7 @@ assert.equal(quintessenceDice(5, { available: 9, extra: 3 }), 0);
 
 // Il conto (il Sistema, 14/11): si tira tutta la riserva, e la soglia sono i successi che servono.
 // La soglia della Magick è l'Ambito più alto, Epicità compresa, più 1 per ogni altro Ambito sopra
-// l'Areté: Potenza 4, Portata 3, Bersagli 1 ed Epicità 1 con Areté 2 fanno 4 + 1 (la Portata) = 5.
+// l'Areté: Intensità 4, Portata 3, Bersagli 1 ed Epicità 1 con Areté 2 fanno 4 + 1 (la Portata) = 5.
 // Le Sfere non contano; il premio dell'Areté abbassa la soglia di quant'è l'Areté.
 let magick = toggleArete(vuoto);
 magick = toggleSphere(magick, "forces");
@@ -335,13 +339,13 @@ assert.deepEqual([setDadi(magick, 2).dadi, setDadi(magick, -3).dadi, setDadi(mag
   assert.equal(livelloContato(5, 4), 1);
   assert.equal(livelloContato(3, 4), 0);
 
-  // Appoggio: Potenza 5 e Portata 2. Senza il potere il conto è 5 (la Potenza; Portata ed Epicità non passano
-  // l'Areté 2). Col potere la Potenza conta 1 sopra il 4: il più alto diventa la Portata, e il conto è 2.
+  // Appoggio: Intensità 5 e Portata 2. Senza il potere il conto è 5 (l'Intensità; Portata ed Epicità non passano
+  // l'Areté 2). Col potere l'Intensità conta 1 sopra il 4: il più alto diventa la Portata, e il conto è 2.
   const appoggio = { id: "r-appoggio", sphere: "forces", name: "Appoggio", effects: [{ on: "freeScope", scope: "potency", value: 4, nota: "leva" }] };
   const conAppoggio = contoTiro(setScope(setScope(pickPower(pulita, "r-appoggio", "forces"), "potency", 5), "range", 2), { ...numeri, power: appoggio });
   assert.deepEqual([conAppoggio.scopeThreshold, conAppoggio.computed, conAppoggio.prize, conAppoggio.powerNotes[0].scope], [5, 2, 2, "potency"]);
 
-  // Voce dell'Avatar: il premio doppio abbassa la soglia del doppio; il conto resta 6 (la Potenza), la soglia 2.
+  // Voce dell'Avatar: il premio doppio abbassa la soglia del doppio; il conto resta 6 (l'Intensità), la soglia 2.
   const voce = { id: "r-voce", sphere: "spirit", name: "Voce", effects: [{ mode: "attivo", on: "prizeDouble", nota: "doppio" }] };
   const conVoce = contoTiro(setScope(pickPower(pulita, "r-voce", "spirit"), "potency", 6), { ...numeri, power: voce });
   assert.deepEqual([conVoce.prize, conVoce.computed, conVoce.difficulty, conVoce.powerActive], [4, 6, 2, true]);
@@ -371,10 +375,10 @@ assert.deepEqual([setDadi(magick, 2).dadi, setDadi(magick, -3).dadi, setDadi(mag
   // La variante «attivo» arriva nell'id: la riga la spezza, il conto la passa agli effetti.
   const casa = { id: "r-casa", sphere: "forces", name: "Casa", scelta: "potency", effects: [{ on: "freeScope", scope: "scelta", value: { from: "poteri" }, nota: "fino ai poteri" }, { mode: "attivo", on: "freeScope", scope: "scelta", value: 7, nota: "tutto" }] };
   const tiroCasa = setScope(pickPower(pulita, "r-casa", "forces"), "potency", 6);
-  assert.equal(contoTiro(tiroCasa, { ...numeri, power: casa, powerCtx: { poteriConti: { forces: 2 } } }).computed, 6 - 2, "la Potenza 6 conta dal 2 in su: 4, e l'Epicità 1 non aggiunge");
+  assert.equal(contoTiro(tiroCasa, { ...numeri, power: casa, powerCtx: { poteriConti: { forces: 2 } } }).computed, 6 - 2, "l'Intensità 6 conta dal 2 in su: 4, e l'Epicità 1 non aggiunge");
   const tiroCasaAttiva = setScope(pickPower(pulita, "r-casa#attivo", "forces"), "potency", 6);
   const conCasaAttiva = contoTiro(tiroCasaAttiva, { ...numeri, power: casa, powerCtx: { poteriConti: { forces: 2 } } });
-  assert.deepEqual([conCasaAttiva.computed, conCasaAttiva.powerActive], [1, true], "la Potenza non conta, l'Epicità sì");
+  assert.deepEqual([conCasaAttiva.computed, conCasaAttiva.powerActive], [1, true], "l'Intensità non conta, l'Epicità sì");
   assert.equal(pillsOf(tiroCasaAttiva, names).find((pill) => pill.kind === "power").id, "r-casa#attivo", "la pillola porta l'id con la variante");
 }
 
@@ -416,4 +420,85 @@ console.log("tiro: ok");
   assert.deepEqual([caricato.spell, caricato.spellData.name, caricato.spheres, caricato.scopes, caricato.arete, caricato.kind], ["formula:danneggiare", "Danneggiare", ["forces"], { potency: 3 }, true, null]);
   assert.equal(emptyTiro().spellData, null);
   assert.equal(removePill(caricato, { kind: "spell", id: "formula:danneggiare" }).spellData, null);
+}
+
+// Le difese (1/12): Animo, Lucidità e Guardia si tirano da sole, due Attributi senza Abilità.
+{
+  const animo = pickDifesa(emptyTiro(), "animo");
+  assert.equal(animo.difesa, "animo");
+  assert.equal(tiroSize(animo), 1);
+  assert.equal(pickDifesa(animo, "animo").difesa, "", "la stessa difesa una seconda volta si toglie");
+  assert.equal(pickDifesa(emptyTiro(), "boh").difesa, "", "una difesa che non c'è non entra");
+  // Entra al posto dell'Attributo e dell'Abilità, e loro la tolgono.
+  const dopo = pickDifesa(pickSpecialty(pickAttribute(emptyTiro(), "dexterity"), "skill:athletics", "Parkour"), "guardia");
+  assert.deepEqual([dopo.attribute, dopo.skill, dopo.specialty, dopo.difesa], [null, null, null, "guardia"]);
+  assert.equal(pickAttribute(dopo, "wits").difesa, "");
+  assert.equal(pickSkill(dopo, "skill:athletics").difesa, "");
+  assert.equal(pickSpecialty(dopo, "skill:athletics", "Parkour").difesa, "");
+  // Il conto: la riserva è la somma dei due Attributi; niente dado della Specializzazione.
+  const tiro = setSoglia(pickDifesa(emptyTiro(), "lucidita"), 2);
+  const conto = contoTiro(tiro, { difesaValue: 5, attributeValue: 9, skillValue: 9 });
+  assert.deepEqual([conto.traits, conto.pool, conto.difficulty, conto.specialtyDice, conto.difesa], [5, 5, 2, 0, "lucidita"]);
+  assert.deepEqual(pillsOf(tiro, { difese: { lucidita: { label: "Lucidità", value: 5 } } }), [{ kind: "difesa", id: "lucidita", label: "Lucidità", value: 5 }]);
+  assert.equal(removePill(tiro, { kind: "difesa", id: "lucidita" }).difesa, "");
+  assert.equal(clearTiro().difesa, "");
+}
+
+// Contro chi si difende (1/12): la soglia è la più alta fra gli Ambiti e la difesa, intera; il premio dà dadi.
+{
+  // I tre buttafuori di Marco: Intensità 4, Epicità 3, Bersagli 2, Areté 2. La soglia degli Ambiti è 5.
+  let lancio = toggleArete(emptyTiro());
+  lancio = setScope(setScope(setScope(lancio, "epic", 3), "targets", 2), "potency", 4);
+  lancio = pickSkill(pickAttribute(lancio, "intelligence"), "skill:academics");
+  const numeri = { arete: 2, attributeValue: 3, skillValue: 3 };
+  const libero = contoTiro(lancio, numeri);
+  assert.deepEqual([libero.difficulty, libero.prize, libero.prizeDice, libero.pool, libero.contro], [3, 2, 0, 6, 0], "senza bersaglio il premio abbassa la soglia");
+  // La riserva Fisica 4 dei buttafuori sta sotto: la soglia resta 5, e il premio dà 2 dadi in più.
+  const contro = contoTiro(setContro(lancio, 4), numeri);
+  assert.deepEqual([contro.difficulty, contro.prize, contro.prizeDice, contro.pool, contro.contro], [5, 0, 2, 8, 4]);
+  // Una difesa più alta degli Ambiti fa la soglia.
+  assert.equal(contoTiro(setContro(lancio, 7), numeri).difficulty, 7);
+  // Senza premio: niente dadi, e la soglia è la stessa.
+  const senza = contoTiro(setContro(togglePrize(lancio), 4), numeri);
+  assert.deepEqual([senza.difficulty, senza.prizeDice, senza.pool], [5, 0, 6]);
+  // I dadi del premio stanno fuori dal tetto dei +3.
+  assert.equal(contoTiro(setExtra(setContro(lancio, 4), 3), numeri).pool, 11);
+  // Il meno e il più, il tetto a 10, e la riga che si toglie.
+  assert.equal(bumpContro(lancio, 1).contro, 1);
+  assert.equal(bumpContro(setContro(lancio, 10), 1).contro, 10);
+  assert.equal(bumpContro(lancio, -1).contro, 0);
+  assert.equal(removePill(setContro(lancio, 6), { kind: "contro", id: "contro" }).contro, 0);
+  // Solo nella Magick: in un tiro di Abilità non c'è, e spegnere l'Areté lo toglie.
+  assert.equal(setContro(emptyTiro(), 5).contro, 0);
+  assert.equal(toggleArete(setContro(lancio, 5)).contro, 0);
+}
+
+// Da che cosa ci si difende (1/12): il tiro vuoto non porta nessuna azione; quella di un nemico la mette «Difenditi».
+assert.equal(emptyTiro().attacco, null);
+{
+  const leggi = (percorso) => readFileSync(new URL(`../${percorso}`, import.meta.url), "utf8");
+  // La scheda: le tre difese sotto gli Attributi, un tasto l'una, e i due gesti registrati.
+  const attributi = leggi("templates/actor/parts/stat-attributi.hbs");
+  assert.match(attributi, /\{\{#each difese as \|difesa\|\}\}\s*<button type="button" class="m6-difesa\{\{#if difesa\.chosen\}\} scelta\{\{\/if\}\}" data-action="tiroDifesa" data-difesa="\{\{difesa\.id\}\}"/);
+  assert.match(attributi, /data-action="tiroAttribute" data-attribute="\{\{attribute\.id\}\}" aria-pressed="\{\{attribute\.chosen\}\}" title="\{\{attribute\.hint\}\}"/, "il sorvolo dell'Attributo dice il ruolo");
+  const scheda = leggi("scripts/sheets/mage-actor-sheet.js");
+  assert.match(scheda, /tiroDifesa: onTiroDifesa,\s*tiroContro: onTiroContro,/);
+  assert.match(scheda, /context\.difese = DIFESE_ORDINE\.map\(\(id\) => \(\{/);
+  // Il riquadro del Tiro: nella Soglia una riga può avere il meno e il più (Contro).
+  const riquadro = leggi("templates/actor/parts/stat-tiro.hbs");
+  assert.equal(riquadro.split('data-action="{{voce.stepper.action}}" data-delta="-1"').length - 1, 2, "il passo sta nella Riserva e nella Soglia");
+  // La difesa da un'azione viaggia col tiro e finisce sulla carta, che ne dice l'esito.
+  const tiroScheda = leggi("scripts/tiro-scheda.js");
+  assert.match(tiroScheda, /export async function caricaResistenza\(sheet, \{ soglia = 0, attribute = "", skill = "", difesa = "", attacco = null \} = \{\}\)/);
+  assert.match(tiroScheda, /\.\.\.\(tiro\.attacco \? \{ difesaDa: \{ \.\.\.tiro\.attacco, applicato: false \} \} : \{\}\)/);
+  assert.match(tiroScheda, /export function valoreDellaDifesa\(actor, modo\)/);
+  // Le parole delle difese ci sono nelle due lingue.
+  for (const lingua of ["it", "en"]) {
+    const parole = JSON.parse(leggi(`lang/${lingua}.json`)).M6;
+    for (const id of ["animo", "lucidita", "guardia", "schivare", "parare"]) assert.equal(typeof parole.Difese[id], "string", `${lingua} Difese.${id}`);
+    for (const id of ["animo", "lucidita", "guardia"]) assert.equal(typeof parole.Difese.Hint[id], "string", `${lingua} Difese.Hint.${id}`);
+    for (const id of ["potenza", "finezza", "resistenza"]) assert.equal(typeof parole.Ruoli.Hint[id], "string", `${lingua} Ruoli.Hint.${id}`);
+    for (const id of ["colpo", "schivare", "animo", "lucidita", "guardia"]) assert.equal(typeof parole.Nemico.DifeseAzione[id], "string", `${lingua} Nemico.DifeseAzione.${id}`);
+    for (const chiave of ["KindDifesa", "Contro", "ControHint", "ControNota", "DifesaDaNota"]) assert.equal(typeof parole.Tiro[chiave], "string", `${lingua} Tiro.${chiave}`);
+  }
 }

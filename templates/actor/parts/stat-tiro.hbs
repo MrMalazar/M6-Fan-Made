@@ -6,7 +6,9 @@
      nella scheda, il nome, il valore e la × che compare al sorvolo. Nella
      Magick la Soglia mostra sempre i sei Ambiti: il simbolo, la lettura del
      livello scelto e il livello, spenti a zero; sotto, il premio dell'Areté
-     con la sua spunta. In fondo a ogni colonna un numero solo, il totale,
+     con la sua spunta, e «Contro» (1/12): la difesa di chi si difende
+     dall'incantesimo, col meno e il più; scritta, il premio passa nella
+     Riserva, perché lì dà dadi. In fondo a ogni colonna un numero solo, il totale,
      col meno e il più: è lui che si cambia a mano, e la matita dice di
      quanto. Dal Sistema (14/11) la Riserva sono i dadi che si tirano, tutti,
      e la Soglia i successi che servono. Sotto, in una riga, i dadi che si
@@ -76,7 +78,15 @@
                             {{#if voce.check}}<input type="checkbox" class="m6-tiro-spunta" data-action="{{voce.check.action}}" data-condizione="{{voce.id}}" {{#if voce.check.on}}checked{{/if}} aria-label="{{voce.name}}">{{/if}}
                             {{#if voce.img}}<img class="m6-tiro-voce-icona{{#if voce.disc}} m6-sfera-sigillo{{/if}}" src="{{voce.img}}" alt="">{{else if voce.fa}}<i class="{{voce.fa}} m6-tiro-voce-icona" aria-hidden="true"></i>{{else}}<span class="m6-tiro-voce-icona vuota" aria-hidden="true"></span>{{/if}}
                             <span class="m6-tiro-voce-nome">{{voce.name}}</span>
-                            <b class="m6-tiro-voce-valore">{{voce.value}}</b>
+                            {{#if voce.stepper}}
+                                <span class="m6-tiro-passo">
+                                    <button type="button" data-action="{{voce.stepper.action}}" data-delta="-1" aria-label="{{voce.name}} −1" {{#if voce.stepper.min}}disabled{{/if}}><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                                    <b class="m6-tiro-campo">{{voce.stepper.value}}</b>
+                                    <button type="button" data-action="{{voce.stepper.action}}" data-delta="1" aria-label="{{voce.name}} +1" {{#if voce.stepper.max}}disabled{{/if}}><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                                </span>
+                            {{else}}
+                                <b class="m6-tiro-voce-valore">{{voce.value}}</b>
+                            {{/if}}
                             {{#if voce.via}}<button type="button" class="m6-tiro-via" data-action="tiroPill" data-kind="{{voce.kind}}" data-id="{{voce.id}}" title="{{localize 'M6.Tiro.PillolaVia'}}" aria-label="{{localize 'M6.Tiro.PillolaVia'}}: {{voce.label}}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>{{/if}}
                         </div>
                     {{/each}}

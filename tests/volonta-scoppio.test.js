@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { burstDamage, paradoxAfterBurst } from "../scripts/paradox-burst.js";
+import { paradoxAfterBurst } from "../scripts/paradox-burst.js";
 import { pickRerollDice, recountCard, renderRerollButton, renderUsed, REROLL_MAX, rerollableDice, systemTotal, tiroDiRiserva, volontaState } from "../scripts/volonta.js";
 import { saluteWithDamage } from "../scripts/salute.js";
 import { getMagickBalance, getParadoxFloor } from "../scripts/magick-balance.js";
 
-// Lo Scoppio: danni pari alla soglia, ogni due 10 un aggravato, la Ruota scarica.
-assert.deepEqual(burstDamage({ eyes: 0, tens: 0, threshold: 5 }), { total: 0, pa: 0, ps: 0 });
-assert.deepEqual(burstDamage({ eyes: 1, tens: 0, threshold: 4 }), { total: 4, pa: 0, ps: 4 });
-assert.deepEqual(burstDamage({ eyes: 3, tens: 2, threshold: 4 }), { total: 4, pa: 1, ps: 3 });
-assert.deepEqual(burstDamage({ eyes: 4, tens: 4, threshold: 1 }), { total: 1, pa: 1, ps: 0 });
+// Lo Scoppio (il Sistema, 1/12): l'Ustione la prende il Narratore, e la Ruota si scarica di altrettanto, fino al pavimento.
 assert.equal(paradoxAfterBurst(6, 4, 0), 2);
 assert.equal(paradoxAfterBurst(6, 9, 3), 3);
 assert.equal(paradoxAfterBurst(2, 0, 0), 2);

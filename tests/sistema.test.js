@@ -13,15 +13,25 @@ import {
   dadiRitirabili,
   dadiRossi,
   dannoDelColpo,
+  difesa,
+  difese,
+  DIFESE,
+  DIFESE_FISICHE,
+  difeseDelNemico,
   esito,
+  esitoDellaDifesa,
   faccia,
   leggiRossi,
+  meta,
+  MODI_DIFESA,
   oltreIlMetro,
   paradossoDelLancio,
   prezzoAmmesso,
   PX_ARETE,
   quintessenzaDelSacrificio,
+  riesceSenzaTiro,
   RITIRO_MAX,
+  RUOLI_ATTRIBUTI,
   SCALA_DIFFICOLTA,
   SOGLIA_MAGICK_MAX,
   sogliaAbilita,
@@ -105,12 +115,54 @@ assert.deepEqual(condizioniSulTiro([2]), { dadi: 0, dimezza: true, fallisce: fal
 assert.deepEqual(condizioniSulTiro([3]), { dadi: 0, dimezza: false, fallisce: true });
 assert.deepEqual(condizioniSulTiro(["lieve", "lieve", 1]), { dadi: -4, dimezza: false, fallisce: false });
 
-// Il confronto: la soglia fissa è metà della riserva, per eccesso.
+// I ruoli degli Attributi (1/12): in ogni gruppo Potenza, Finezza e Resistenza.
+assert.deepEqual(["strength", "charisma", "intelligence"].map((id) => RUOLI_ATTRIBUTI[id]), ["potenza", "potenza", "potenza"]);
+assert.deepEqual(["dexterity", "manipulation", "wits"].map((id) => RUOLI_ATTRIBUTI[id]), ["finezza", "finezza", "finezza"]);
+assert.deepEqual(["stamina", "composure", "resolve"].map((id) => RUOLI_ATTRIBUTI[id]), ["resistenza", "resistenza", "resistenza"]);
+
+// Le difese (1/12): due Attributi l'una. Marco: Autocontrollo 2, Fermezza 1, Prontezza 3, Destrezza 4.
+{
+  const marco = { composure: 2, resolve: 1, wits: 3, dexterity: 4, strength: 3 };
+  assert.deepEqual(difese(marco), { animo: 3, lucidita: 5, guardia: 7 }, "Animo 3, Lucidità 5, Guardia 7");
+  assert.equal(difesa("animo", marco), 3);
+  assert.equal(difesa("boh", marco), 0);
+  assert.deepEqual(DIFESE.guardia, ["dexterity", "wits"]);
+  assert.deepEqual(DIFESE_FISICHE.schivare, { attribute: "dexterity", skill: "athletics" });
+  assert.deepEqual(DIFESE_FISICHE.parare, { attribute: "dexterity", skill: "brawl" }, "parare è Destrezza più Mischia");
+  assert.deepEqual(MODI_DIFESA, ["animo", "lucidita", "guardia", "schivare", "parare"]);
+  // Le difese di un nemico dalle tre riserve: la più grande fra quelle che c'entrano.
+  assert.deepEqual(difeseDelNemico({ physical: 4, social: 2, mental: 3 }), { animo: 3, lucidita: 3, guardia: 4 });
+  assert.deepEqual(difeseDelNemico({ physical: 2, social: 6, mental: 5 }), { animo: 6, lucidita: 6, guardia: 5 });
+}
+
+// Prendere la metà (1/12): metà della riserva, per eccesso. Marco prende la metà di 8 dadi: 4 successi.
+assert.equal(meta(8), 4);
+assert.equal(meta(5), 3);
+assert.equal(meta(0), 0);
+assert.equal(riesceSenzaTiro(8, 4), true, "la riserva è almeno il doppio della soglia");
+assert.equal(riesceSenzaTiro(7, 4), false);
+
+// Il confronto: per i nemici la soglia è metà della riserva, per eccesso.
 assert.equal(sogliaFissa(5), 3, "con una riserva di 5 dadi la soglia è 3");
 assert.equal(sogliaFissa(4), 2);
 assert.equal(sogliaFissa(0), 1);
-assert.deepEqual(confronto(4, 2), { vince: "agisce", margine: 2 });
-assert.deepEqual(confronto(2, 2), { vince: "pari", margine: 0 });
+assert.deepEqual(confronto(4, 2), { vince: "agisce", margine: 2, pari: false });
+assert.deepEqual(confronto(2, 3), { vince: "resiste", margine: 1, pari: false });
+// A parità vince chi ha l'Attributo più alto; se sono pari anche lì, chi ha cominciato.
+assert.deepEqual(confronto(2, 2, { attributoChiAgisce: 2, attributoChiResiste: 4 }), { vince: "resiste", margine: 0, pari: true });
+assert.deepEqual(confronto(2, 2, { attributoChiAgisce: 3, attributoChiResiste: 3 }), { vince: "agisce", margine: 0, pari: true });
+
+// La difesa dall'azione di un nemico: il buttafuori con riserva Fisica 4 colpisce Marco col manganello.
+// A Marco servono 2 successi; ne fa 1: il colpo passa con margine 1, e fa il danno del manganello più 1.
+{
+  const colpo = esitoDellaDifesa({ successi: 1, soglia: sogliaFissa(4), danno: 2 });
+  assert.equal(colpo.soglia, 2);
+  assert.equal(colpo.difeso, false);
+  assert.equal(colpo.margineNemico, 1);
+  assert.equal(colpo.danno, 3, "il danno dell'arma più il margine");
+  assert.equal(esitoDellaDifesa({ successi: 2, soglia: 2, danno: 2 }).danno, 0, "difeso: niente danno");
+  assert.equal(esitoDellaDifesa({ successi: 0, soglia: 2, danno: 0 }).danno, 0, "un'azione senza danno non ne fa");
+}
 
 // Il conto degli Ambiti, in piccolo: Areté 1, Epicità 2, Precisione 1. Soglia 2.
 {
@@ -121,7 +173,7 @@ assert.deepEqual(confronto(2, 2), { vince: "pari", margine: 0 });
   assert.equal(conto.soglia, 2);
 }
 
-// In grande: Areté 2, Potenza 4, Epicità 3, Bersagli 2. Soglia 5, 3 col premio.
+// In grande: Areté 2, Intensità 4, Epicità 3, Bersagli 2. Soglia 5, 3 col premio.
 {
   const ambiti = [{ id: "epicita", level: 3 }, { id: "bersagli", level: 2 }, { id: "potenza", level: 4 }];
   const conto = contoAmbiti(ambiti, 2);
@@ -130,6 +182,19 @@ assert.deepEqual(confronto(2, 2), { vince: "pari", margine: 0 });
   assert.equal(conto.soglia, 5);
   assert.equal(sogliaMagick({ ambiti, arete: 2 }).soglia, 5);
   assert.equal(sogliaMagick({ ambiti, arete: 2, premio: true }).soglia, 3, "il premio la abbassa di quant'è l'Areté");
+  // Contro chi si difende (1/12): i tre buttafuori hanno riserva Fisica 4 e stanno sotto, la soglia resta 5;
+  // il premio non la abbassa, dà 2 dadi in più.
+  {
+    const contro = sogliaMagick({ ambiti, arete: 2, premio: true, difesa: 4 });
+    assert.equal(contro.soglia, 5, "la più alta fra il conto degli Ambiti e la difesa");
+    assert.equal(contro.premio, 0, "contro qualcuno la soglia non scende");
+    assert.equal(contro.premioDadi, 2, "il premio dà tanti dadi quant'è l'Areté");
+    assert.equal(sogliaMagick({ ambiti, arete: 2, premio: true, difesa: 7 }).soglia, 7, "la difesa conta intera");
+    assert.equal(sogliaMagick({ ambiti, arete: 2, premio: false, difesa: 7 }).premioDadi, 0, "senza premio niente dadi");
+    assert.equal(sogliaMagick({ ambiti, arete: 2, difesa: 14 }).soglia, 10, "nessun lancio va oltre soglia 10");
+    assert.equal(sogliaMagick({ ambiti, arete: 2, difesa: 7, mano: 1 }).soglia, 8, "la difficoltà in più si aggiunge sopra");
+    assert.equal(sogliaMagick({ ambiti, arete: 2, premio: true }).premioDadi, 0, "senza bersaglio il premio resta sulla soglia");
+  }
 }
 
 // Con Areté 3 gli Ambiti a 1, 2 e 3 non aggiungono niente, dal 4 in su aggiungono 1.
@@ -161,7 +226,6 @@ assert.equal(dadiRossi({ paradossoSullaRuota: 4, volgare: false }), 0);
   assert.equal(lettura.obbligo, true, "con un 10 i successi si prendono");
   assert.equal(lettura.successi, 2);
   assert.equal(leggiRossi([3, 6, 8]).contraccolpo, false);
-  assert.equal(leggiRossi([10, 10, 10]).aggravati, 1, "ogni due 10 un danno diventa aggravato");
 }
 {
   // Il giocatore sceglie se prendere i successi dei rossi: se li prende il tiro è paradossale.
@@ -178,11 +242,9 @@ assert.equal(dadiRossi({ paradossoSullaRuota: 4, volgare: false }), 0);
   assert.equal(successiDelLancio(riserva, []).paradossale, false, "senza rossi niente da prendere");
 }
 
-// L'Ustione vale la soglia; sceglie il Narratore; la Ruota si scarica in tutti e due i modi.
-assert.deepEqual(ustione({ soglia: 5, dieci: 2, modo: "brucia", paradosso: 6, permanente: 1 }),
-  { vale: 5, modo: "brucia", superficiali: 4, aggravati: 1, alNarratore: 0, scarica: 5 });
-assert.deepEqual(ustione({ soglia: 5, dieci: 2, modo: "prende", paradosso: 3, permanente: 1 }),
-  { vale: 5, modo: "prende", superficiali: 0, aggravati: 0, alNarratore: 5, scarica: 2 });
+// L'Ustione vale la soglia e la prende il Narratore (1/12); la Ruota si scarica di altrettanto, fin dove ne ha.
+assert.deepEqual(ustione({ soglia: 5, paradosso: 6, permanente: 1 }), { vale: 5, alNarratore: 5, scarica: 5 });
+assert.deepEqual(ustione({ soglia: 5, paradosso: 3, permanente: 1 }), { vale: 5, alNarratore: 5, scarica: 2 }, "il permanente resta");
 
 // Il dado dei danni: la vuota niente, la scintilla 2, la stellina 4.
 assert.equal(contaDanni([3, 6, 10]), 6);

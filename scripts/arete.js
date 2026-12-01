@@ -114,7 +114,7 @@ function levelEntries(entries, max) {
 }
 
 /**
- * La somma dei livelli degli Ambiti (Blue, 16/9): Potenza 4 e Portata 3 fanno
+ * La somma dei livelli degli Ambiti (Blue, 16/9): Intensità 4 e Portata 3 fanno
  * 7, lo 0 non costa, niente tetto. Era la soglia dei lanci fino alla 1.40.0;
  * col Sistema i lanci contano la soglia con sogliaMagick (sistema.js), e la
  * somma resta soltanto per il prezzo degli effetti della Scheda del Paradosso
@@ -243,7 +243,7 @@ function paintReading(out, parts = [], index = 0) {
 /**
  * Le letture per il dialogo: le Sfere dicono il nome del livello
  * (Percepire, Ritoccare, Alterare, Dominare, Rivoluzionare), gli Ambiti la
- * voce della tavola; con l'Areté del personaggio i Danni della Potenza sono
+ * voce della tavola; con l'Areté del personaggio i Danni dell'Intensità sono
  * già sommati (10/9). Torna una funzione (kind, id, level) → parti.
  */
 export function dotReadings(localize = (key) => key, { arete = null } = {}) {

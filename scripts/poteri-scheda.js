@@ -133,7 +133,7 @@ export function preparePoteriPagina(actor, sheet, { localize = (key) => key, loc
     // modifica del Narratore (per tutti) e quella della scheda; il Narratore può cambiare la base.
     const entry = voceDelCatalogo(power);
     const parti = quattroParti(power, { entry, mod: entry ? modDelMondo(entry.id) : null, localize });
-    const usa = usaContesto(power, usi, quintessence, localize);
+    const usa = usaContesto(power, usi, quintessence, localize, { primordio: sphereData.selected.some((sphere) => sphere.id === "prime") });
     return {
       ...power,
       blocchi,
@@ -188,8 +188,8 @@ export function sferePerCatalogo(actor) {
 }
 
 /** Il tasto «Usa» della riga: se si può, quanti usi restano, cosa costa, perché no. */
-export function usaContesto(power, usi = {}, quintessence = 0, localize = (key) => key) {
-  const verdetto = puoUsare(power, { usi, quintessence });
+export function usaContesto(power, usi = {}, quintessence = 0, localize = (key) => key, { primordio = false } = {}) {
+  const verdetto = puoUsare(power, { usi, quintessence, primordio });
   const conto = verdetto.usi;
   const costo = Math.max(Math.trunc(Number(power?.costValue) || 0), 0);
   const parti = [];
@@ -201,11 +201,11 @@ export function usaContesto(power, usi = {}, quintessence = 0, localize = (key) 
     conto,
     costo,
     label: parti.join(" · "),
-    // Senza la Quintessenza il costo sale in Paradosso (il Sistema): il sorvolo lo dice prima del clic.
+    // Senza la Quintessenza, chi ha il Primordio paga in Paradosso (il Sistema): il sorvolo lo dice prima del clic.
     paga: verdetto.paga,
     hint: verdetto.ok
       ? [localize("M6.Poteri.UsaHint"), verdetto.paga === "paradosso" ? localize("M6.Poteri.PagaInParadosso") : ""].filter(Boolean).join(" ")
-      : localize("M6.Poteri.UsiFiniti")
+      : localize(verdetto.motivo === "quintessenza" ? "M6.Poteri.SenzaQuintessenza" : "M6.Poteri.UsiFiniti")
   };
 }
 
@@ -438,12 +438,13 @@ export async function onPotereUsa(event, target) {
     spesa = await chiediSpesa(power, costo, balance.quintessence, localize);
     if (spesa === null) return;
   }
-  const verdetto = puoUsare(power, { usi, quintessence: balance.quintessence, spesa });
+  const primordio = prepareSpheres(actor).selected.some((sphere) => sphere.id === "prime");
+  const verdetto = puoUsare(power, { usi, quintessence: balance.quintessence, spesa, primordio });
   if (!verdetto.ok) {
-    ui.notifications.warn(localize("M6.Poteri.UsiFiniti"));
+    ui.notifications.warn(localize(verdetto.motivo === "quintessenza" ? "M6.Poteri.SenzaQuintessenza" : "M6.Poteri.UsiFiniti"));
     return;
   }
-  // Il costo si paga in Quintessenza; chi non ce l'ha lo paga in Paradosso, punto per punto (il Sistema).
+  // Il costo si paga in Quintessenza; chi non ce l'ha lo paga in Paradosso, punto per punto, solo col Primordio (il Sistema).
   const inParadosso = verdetto.paga === "paradosso" && spesa > 0;
   const dopo = registraUso(usi, power);
   const update = { [`flags.${MODULE_ID}.${POTERI_USI_FLAG}`]: dopo };

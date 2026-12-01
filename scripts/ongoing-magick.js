@@ -100,7 +100,7 @@ export function maintainedEffectRow({ name, vulgar = false, duration = 0, thresh
   };
 }
 
-/** Gli Ambiti della soglia in parole: «Potenza 3, Portata 1», con la lettura scelta se c'è. */
+/** Gli Ambiti della soglia in parole: «Intensità 3, Portata 1», con la lettura scelta se c'è. */
 export function scopesInParole(scopes = {}, localize = (key) => key, readings = {}) {
   return Object.entries(scopes ?? {})
     .filter(([scope, level]) => SCOPES.includes(scope) && count(level) > 0)

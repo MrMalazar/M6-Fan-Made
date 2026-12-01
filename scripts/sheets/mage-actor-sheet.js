@@ -58,6 +58,7 @@ import {
 } from "../magick-balance.js";
 import { onOngoingMagickAdd, onOngoingMagickDelete, onOngoingMagickLock, onOngoingMagickToggle, prepareOngoingMagick } from "../ongoing-magick.js";
 import { prepareScopeTable } from "../scopes.js";
+import { difese, DIFESE_ORDINE, RUOLI_ATTRIBUTI } from "../sistema.js";
 import { onPotereApri, onPotereCatalogo, onPotereCatalogoCompleto, onPotereDaCatalogo, onPotereModifica, onPotereModificaBase, onPotereNuovo, onPotereTogli, onPotereUsa, preparePoteriFiltri, preparePoteriPagina, riapriPoteri } from "../poteri-scheda.js";
 import { onFamilySphereToggle, onSphereSelectionChange, prepareSpheres } from "../spheres.js";
 import { prepareCreationSummary } from "../riepilogo.js";
@@ -68,6 +69,8 @@ import { skillSpecialtyNames } from "../arete.js";
 import {
   onTiroArete,
   onTiroAttribute,
+  onTiroContro,
+  onTiroDifesa,
   onTiroClear,
   onTiroSoglia,
   onTiroDadi,
@@ -548,6 +551,9 @@ export class MageActorSheet extends SchedaAttore {
       tiroSphere: onTiroSphere,
       tiroScope: onTiroScope,
       tiroAttribute: onTiroAttribute,
+      // Le difese (1/12): Animo, Lucidità e Guardia nel Tiro; «Contro» è la difesa del bersaglio di un incantesimo.
+      tiroDifesa: onTiroDifesa,
+      tiroContro: onTiroContro,
       tiroSkill: onTiroSkill,
       tiroSpecialty: onTiroSpecialty,
       tiroTrait: onTiroTrait,
@@ -970,10 +976,25 @@ export class MageActorSheet extends SchedaAttore {
     // Attributi e Abilità per famiglia, coi sigilli e lo stato «scelto».
     const groupLabels = { physical: "M6.Comuni.SPC.Physical", social: "M6.Comuni.SPC.Social", mental: "M6.Comuni.SPC.Mental" };
     const attributes = applyTraitIcons(orderAttributes(context.sortedAttributes, { order: "group", lang }));
+    // Il ruolo di ogni Attributo (1/12: Potenza, Finezza, Resistenza) sta nel sorvolo del nome.
     context.attributeGroups = Object.entries(attributes).map(([group, rows]) => ({
       id: group,
       label: localize(groupLabels[group] ?? group),
-      rows: (rows ?? []).map((attribute) => ({ ...attribute, chosen: tiro.attribute === attribute.id }))
+      rows: (rows ?? []).map((attribute) => ({
+        ...attribute,
+        chosen: tiro.attribute === attribute.id,
+        hint: [RUOLI_ATTRIBUTI[attribute.id] ? localize(`M6.Ruoli.Hint.${RUOLI_ATTRIBUTI[attribute.id]}`) : "", localize("M6.Tiro.AttributeHint")].filter(Boolean).join(" ")
+      }))
+    }));
+    // Le tre difese (1/12), sotto gli Attributi: due Attributi l'una, calcolate; il clic le mette nel Tiro.
+    const valori = Object.fromEntries(Object.values(attributes).flatMap((rows) => rows ?? []).map((attribute) => [attribute.id, attribute.value]));
+    const valoriDifese = difese(valori);
+    context.difese = DIFESE_ORDINE.map((id) => ({
+      id,
+      label: localize(`M6.Difese.${id}`),
+      value: valoriDifese[id],
+      chosen: tiro.difesa === id,
+      hint: localize(`M6.Difese.Hint.${id}`)
     }));
     const specialtyNames = skillSpecialtyNames(actor);
     const skills = applyTraitIcons(prepareEssentialSkillsByGroup(context.sortedSkills, i18n));

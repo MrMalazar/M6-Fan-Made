@@ -513,8 +513,8 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "5 (Potenza 2, Durata 3)",
-    "use": "In genere costruisce una cosa fino a 100 kg che regge per un mese; un edificio o un veicolo salgono con la Potenza (Peso).",
+    "thresholdText": "5 (Intensità 2, Durata 3)",
+    "use": "In genere costruisce una cosa fino a 100 kg che regge per un mese; un edificio o un veicolo salgono con l'Intensità (Peso).",
     "powers": [],
     "newPowers": [],
     "byBlue": false
@@ -552,7 +552,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "2 (Potenza 1, Durata 1)",
+    "thresholdText": "2 (Intensità 1, Durata 1)",
     "use": "In genere fa comparire un oggetto fino a 10 kg per pochi turni, o rompere per sempre un oggetto della stessa taglia; una cosa creata che resta sale con la Durata.",
     "powers": [
       "ce-l-ho",
@@ -602,7 +602,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "3 (Potenza 3)",
+    "thresholdText": "3 (Intensità 3)",
     "use": "In genere fa 4 danni superficiali a un bersaglio avendo Areté 1.",
     "powers": [
       "a-stordire",
@@ -730,7 +730,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "3 (Potenza 3)",
+    "thresholdText": "3 (Intensità 3)",
     "use": "In genere prende 3 punti (Quintessenza, energia, fortuna) a un bersaglio che tocchi.",
     "powers": [
       "il-banco-vince",
@@ -848,7 +848,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "3 (Potenza 3)",
+    "thresholdText": "3 (Intensità 3)",
     "use": "In genere guarisce 4 danni superficiali avendo Areté 1.",
     "powers": [
       "al-posto-tuo",
@@ -940,7 +940,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "3 (Potenza 3)",
+    "thresholdText": "3 (Intensità 3)",
     "use": "In genere serve per far nascere una cosa che cambia il capitolo; il mondo con leggi nuove lo fa Rivoluzionare.",
     "powers": [],
     "newPowers": [],
@@ -977,7 +977,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "5 (Potenza 3, Durata 2)",
+    "thresholdText": "5 (Intensità 3, Durata 2)",
     "use": "In genere serve per una scena intera senza subire il dominio della tua Sfera; pochi turni costano meno (Durata 1).",
     "powers": [
       "doppio-cuore"
@@ -1134,7 +1134,7 @@ export const FORMULE_M6 = Object.freeze([
       "time": "l'iniziativa, il vantaggio del primo istante.",
       "entropy": "la cosa vecchia che regge, il motore che parte, il piano che tiene."
     },
-    "coda": "Il bonus si conta in dadi o in livelli, e quanto lo dice la Potenza.",
+    "coda": "Il bonus si conta in dadi o in livelli, e quanto lo dice l'Intensità.",
     "limit": "dura quanto lo tieni; non ripara e non cambia la natura.",
     "thresholds": [
       {
@@ -1145,7 +1145,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "4 (Potenza 2, Durata 2)",
+    "thresholdText": "4 (Intensità 2, Durata 2)",
     "use": "In genere serve per due dadi in più, o due livelli, per la scena.",
     "powers": [
       "il-giusto-attrezzo",
@@ -1236,7 +1236,7 @@ export const FORMULE_M6 = Object.freeze([
       "prime": "il Paradosso e il Contraccolpo sono attutiti o traslati.",
       "time": "il passo nel futuro che scarta il colpo."
     },
-    "coda": "Quanto toglie a ogni colpo lo dice la Potenza.",
+    "coda": "Quanto toglie a ogni colpo lo dice l'Intensità.",
     "limit": "para il colpo e non ti rende immune a ciò che ti entra dentro, che è Resistere; lo scudo occupa un filo finché lo porti.",
     "thresholds": [
       {
@@ -1247,7 +1247,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "4 (Potenza 2, Durata 2)",
+    "thresholdText": "4 (Intensità 2, Durata 2)",
     "use": "In genere serve per uno scudo che toglie 2 danni a ogni colpo per la scena.",
     "powers": [
       "angolo-morto",
@@ -1330,7 +1330,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "3 (Potenza 3)",
+    "thresholdText": "3 (Intensità 3)",
     "use": "In genere serve a riportare un compagno morto in questa sessione, e cambia la direzione del capitolo; il Narratore può dichiararla impresa impossibile (+5).",
     "powers": [
       "il-ritorno"
@@ -1405,8 +1405,8 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "2 (Potenza 2)",
-    "use": "In genere rimette a posto un oggetto fino a 100 kg che tocchi; un edificio sale con la Potenza (Peso).",
+    "thresholdText": "2 (Intensità 2)",
+    "use": "In genere rimette a posto un oggetto fino a 100 kg che tocchi; un edificio sale con l'Intensità (Peso).",
     "powers": [
       "bottino",
       "pulito",
@@ -1484,7 +1484,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "3 (Potenza 3)",
+    "thresholdText": "3 (Intensità 3)",
     "use": "In genere serve per una cosa che la scena non può dare per scontata, e le scene dopo ne risentono.",
     "powers": [
       "convalescenza"
@@ -1782,7 +1782,7 @@ export const FORMULE_M6 = Object.freeze([
       "correspondence": "richiami un oggetto lontano, scambi due cose di posto, estrai una pallottola, disperdi le prove.",
       "prime": "sposti la Quintessenza da un Nodo alla tua Ruota o a quella di un altro mago."
     },
-    "coda": "Quanto pesa quello che muovi lo dice la Potenza (Peso), quanto lontano la Portata.",
+    "coda": "Quanto pesa quello che muovi lo dice l'Intensità (Peso), quanto lontano la Portata.",
     "limit": "muove nello spazio ordinario; da sola la Corrispondenza strappa, con la Sfera della cosa accanto arriva pulito.",
     "thresholds": [
       {
@@ -1793,8 +1793,8 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "4 (Potenza 2, Portata 2)",
-    "use": "In genere sposta una persona o 100 kg entro la stanza; un'auto sale con la Potenza.",
+    "thresholdText": "4 (Intensità 2, Portata 2)",
+    "use": "In genere sposta una persona o 100 kg entro la stanza; un'auto sale con l'Intensità.",
     "powers": [
       "torna-sempre",
       "rifornimento",
@@ -1876,7 +1876,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "4 (Potenza 2, Durata 2)",
+    "thresholdText": "4 (Intensità 2, Durata 2)",
     "use": "In genere trasforma una cosa fino a 100 kg per la scena; per sempre chiede Fissare.",
     "powers": [
       "planimetria"
@@ -1916,7 +1916,7 @@ export const FORMULE_M6 = Object.freeze([
         }
       }
     ],
-    "thresholdText": "2 (Potenza 2)",
+    "thresholdText": "2 (Intensità 2)",
     "use": "In genere cambia la sostanza di una cosa fino a 100 kg, per sempre.",
     "powers": [
       "baratto"

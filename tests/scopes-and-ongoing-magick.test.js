@@ -83,7 +83,7 @@ const localizeIt = (key) => key.startsWith("M6.Scopes.")
 const tableIt = prepareScopeTable(localizeIt);
 // L'Epicità in cima, staccata (Blue, 2/10: «come impatto sopra con gli altri,
 // però leggermente distaccato»), poi gli Ambiti in ordine alfabetico.
-assert.deepEqual(tableIt.groups.map((group) => group.name), ["Epicità", "Bersagli", "Condizioni", "Durata", "Portata", "Potenza", "Precisione"]);
+assert.deepEqual(tableIt.groups.map((group) => group.name), ["Epicità", "Bersagli", "Condizioni", "Durata", "Intensità", "Portata", "Precisione"]);
 assert.deepEqual(tableIt.groups.map((group) => group.base), [true, false, false, false, false, false, false]);
 assert.equal(tableIt.groups.every((group) => group.header), true);
 assert.deepEqual(Object.fromEntries(tableIt.groups.map((group) => [group.scope, group.span])), { epic: 1, targets: 2, conditions: 2, duration: 2, range: 3, potency: 3, precision: 2 });
@@ -138,7 +138,8 @@ assert.doesNotMatch(scopeTableTemplate, /m6-scope-table-note|Scopes\.TableHint|S
 // Due colonne di testa (7/9): il nome dell'Ambito su tutte le sue righe (col
 // sorvolo che dice cosa misura), poi la lente; la colonna dello 0 in ombra.
 assert.match(scopeTableTemplate, /Scopes\.TableReading[\s\S]*scopeTable\.groups[\s\S]*group\.rows[\s\S]*@first[\s\S]*m6-scope-group" rowspan="\{\{group\.span\}\}" title="\{\{localize group\.desc\}\}"[\s\S]*m6-scope-reading[\s\S]*row\.title/);
-assert.match(scopeTableTemplate, /<th scope="col"\{\{#unless step\}\} class="m6-scope-zero"\{\{\/unless\}\}>/);
+// La prima colonna è l'effetto senza l'Ambito (il Sistema: gli Ambiti vanno da 1 a 7): in testa ha il trattino, non lo 0.
+assert.match(scopeTableTemplate, /<th scope="col"\{\{#unless step\}\} class="m6-scope-zero" title="\{\{localize 'M6\.Scopes\.TableSenza'\}\}"\{\{\/unless\}\}>\{\{#if step\}\}\{\{step\}\}\{\{else\}\}–\{\{\/if\}\}<\/th>/);
 assert.match(scopeTableTemplate, /<td\{\{#unless cell\.step\}\} class="m6-scope-zero"\{\{\/unless\}\}\{\{#if cell\.tip\}\} title="\{\{cell\.tip\}\}"\{\{\/if\}\}>/);
 assert.equal(riga("potencyDamage").scope, "potency");
 assert.equal(riga("potencyInfluence").scope, "potency");
@@ -291,10 +292,10 @@ assert.deepEqual([rows[0].vulgar, rows[0].duration, rows[0].threshold, rows[0].l
 
 // Le Magick in atto (6/9): il Volgare in piedi blocca 1 Paradosso permanente;
 // si segna quando è mantenuto o ha una Durata.
-const vulgarRow = maintainedEffectRow({ name: "Fiamma", vulgar: true, duration: 2, threshold: 4, maintained: true, status: "Mantenuto", caster: "Guendalina", spheres: ["forces", "prime", "boh"], scopes: { potency: 3, duration: 2, boh: 9 }, composition: "Forze + Primordio · Formula: Danneggiare", scopesText: "Potenza 3, Durata 2", modifiers: "Armonia +1" });
+const vulgarRow = maintainedEffectRow({ name: "Fiamma", vulgar: true, duration: 2, threshold: 4, maintained: true, status: "Mantenuto", caster: "Guendalina", spheres: ["forces", "prime", "boh"], scopes: { potency: 3, duration: 2, boh: 9 }, composition: "Forze + Primordio · Formula: Danneggiare", scopesText: "Intensità 3, Durata 2", modifiers: "Armonia +1" });
 assert.deepEqual([vulgarRow.lock, vulgarRow.duration, vulgarRow.threshold, vulgarRow.vulgar, vulgarRow.nameSpheres], [1, 2, 4, true, "Fiamma"]);
 // La riga dal tiro (25/9 sera): chi l'ha lanciata e la mantiene, le Sfere, gli Ambiti, la composizione, i bonus.
-assert.deepEqual([vulgarRow.fromRoll, vulgarRow.caster, vulgarRow.maintainer, vulgarRow.spheres, vulgarRow.scopes, vulgarRow.composition, vulgarRow.scopesText, vulgarRow.modifiers], [true, "Guendalina", "Guendalina", ["forces", "prime"], { potency: 3, duration: 2 }, "Forze + Primordio · Formula: Danneggiare", "Potenza 3, Durata 2", "Armonia +1"]);
+assert.deepEqual([vulgarRow.fromRoll, vulgarRow.caster, vulgarRow.maintainer, vulgarRow.spheres, vulgarRow.scopes, vulgarRow.composition, vulgarRow.scopesText, vulgarRow.modifiers], [true, "Guendalina", "Guendalina", ["forces", "prime"], { potency: 3, duration: 2 }, "Forze + Primordio · Formula: Danneggiare", "Intensità 3, Durata 2", "Armonia +1"]);
 assert.equal(maintainedEffectRow({ name: "Velo", caster: "Guendalina", maintained: false }).maintainer, "", "non mantenuta: nessuno la mantiene");
 assert.equal(scopesInParole({ potency: 3, range: 1, boh: 4 }, (k) => k.split(".").pop(), { range: "Città" }), "potency 3, range 1 (Città)");
 const rigaDalTiro = prepareOngoingMagick(mageActor({ ongoingMagick: { r: vulgarRow } }), (k) => k.split(".").pop())[0];
@@ -367,7 +368,7 @@ assert.deepEqual(editableActor.lastUpdate, {
   "flags.m6.ongoingMagick.-=newRow": null
 });
 
-// Le letture accanto ai pallini (9/9, 10/9): i Danni della Potenza sono dadi dei
+// Le letture accanto ai pallini (9/9, 10/9): i Danni dell'Intensità sono dadi dei
 // danni, uno per livello, e l'Areté non c'entra più. Il tasto che cambia lettura
 // sta PRIMA della voce.
 {

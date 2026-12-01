@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   givenPoints,
-  renderUstioneButtons,
+  renderUstioneButton,
   renderUstioneDone,
   USTIONE_CHOICES,
   ustioneState
 } from "../scripts/ustione.js";
 import { getSalute, locksAfterScene, normalizeParadoxLocks, paintParadoxLocks, balanceAfterSession, quintessenceGained } from "../scripts/salute.js";
 
-// L'Ustione a scelta (il Sistema): i due tasti finché il Narratore non sceglie, poi la riga.
+// L'Ustione al Narratore (il Sistema, 1/12): si applica da sé; finché non è presa resta il tasto di riserva, poi la riga.
+// «brucia» resta fra le scelte solo per leggere le carte già in chat.
 assert.deepEqual(USTIONE_CHOICES, ["brucia", "narratore"]);
 // I danni sono la soglia; i punti al Narratore la Sfera usata (Blue, 11/9 sera); senza Sfera, la soglia.
 assert.deepEqual(ustioneState({ threshold: 5, sphere: 3, choice: "" }), { show: true, chosen: "", threshold: 5, points: 5 });
@@ -24,22 +25,24 @@ assert.equal(givenPoints({ threshold: 6 }), 6);
 const it = JSON.parse(readFileSync(new URL("../lang/it.json", import.meta.url), "utf8"));
 const localize = (key) => key.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), it) ?? key;
 const format = (key, data = {}) => String(localize(key)).replace(/\{(\w+)\}/g, (_, k) => String(data[k]));
-const buttons = renderUstioneButtons({ show: true, threshold: 6, points: 3 }, localize, format);
-assert.match(buttons, /data-ustione="brucia"[^>]*>Brucia <b>6<\/b><\/button>/);
-assert.match(buttons, /data-ustione="narratore"[^>]*>Prende per sé <b>3<\/b><\/button>/);
-assert.match(buttons, /title="Brucia: 6 danni superficiali sulla Salute del mago[^"]*ogni due 10 sui rossi uno diventa aggravato[^"]*"/);
-assert.match(buttons, /title="Prende per sé: 3 punti Paradosso \(pari alla soglia del lancio\) vanno alla riserva del Narratore[^"]*"/);
+const buttons = renderUstioneButton({ show: true, threshold: 6, points: 6 }, localize, format);
+assert.doesNotMatch(buttons, /data-ustione="brucia"|Brucia/);
+assert.match(buttons, /data-ustione="narratore"[^>]*>Prende l'Ustione <b>6<\/b><\/button>/);
+assert.match(buttons, /title="L'Ustione la prende il Narratore: 6 punti Paradosso \(pari alla soglia del lancio\) vanno alla sua riserva, e la Ruota del mago si scarica di 6\."/);
 assert.doesNotMatch(buttons, /Cedi|gettone|token/i);
 assert.match(renderUstioneDone({ choice: "narratore", threshold: 6, sphere: 3, given: 3, discharged: 2 }, format, localize), /3 punti Paradosso al Narratore \(pari alla soglia del lancio\)\. La Ruota scarica 2\./);
 assert.match(renderUstioneDone({ choice: "brucia", threshold: 3 }, format, localize), /3 danni segnati sulla Salute\./);
 assert.match(renderUstioneDone({ choice: "brucia", threshold: 3, applied: { applied: 3, pa: 1, ps: 2, ma: 0, ms: 0, discharged: 3 } }, format, localize), /Ustione 3 segnata sulla Salute: 3 fisici \(1 aggravato\)\. La Ruota scarica 3\./);
 assert.equal(renderUstioneDone({ choice: "" }, format, localize), "");
-// Coi tasti non c'è testo, né per chi tira né per chi guarda (Blue: «vede solo i bottoni»).
-// Sceglie il Narratore (il Sistema): i tasti li vede lui solo.
+// Il tasto di riserva lo vede solo il Narratore; la presa da sé la fa il client del Narratore attivo,
+// alla carta nuova e alla carta ritirata con la Volontà.
 const ustioneSource = readFileSync(new URL("../scripts/ustione.js", import.meta.url), "utf8");
 assert.doesNotMatch(ustioneSource, /renderUstioneWaiting|Ustione\.Pending|Ustione\.Waiting/);
 assert.match(ustioneSource, /if \(!isMageActor\(actor\) \|\| !game\.user\?\.isGM\) return false;/);
-assert.doesNotMatch(ustioneSource, /actor\.isOwner/, "la scelta non è più di chi ha il mago");
+assert.doesNotMatch(ustioneSource, /actor\.isOwner/, "l'Ustione non la decide chi ha il mago");
+assert.match(ustioneSource, /if \(!game\.users\?\.activeGM \|\| game\.users\.activeGM !== game\.user\) return null;/);
+assert.match(ustioneSource, /Hooks\.on\("createChatMessage", prendi\);\s*Hooks\.on\("updateChatMessage", prendi\);/);
+assert.doesNotMatch(ustioneSource, /chooseBurn|applyUstione|data-ustione=\\"brucia\\"/);
 const diceSource = readFileSync(new URL("../scripts/paradox-dice.js", import.meta.url), "utf8");
 assert.doesNotMatch(diceSource, /Ustione\.Pending/);
 assert.match(diceSource, /cardData\.ustione = \{ threshold: burnNow, sphere: /);
@@ -80,15 +83,12 @@ assert.match(identita, /data-action="saluteNewSession"[\s\S]*data-action="salute
 assert.match(readFileSync(new URL("../templates/actor/parts/salute.hbs", import.meta.url), "utf8"), /m6-salute-locked/);
 const css = readFileSync(new URL("../styles/m6.css", import.meta.url), "utf8");
 assert.match(css, /\.m6-salute-cell\.m6-salute-locked\s*\{/);
-assert.match(css, /\.m6-roll-actions > \.m6-ustione-brucia\s*\{/);
 assert.match(css, /\.m6-roll-actions > \.m6-ustione-narratore\s*\{/);
 const sheet = readFileSync(new URL("../scripts/sheets/mage-actor-sheet.js", import.meta.url), "utf8");
 assert.match(sheet, /saluteCambioScena: onSaluteCambioScena/);
-const source = readFileSync(new URL("../scripts/ustione.js", import.meta.url), "utf8");
-assert.match(source, /applyUstione\(actor, \{ threshold: state\.threshold, tens: card\.ustione\.tens, kind: card\.ustione\.kind, lock: true \}\)/);
 for (const lang of ["it", "en"]) {
   const strings = JSON.parse(readFileSync(new URL(`../lang/${lang}.json`, import.meta.url), "utf8"));
-  for (const key of ["Label", "Burn", "Give", "BurnHint", "GiveHint", "BurnedShort", "Given", "BurnDone", "GiveDone"]) {
+  for (const key of ["Label", "Give", "GiveHint", "BurnedShort", "Given", "GiveDone"]) {
     assert.equal(typeof strings.M6.Ustione[key], "string", `${lang} Ustione.${key}`);
   }
   for (const key of ["CambioScena", "CambioScenaHint", "CambioScenaDone", "CambioScenaNone", "LockedHint"]) {
@@ -96,4 +96,4 @@ for (const lang of ["it", "en"]) {
   }
 }
 
-console.log("Ustione a scelta: test passati.");
+console.log("Ustione al Narratore: test passati.");

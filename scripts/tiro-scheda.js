@@ -49,6 +49,7 @@ import { renderRollCard, rollSymbols } from "./roll-card.js";
 import { ambitiDelLancio, canRaiseScope, EPIC_SCOPE, epicita, nextScopeMode, ordinaAmbiti, SCOPE_ICONS, SCOPES, scopeMin, scopeModeOf, scopeModes, SCOPES_PER_CAST } from "./scopes.js";
 import { prepareSpheres } from "./spheres.js";
 import {
+  bumpContro,
   bumpSoglia,
   clearTiro,
   contoTiro,
@@ -58,6 +59,7 @@ import {
   isMagick,
   loadSpell,
   pickAttribute,
+  pickDifesa,
   pickPower,
   pickSkill,
   pickSpecialty,
@@ -83,7 +85,7 @@ import {
   toggleSphere,
   toggleTrait
 } from "./tiro.js";
-import { paradossoDelLancio, SOGLIA_ABILITA_MAX, SOGLIA_MAGICK_MAX, SOGLIA_MIN } from "./sistema.js";
+import { DIFESE, DIFESE_FISICHE, DIFESE_ORDINE, paradossoDelLancio, SOGLIA_ABILITA_MAX, SOGLIA_MAGICK_MAX, SOGLIA_MIN } from "./sistema.js";
 
 /** La bandiera con la lettura scelta di ogni Ambito (16/9 sera). */
 export const SCOPE_MODES_FLAG = "scopeModes";
@@ -130,23 +132,42 @@ export async function caricaNelTiro(sheet, id, spell) {
 }
 
 /**
- * La resistenza a un effetto del nemico (27/9): il Tiro della prima pagina
- * con la soglia già scritta e, se ci sono, l'Attributo e l'Abilità già messi.
+ * La difesa da un nemico (27/9; 1/12): il Tiro della prima pagina con la
+ * soglia già scritta e la difesa già messa. `difesa` è una delle tre difese
+ * (Animo, Lucidità, Guardia: due Attributi, senza Abilità), oppure «schivare»
+ * o «parare» (Destrezza più Atletica, Destrezza più Mischia); senza, valgono
+ * l'Attributo e l'Abilità scritti sull'effetto.
  * Non tocca il comportamento del Tiro di oggi: è solo un tiro preparato.
  */
-export async function caricaResistenza(sheet, { soglia = 0, attribute = "", skill = "" } = {}) {
+export async function caricaResistenza(sheet, { soglia = 0, attribute = "", skill = "", difesa = "", attacco = null } = {}) {
   let tiro = emptyTiro();
-  const secondo = String(skill ?? "");
-  if (attribute) tiro = pickAttribute(tiro, String(attribute).replace(/^attribute:/, ""));
+  // L'azione da cui ci si difende viaggia col tiro: a tiro fatto la carta dice se il colpo passa e con che danno.
+  if (attacco) tiro.attacco = { nome: String(attacco.nome ?? ""), nemico: String(attacco.nemico ?? ""), danno: Math.max(Math.trunc(Number(attacco.danno) || 0), 0), aggravato: Boolean(attacco.aggravato), condizione: String(attacco.condizione ?? "") };
+  const modo = String(difesa ?? "");
+  const fisica = DIFESE_FISICHE[modo];
+  const secondo = fisica ? fisica.skill : String(skill ?? "");
+  if (DIFESE_ORDINE.includes(modo)) tiro = pickDifesa(tiro, modo);
+  else if (fisica) tiro = pickAttribute(tiro, fisica.attribute);
+  else if (attribute) tiro = pickAttribute(tiro, String(attribute).replace(/^attribute:/, ""));
   else if (secondo.startsWith("attribute:")) tiro = pickAttribute(tiro, secondo.slice("attribute:".length));
-  // Il Tiro tiene un Attributo e un'Abilità: un secondo Attributo (Fermezza + Autocontrollo) lo sceglie il giocatore.
-  if (secondo && !secondo.startsWith("attribute:")) tiro = pickSkill(tiro, secondo.includes(":") ? secondo : `skill:${secondo}`);
+  // Il Tiro tiene un Attributo e un'Abilità: due Attributi insieme li porta solo una difesa.
+  if (!tiro.difesa && secondo && !secondo.startsWith("attribute:")) tiro = pickSkill(tiro, secondo.includes(":") ? secondo : `skill:${secondo}`);
   // La soglia del nemico è tutta a mano (30/9): in un tiro di Abilità non c'è conto sotto.
   tiro = setSoglia(tiro, Math.max(Math.trunc(Number(soglia) || 0), 0));
   sheet._tiro = tiro;
   sheet.changeTab?.("stats", "primary");
   await sheet.render({ parts: ["stats"] });
   return tiro;
+}
+
+/** Quanto vale una difesa sulla scheda di un Mago: i suoi due tratti sommati (le tre difese, schivare, parare). */
+export function valoreDellaDifesa(actor, modo) {
+  const known = prepareAreteTraits(actor, { localize: game.i18n.localize.bind(game.i18n), lang: game.i18n.lang });
+  const fisica = DIFESE_FISICHE[modo];
+  const chiavi = DIFESE[modo]
+    ? DIFESE[modo].map((id) => `attribute:${id}`)
+    : (fisica ? [`attribute:${fisica.attribute}`, `skill:${fisica.skill}`] : []);
+  return chiavi.reduce((somma, chiave) => somma + count(findMageRollTrait(known, chiave)?.value), 0);
 }
 
 /** I dadi dei Tratti scelti: la somma dei bonus scritti sugli oggetti. */
@@ -176,35 +197,45 @@ export function contoInputs(actor, tiro, { traits = null } = {}) {
   const known = traits ?? prepareAreteTraits(actor, { localize: game.i18n.localize.bind(game.i18n), lang: game.i18n.lang });
   const attribute = tiro.attribute ? findMageRollTrait(known, `attribute:${tiro.attribute}`) : null;
   const skill = tiro.skill ? findMageRollTrait(known, tiro.skill) : null;
+  // La difesa (1/12): i suoi due Attributi, sommati; prende il posto di Attributo e Abilità.
+  const coppia = tiro.difesa ? (DIFESE[tiro.difesa] ?? []).map((id) => findMageRollTrait(known, `attribute:${id}`)).filter(Boolean) : [];
+  const difesa = coppia.length === 2
+    ? { id: tiro.difesa, label: game.i18n.localize(`M6.Difese.${tiro.difesa}`), value: coppia.reduce((somma, trait) => somma + count(trait.value), 0), traits: coppia }
+    : null;
   // Il potere scelto, fra quelli che il personaggio ha inserito (21/9); l'id porta la variante (tappa 3).
   const rows = poteriDelPersonaggio(actor);
   const { id: powerId, variant } = spezzaIdPotere(tiro.power);
   const power = tiro.power ? findPotere(powerId, rows) : null;
   const powerCost = power && attivaEffetti(power, variant) ? count(power.costValue) : 0;
   // Le Condizioni (29/9): quelle che pesano sul tipo del tiro, meno quelle tolte a mano.
-  const tipo = tipoDelTiro({ attribute, skill });
+  const tipo = tipoDelTiro({ attribute: difesa ? difesa.traits[0] : attribute, skill: difesa ? null : skill });
   // La Formula (il Sistema): un incantesimo che porta una Formula conta i suoi avanzamenti, e il premio non si applica.
   const formulaId = String(spellOf(actor, tiro)?.formula ?? "");
   const avanzamenti = avanzamentiDi(actor.getFlag?.(MODULE_ID, AVANZAMENTI_FLAG) ?? {}, formulaId);
   // La Bussola (la scala del 16/11): le voci, la scena già servita e la scala del personaggio.
   const bussola = statoBussola(actor);
+  // Il Primordio (1/12): solo chi ha questa Sfera può pagare un potere in Paradosso.
+  const primordio = prepareSpheres(actor).selected.some((sphere) => sphere.id === "prime");
   return {
     known,
     attribute,
     skill,
+    difesa,
     tipo,
     bussola,
+    primordio,
     inputs: {
       condizioni: condizioniDelTiro(actor.items ?? [], tipo, tiro.condizioni),
       arete: getArete(actor).value,
       attributeValue: attribute?.value ?? 0,
       skillValue: skill?.value ?? 0,
+      difesaValue: difesa?.value ?? 0,
       traitDice: traitDiceOf(actor, tiro.traits),
       // La Bussola: l'effetto della scelta sul tiro (i dadi, la difficoltà, la Quintessenza, la volta).
       bussola: effettoBussola(tiro.bussola, bussola),
       formula: { attiva: Boolean(formulaId), id: formulaId, avanzamenti: avanzamenti.punti, dadi: avanzamenti.dadi },
-      // Il potere attivo impegna la sua Quintessenza; se non basta lo si paga in Paradosso (il Sistema), e resta tutta per i dadi.
-      quintessenceAvailable: getMagickBalance(actor).quintessence - pagamentoDelPotere(powerCost, getMagickBalance(actor).quintessence).quintessenza,
+      // Il potere attivo impegna la sua Quintessenza; se non basta, chi ha il Primordio lo paga in Paradosso (il Sistema), e resta tutta per i dadi.
+      quintessenceAvailable: getMagickBalance(actor).quintessence - pagamentoDelPotere(powerCost, getMagickBalance(actor).quintessence, { primordio }).quintessenza,
       power,
       powerCost,
       powerCtx: power ? {
@@ -249,7 +280,7 @@ export function notePotere(conto, power, localize, format) {
  * Ambiti, Attributi e Abilità col valore, il potere, i Tratti coi dadi,
  * l'incantesimo col nome.
  */
-function pillNames(actor, tiro, { known, inputs }) {
+function pillNames(actor, tiro, { known, inputs, difesa = null }) {
   const localize = game.i18n.localize.bind(game.i18n);
   const arete = getArete(actor);
   const spell = spellOf(actor, tiro);
@@ -259,6 +290,7 @@ function pillNames(actor, tiro, { known, inputs }) {
     scopes: Object.fromEntries(SCOPES.map((id) => [id, localize(`M6.Scopes.${id}`)])),
     attributes: Object.fromEntries((known?.attributes ?? []).map((trait) => [trait.id, { label: trait.label, value: trait.value }])),
     skills: Object.fromEntries((known?.skills ?? []).map((trait) => [trait.key, { label: trait.label, value: trait.value }])),
+    difese: difesa ? { [difesa.id]: { label: difesa.label, value: difesa.value } } : {},
     // Il potere, con «· attivo» se è la variante attiva (tappa 3).
     power: tiro.power && inputs?.power ? { [tiro.power]: spezzaIdPotere(tiro.power).variant ? `${potereLabel(inputs.power, localize)} · ${localize("M6.Poteri.Tipo.attivo")}` : potereLabel(inputs.power, localize) } : {},
     traits: Object.fromEntries((tiro.traits ?? []).map((id) => {
@@ -357,21 +389,21 @@ export function righeAmbiti(tiro, localize = (key) => key, { tavola = null, modi
 export function prepareTiroContext(actor, tiro, { traits = null } = {}) {
   const localize = game.i18n.localize.bind(game.i18n);
   const format = game.i18n.format.bind(game.i18n);
-  const { known, attribute, skill, inputs, tipo, bussola } = contoInputs(actor, tiro, { traits });
+  const { known, attribute, skill, difesa, inputs, tipo, bussola } = contoInputs(actor, tiro, { traits });
   const conto = contoTiro(tiro, inputs);
   const parolaBussola = testoBussola(inputs.bussola, localize, format);
   const arete = getArete(actor);
   const magick = isMagick(tiro);
   const potere = notePotere(conto, inputs.power, localize, format);
-  const nomi = pillNames(actor, tiro, { known, inputs });
+  const nomi = pillNames(actor, tiro, { known, inputs, difesa });
   const pills = pillsOf(tiro, nomi);
   const sfere = Object.fromEntries(prepareSpheres(actor).all.map((sphere) => [sphere.id, { label: localize(sphere.label), icon: sphere.icon }]));
   // La lente di ogni Ambito: quella scelta sulla scheda, o la prima della tavola.
   const modiAmbiti = actor.getFlag?.(MODULE_ID, SCOPE_MODES_FLAG) ?? {};
   const tavolaAmbiti = scopeModes(localize, { arete: arete.value });
 
-  const testa = { tipo: magick ? "magick" : (tiro.attribute || tiro.skill ? "abilita" : ""), label: "", hint: "", arete: null, spheres: [], spell: null };
-  testa.label = localize(magick ? "M6.Tiro.KindMagick" : "M6.Tiro.KindSkill");
+  const testa = { tipo: magick ? "magick" : (tiro.attribute || tiro.skill || tiro.difesa ? "abilita" : ""), label: "", hint: "", arete: null, spheres: [], spell: null };
+  testa.label = localize(magick ? "M6.Tiro.KindMagick" : (tiro.difesa ? "M6.Tiro.KindDifesa" : "M6.Tiro.KindSkill"));
   if (!magick && tipo) testa.hint = localize(`M6.Condizioni.Tipi.${tipo}`);
   const riserva = [];
   // La Soglia della Magick (1/10): i sei Ambiti, sempre, in ordine alfabetico. La riga legge il livello
@@ -393,6 +425,10 @@ export function prepareTiroContext(actor, tiro, { traits = null } = {}) {
         break;
       case "attribute":
         riserva.push({ kind: "attribute", id: pill.id, img: traitIcon(pill.id), name: pill.label, value: numero(pill.value), hint: localize("M6.Tiro.AttributeHint"), via: true });
+        break;
+      case "difesa":
+        // La difesa (1/12): una riga sola, col valore dei suoi due Attributi.
+        riserva.push({ kind: "difesa", id: pill.id, fa: "fa-solid fa-shield-halved", name: pill.label, value: numero(pill.value), hint: localize(`M6.Difese.Hint.${pill.id}`), via: true });
         break;
       case "skill":
         riserva.push({ kind: "skill", id: pill.id, img: skillIconOf(pill.id), name: pill.label, value: numero(pill.value), hint: localize("M6.Tiro.SkillHint"), via: true });
@@ -436,8 +472,14 @@ export function prepareTiroContext(actor, tiro, { traits = null } = {}) {
     riserva.push({ kind: "formula", id: "formula", fa: "fa-solid fa-scroll", name: localize("M6.Formule.Avanzamenti"), value: conto.formulaDice ? numero(conto.formulaDice) : "", off: !conto.formulaDice, hint: format(mancanoAlProssimo(f.avanzamenti) ? "M6.Formule.AvanzamentiHint" : "M6.Formule.AvanzamentiPieno", { punti: f.avanzamenti, dadi: f.dadi, mancano: mancanoAlProssimo(f.avanzamenti) }) });
   } else if (magick) {
     const on = Boolean(tiro.prize);
-    soglia.push({ kind: "prize", id: "prize", img: `systems/${MODULE_ID}/assets/icons/ui/arete.svg`, name: localize("M6.Arete.Prize"), value: conSegno(-(on ? conto.prize : calculateAretePrize(arete.value))), check: { action: "tiroPrize", on }, off: !on, hint: format("M6.Arete.PrizeHint", { arete: arete.value }) });
+    const vale = on ? (conto.prize || conto.prizeDice) : calculateAretePrize(arete.value);
+    // Contro chi si difende (1/12) il premio non abbassa la soglia: sta nella Riserva, e dà dadi.
+    if (conto.contro > 0) riserva.push({ kind: "prize", id: "prize", img: `systems/${MODULE_ID}/assets/icons/ui/arete.svg`, name: localize("M6.Arete.Prize"), value: numero(vale), check: { action: "tiroPrize", on }, off: !on, hint: format("M6.Arete.PrizeDadiHint", { arete: arete.value }) });
+    else soglia.push({ kind: "prize", id: "prize", img: `systems/${MODULE_ID}/assets/icons/ui/arete.svg`, name: localize("M6.Arete.Prize"), value: conSegno(-vale), check: { action: "tiroPrize", on }, off: !on, hint: format("M6.Arete.PrizeHint", { arete: arete.value }) });
   }
+  // Contro chi si difende (1/12): la difesa del bersaglio di un incantesimo, col meno e il più. A zero non c'è
+  // nessuno; scritta, la soglia è la più alta fra gli Ambiti e lei. Nelle Formule il conto è lo stesso.
+  if (magick) soglia.push({ kind: "contro", id: "contro", fa: "fa-solid fa-shield-halved", name: localize("M6.Tiro.Contro"), stepper: { action: "tiroContro", value: numero(conto.contro), min: !conto.contro, max: conto.contro >= SOGLIA_MAGICK_MAX }, off: !conto.contro, hint: localize("M6.Tiro.ControHint") });
   // Le Condizioni sul tiro (29/9): la spunta le tiene; tolte, restano spente sulla riga.
   const cond = inputs.condizioni;
   for (const riga of cond.righe) {
@@ -459,7 +501,7 @@ export function prepareTiroContext(actor, tiro, { traits = null } = {}) {
     riserva.push({ kind: "quintessence", id: "quintessence", fa: "fa-solid fa-droplet", name: localize("M6.MagickBalance.Quintessence"), stepper: { action: "tiroQuintessence", value: numero(conto.quintessence), min: !conto.quintessence, max: conto.quintessence >= tetto, extra: `/ ${tetto}` }, hint: localize("M6.Tiro.QuintessenceHint") });
   }
 
-  const haTratto = Boolean(attribute || skill);
+  const haTratto = Boolean(attribute || skill || difesa);
   const sogliaSet = conto.difficultySet;
   const size = tiroSize(tiro);
   // Il tasto spento dice cosa manca (Blue, 16/9 sera: senza tratto o senza soglia il tiro non parte).
@@ -469,12 +511,12 @@ export function prepareTiroContext(actor, tiro, { traits = null } = {}) {
     magick,
     size,
     empty: size === 0,
-    kindLabel: localize(magick ? "M6.Tiro.KindMagick" : (tiro.attribute || tiro.skill ? "M6.Tiro.KindSkill" : "M6.Tiro.KindNone")),
+    kindLabel: localize(magick ? "M6.Tiro.KindMagick" : (tiro.difesa ? "M6.Tiro.KindDifesa" : (tiro.attribute || tiro.skill ? "M6.Tiro.KindSkill" : "M6.Tiro.KindNone"))),
     testa,
     pills,
     riserva: {
       righe: riserva,
-      vuote: { attributo: !tiro.attribute, abilita: !tiro.skill },
+      vuote: { attributo: !tiro.attribute && !tiro.difesa, abilita: !tiro.skill && !tiro.difesa },
       // Il totale (1/10): la riserva col ritocco dentro (riserva − Condizioni + ritocco, mai sotto zero). Il meno
       // e il più sono il ritocco, libero anche in meno; la matita dice di quanto. Senza tratti il numero è spento.
       totale: {
@@ -532,7 +574,10 @@ export function prepareTiroContext(actor, tiro, { traits = null } = {}) {
     dadi: { value: conto.adjust, label: conSegno(conto.adjust) },
     impossible: conto.impossible && size > 0,
     successFrom: conto.successFrom,
-    prize: { on: Boolean(tiro.prize) && magick, value: conto.prize, arete: arete.value },
+    prize: { on: Boolean(tiro.prize) && magick, value: conto.prize, dadi: conto.prizeDice, arete: arete.value },
+    // Le difese (1/12): quella che si tira, e la difesa del bersaglio di un incantesimo.
+    difesa: difesa ? { id: difesa.id, label: difesa.label, value: difesa.value } : null,
+    contro: conto.contro,
     quintessence: { value: tiro.quintessence, dice: conto.quintessence, available: inputs.quintessenceAvailable, allowed: conto.quintessenceAllowed },
     // Il potere scelto (tappa 3): le sue note, gli effetti fuori, la riuscita senza tirare, il costo.
     potere: inputs.power ? {
@@ -575,7 +620,7 @@ export function prepareTiroContext(actor, tiro, { traits = null } = {}) {
     ready: !blocco,
     blocco,
     needsDifficulty: haTratto && !sogliaSet,
-    attributeLabel: attribute?.label ?? "",
+    attributeLabel: attribute?.label ?? (difesa?.label ?? ""),
     skillLabel: skill?.label ?? ""
   };
 }
@@ -685,13 +730,15 @@ export function preparePoteriRows(actor, tiro, localize = (key) => key) {
   const order = prepareSpheres(actor).selected.map((sphere) => sphere.id);
   const usi = actor.getFlag?.(MODULE_ID, POTERI_USI_FLAG) ?? {};
   const quintessence = getMagickBalance(actor).quintessence;
+  // Il Primordio (1/12): solo chi lo ha paga un potere in Paradosso.
+  const primordio = order.includes("prime");
   const rows = [];
   for (const power of poteriDelPersonaggio(actor, { order })) {
     const label = potereLabel(power, localize);
     const varianti = variantiDelPotere(power);
     const riga = (id, variant) => {
       const attivo = attivaEffetti(power, variant);
-      const verdetto = attivo ? puoUsare(power, { usi, quintessence }) : { ok: true, motivo: "", usi: null };
+      const verdetto = attivo ? puoUsare(power, { usi, quintessence, primordio }) : { ok: true, motivo: "", usi: null };
       const parti = [];
       if (attivo && verdetto.usi) parti.push(`${verdetto.usi.restanti}/${verdetto.usi.max} ${localize(`M6.Poteri.Usi.${verdetto.usi.per}`)}`);
       if (attivo && count(power.costValue)) parti.push(`${count(power.costValue)} ${localize("M6.Poteri.QuintessenzaBreve")}`);
@@ -715,7 +762,7 @@ export function preparePoteriRows(actor, tiro, localize = (key) => key) {
         ok: verdetto.ok,
         // In piccolo sulla riga: gli usi e il costo; nel sorvolo anche il perché non si può.
         nota: parti.join(" · "),
-        hint: [parti.join(" · "), verdetto.ok ? (attivo && verdetto.paga === "paradosso" ? localize("M6.Poteri.PagaInParadosso") : "") : localize("M6.Poteri.UsiFiniti")].filter(Boolean).join("\n")
+        hint: [parti.join(" · "), verdetto.ok ? (attivo && verdetto.paga === "paradosso" ? localize("M6.Poteri.PagaInParadosso") : "") : localize(verdetto.motivo === "quintessenza" ? "M6.Poteri.SenzaQuintessenza" : "M6.Poteri.UsiFiniti")].filter(Boolean).join("\n")
       };
     };
     rows.push(riga(power.id, ""));
@@ -797,6 +844,18 @@ export async function onTiroAttribute(event, target) {
 export async function onTiroSkill(event, target) {
   event.preventDefault();
   return repaint(this, pickSkill(tiroOf(this), target.dataset.key));
+}
+
+/** Una difesa (1/12): il clic la mette nel Tiro al posto di Attributo e Abilità; un altro la toglie. */
+export async function onTiroDifesa(event, target) {
+  event.preventDefault();
+  return repaint(this, pickDifesa(tiroOf(this), target.dataset.difesa));
+}
+
+/** Contro chi si difende (1/12): il meno e il più sulla difesa del bersaglio di un incantesimo. */
+export async function onTiroContro(event, target) {
+  event.preventDefault();
+  return repaint(this, bumpContro(tiroOf(this), Number(target.dataset.delta) || 0));
 }
 
 export async function onTiroSpecialty(event, target) {
@@ -990,7 +1049,7 @@ export async function pagaPotere(actor, conto, inputs, { pagato = false, piano =
     update[`flags.${MODULE_ID}.${POTERI_USI_FLAG}`] = registraUso(actor.getFlag(MODULE_ID, POTERI_USI_FLAG) ?? {}, power);
   }
   const balance = getMagickBalance(actor);
-  const potere = piano ?? pagamentoDelPotere(power && conto.powerActive ? inputs.powerCost : 0, balance.quintessence);
+  const potere = piano ?? pagamentoDelPotere(power && conto.powerActive ? inputs.powerCost : 0, balance.quintessence, { primordio: prepareSpheres(actor).selected.some((sphere) => sphere.id === "prime") });
   const spesa = pagato ? 0 : count(conto.quintessence) + potere.quintessenza;
   const paradosso = pagato ? 0 : potere.paradosso;
   if (spesa > 0 || paradosso > 0) {
@@ -1003,8 +1062,9 @@ export async function pagaPotere(actor, conto, inputs, { pagato = false, piano =
 export async function launchTiro(actor, tiro) {
   const localize = game.i18n.localize.bind(game.i18n);
   const format = game.i18n.format.bind(game.i18n);
-  const { attribute, skill, inputs } = contoInputs(actor, tiro);
-  const selectedTraits = [attribute, skill].filter(Boolean);
+  const { attribute, skill, difesa, primordio, inputs } = contoInputs(actor, tiro);
+  // Una difesa (1/12) porta i suoi due Attributi al posto di Attributo e Abilità.
+  const selectedTraits = difesa ? difesa.traits : [attribute, skill].filter(Boolean);
   if (!selectedTraits.length) {
     ui.notifications.warn(localize("M6.Arete.SelectTraitWarning"));
     return null;
@@ -1023,19 +1083,21 @@ export async function launchTiro(actor, tiro) {
   // Quintessenza, o in Paradosso se sulla Ruota non ce n'è abbastanza (il Sistema).
   const power = inputs.power;
   if (power && conto.powerActive) {
-    const verdetto = puoUsare(power, { usi: actor.getFlag(MODULE_ID, POTERI_USI_FLAG) ?? {}, quintessence: getMagickBalance(actor).quintessence });
+    const verdetto = puoUsare(power, { usi: actor.getFlag(MODULE_ID, POTERI_USI_FLAG) ?? {}, quintessence: getMagickBalance(actor).quintessence, primordio });
     if (!verdetto.ok) {
-      ui.notifications.warn(localize("M6.Poteri.UsiFiniti"));
+      ui.notifications.warn(localize(verdetto.motivo === "quintessenza" ? "M6.Poteri.SenzaQuintessenza" : "M6.Poteri.UsiFiniti"));
       return null;
     }
   }
   // Come si paga il potere attivo: lo dice la Ruota di adesso, prima che il tiro la muova.
-  const pianoPotere = pagamentoDelPotere(power && conto.powerActive ? inputs.powerCost : 0, getMagickBalance(actor).quintessence);
+  const pianoPotere = pagamentoDelPotere(power && conto.powerActive ? inputs.powerCost : 0, getMagickBalance(actor).quintessence, { primordio });
   const arete = getArete(actor);
   // L'incantesimo caricato dal Grimorio (o la Formula di passaggio) dà il nome e l'Obiettivo al lancio.
   const spell = spellOf(actor, tiro);
   const spellName = String(spell?.name ?? "").trim();
-  const traitLabel = selectedTraits.map((trait) => trait.label).join(" + ") + (tiro.specialty ? ` · ${tiro.specialty}` : "");
+  const traitLabel = difesa
+    ? `${difesa.label} (${selectedTraits.map((trait) => trait.label).join(" + ")})`
+    : selectedTraits.map((trait) => trait.label).join(" + ") + (tiro.specialty ? ` · ${tiro.specialty}` : "");
   const rollLabel = spellName ? `${spellName} · ${traitLabel}` : traitLabel;
 
   // Il verdetto del Narratore (Blue, 16/9 sera): il tiro compare com'è a
@@ -1089,6 +1151,8 @@ export async function launchTiro(actor, tiro) {
   if (conto.formulaDice > 0) bonusParts.push(format("M6.Formule.AvanzamentiFlavor", { dadi: conto.formulaDice, punti: inputs.formula.avanzamenti }));
   // Il ritocco dei Dadi (23/9): in carta, perché si sappia.
   if (conto.adjust) notes.push(format("M6.Tiro.DadiNote", { dice: `${conto.adjust > 0 ? "+" : ""}${conto.adjust}` }));
+  // La difesa da un'azione di un nemico (1/12): la carta dice da che cosa ci si difende.
+  if (tiro.attacco && !magick) notes.push(format("M6.Tiro.DifesaDaNota", { azione: tiro.attacco.nome, nemico: tiro.attacco.nemico }));
 
   // Il tiro di Abilità: niente rossi, la soglia la dice il Narratore (da 1 a 7).
   if (!magick) {
@@ -1110,7 +1174,7 @@ export async function launchTiro(actor, tiro) {
         title: rollLabel,
         flavor: card,
         // Il potere pagato in Paradosso (il Sistema): la carta porta i punti presi, e il Narratore li copia.
-        card: { symbols: [], traits: traitRows, ...(pianoPotere.paradosso > 0 ? { paradossoPreso: pianoPotere.paradosso } : {}), tiro: { power: tiro.power ?? "", traits: chosenTraits.map((item) => item.id), specialty: tiro.specialty ?? "" } },
+        card: { symbols: [], traits: traitRows, ...(pianoPotere.paradosso > 0 ? { paradossoPreso: pianoPotere.paradosso } : {}), ...(tiro.attacco ? { difesaDa: { ...tiro.attacco, applicato: false } } : {}), tiro: { power: tiro.power ?? "", traits: chosenTraits.map((item) => item.id), specialty: tiro.specialty ?? "" } },
         activeModifiers: chosenTraits.map((item) => ({ label: item.name, value: `${traitDiceOf(actor, [item.id]) >= 0 ? "+" : ""}${traitDiceOf(actor, [item.id])}` })),
         notes
       });
@@ -1139,6 +1203,9 @@ export async function launchTiro(actor, tiro) {
   if (options.vulgar) selectors.push("magick.vulgar");
   if (options.witnesses) selectors.push("magick.vulgar-with-witnesses");
   if (conto.quintessence > 0) bonusParts.push(format("M6.Arete.QuintessenceFlavor", { points: conto.quintessence }));
+  // Contro chi si difende (1/12): la carta dice la difesa del bersaglio, e il premio che è entrato in dadi.
+  if (conto.contro > 0) notes.push(format("M6.Tiro.ControNota", { difesa: conto.contro }));
+  if (conto.prizeDice > 0) bonusParts.push(format("M6.Arete.PrizeDadiFlavor", { dice: conto.prizeDice }));
   // I dadi del potere (tappa 3) fra i bonus della carta.
   if (conto.powerDice > 0) bonusParts.push(format("M6.Tiro.PotereDadiFlavor", { name: potereLabel(power, localize), dice: conto.powerDice }));
   // L'avviso della soglia ritoccata a mano, come lo vuole Blue: «Soglia Manuale: X, Soglia Originale: Y».
@@ -1226,7 +1293,7 @@ export async function launchTiro(actor, tiro) {
         symbols,
         traits: traitRows,
         vulgar: effect.vulgar,
-        // I dadi dei danni (il Sistema): uno per livello di Potenza, quando la Potenza si legge con la lente Danni.
+        // I dadi dei danni (il Sistema): uno per livello di Intensità, quando l'Intensità si legge con la lente Danni.
         danni: dadiDeiDanni(tiro.scopes?.potency, scopeModeOf(tavolaAmbiti, "potency", modiAmbiti.potency)?.id),
         // La Formula (il Sistema): sotto la carta di un lancio fallito compare il tasto dell'avanzamento.
         ...(inputs.formula.attiva ? { formula: inputs.formula.id, formulaNome: spellName || inputs.formula.id } : {}),

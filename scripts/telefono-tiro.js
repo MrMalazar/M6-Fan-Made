@@ -1,17 +1,21 @@
 import { tira as tiroSemplice } from "./base/tiro-semplice.js";
-import { emptyTiro, pickAttribute, pickSkill, setSoglia } from "./tiro.js";
+import { emptyTiro, pickAttribute, pickDifesa, pickSkill, setSoglia } from "./tiro.js";
 
 /**
  * Il tiro dalla porta del telefono. La pagina manda una scelta corta
- * (Attributo, Abilità, soglia): qui diventa il tiro della scheda, con le
+ * (Attributo, Abilità, soglia; oppure una difesa e la soglia, 1/12): qui
+ * diventa il tiro della scheda, con le
  * Condizioni, il verdetto del Narratore e la carta intera, così un tiro fatto
  * dal telefono vale quanto uno fatto dalla scheda. Il PNG tira la sua riserva
  * secca, come prima.
  */
 
 /** La scelta della pagina nella forma che il tiro della scheda conosce. */
-export function tiroDallaScelta({ attributo = "", abilita = "", soglia = null } = {}) {
-  const coppia = pickSkill(pickAttribute(emptyTiro(), attributo), abilita ? `skill:${abilita}` : "");
+export function tiroDallaScelta({ attributo = "", abilita = "", difesa = "", soglia = null } = {}) {
+  // Una difesa (Animo, Lucidità, Guardia) si tira da sola, al posto di Attributo e Abilità.
+  const coppia = difesa
+    ? pickDifesa(emptyTiro(), difesa)
+    : pickSkill(pickAttribute(emptyTiro(), attributo), abilita ? `skill:${abilita}` : "");
   return setSoglia(coppia, soglia);
 }
 

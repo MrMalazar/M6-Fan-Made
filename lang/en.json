@@ -157,7 +157,7 @@
       "Spheres": "Effect Spheres",
       "NoSpheres": "No Sphere with dots: unlock Spheres in Magick to use them here.",
       "Prize": "Arete prize",
-      "PrizeHint": "If the description honours the Instrument, or the Creed, or impresses the table, and the Storyteller agrees: the threshold drops by Arete ({arete}). It sits outside the bonus cap; the threshold never drops below 1.",
+      "PrizeHint": "If the description honours the Instrument, or the Creed, or impresses the table, and the Storyteller agrees: the threshold drops by Arete ({arete}). It sits outside the bonus cap; the threshold never drops below 1. Against a character or an NPC the threshold does not drop, and the prize gives {arete} extra dice.",
       "Pool": "Pool",
       "Threshold": "Threshold",
       "AutoVictoryBanner": "Automatic victory",
@@ -194,7 +194,9 @@
       "ConvictionGained": "Conviction upheld ({conviction}): +1 Quintessence.",
       "ConvictionFull": "Conviction upheld, but the Wheel is full: nothing to regain.",
       "ConvictionFlavor": "Conviction upheld: +1 Quintessence",
-      "ReadingSwitch": "Another reading of this Scope"
+      "ReadingSwitch": "Another reading of this Scope",
+      "PrizeDadiHint": "Against a character or an NPC the prize does not lower the threshold: it gives extra dice, as many as Arete ({arete}). The Storyteller still has to agree, and the dice sit outside the bonus cap.",
+      "PrizeDadiFlavor": "+{dice} Arete prize"
     },
     "Focus": {
       "Credo": "Creed",
@@ -398,12 +400,12 @@
       "conditions": "Conditions",
       "duration": "Duration",
       "range": "Range",
-      "potency": "Potency",
+      "potency": "Intensity",
       "precision": "Precision",
       "area": "Area",
       "TableTitle": "The Scopes",
-      "TableHint": "Scopes give a Magick effect its measure. On top, Epicness, from 1 to 7, says how deep the gesture goes; below, six Scopes on a scale from 0 to 7 say how much: those the effect does not touch stay at 0. Each Scope is read through one, two or three lenses, alternative measures of the same thing: a casting uses one. 0 is the base and does not count. The threshold is the count of the Scopes: the highest Scope, Epicness included, is the base, and every other Scope in use adds 1 if it sits above your Arete; the count stops at 10. In one casting at most three Scopes rise above 0; Epicness does not count.",
-      "TableModes": "In Range the Fight lens applies in combat, Narrative outside it and Bond when you reach the target through what ties you; in Potency, Damage is for the fight: the Storyteller declares when a combat reading applies. In Duration the Combat lens counts game time, Scene counts world time. The other lenses (Subjects, Area, Malus and bonus, Complexity, Weight, Influence, Detail, Information) are free, good in any scene.",
+      "TableHint": "Scopes give a Magick effect its measure. On top, Epicness, from 1 to 7, says how deep the gesture goes; below, six Scopes from 1 to 7 say how much. A Scope the effect does not need is not there, and the effect stays at its minimum, which is the first column. Each Scope is read through one, two or three lenses, alternative measures of the same thing: a casting uses one. The threshold is the count of the Scopes: the highest Scope, Epicness included, is the base, and every other Scope in use adds 1 if it sits above your Arete; the count stops at 10. A casting uses at most three Scopes; Epicness does not count.",
+      "TableModes": "In Range the Fight lens applies in combat, Narrative outside it and Bond when you reach the target through what ties you; in Intensity, Damage is for the fight: the Storyteller declares when a combat reading applies. In Duration the Combat lens counts game time, Scene counts world time. The other lenses (Subjects, Area, Malus and bonus, Complexity, Weight, Influence, Detail, Information) are free, good in any scene.",
       "TableSuccesses": "Scope",
       "TableReading": "Lens",
       "TableNote": "Scopes channel the generality and variability of Magick effects: think an effect in as few Scopes as possible, by need and goal.",
@@ -737,7 +739,7 @@
         "6": "story",
         "7": "chronicle"
       },
-      "PerCastCap": "In one casting at most three Scopes rise above 0, Epicness aside: lower one before raising another.",
+      "PerCastCap": "A casting uses at most three Scopes, Epicness aside: remove one before adding another.",
       "SubShort": {
         "targets": "Subjects",
         "targetsArea": "Area",
@@ -753,7 +755,8 @@
         "potencyInfluence": "Infl.",
         "precision": "Detail",
         "precisionInfo": "Info"
-      }
+      },
+      "TableSenza": "Without the Scope: the effect stays at its minimum"
     },
     "OngoingMagick": {
       "Label": "Ongoing Magick",
@@ -848,7 +851,7 @@
       "Usa": "Use",
       "UsaHint": "Use the power without rolling: counts the use, pays the Quintessence, sends the card to chat",
       "UsiFiniti": "No uses left for this period: it rearms at Scene Change or New Session.",
-      "PagaInParadosso": "The Wheel does not hold enough Quintessence: you pay it in Paradox, point for point.",
+      "PagaInParadosso": "The Wheel does not hold enough Quintessence: with Prime you pay it in Paradox, point for point.",
       "QuintessenzaBreve": "Quint.",
       "Carta": {
         "Pagato": "Paid",
@@ -928,7 +931,8 @@
         "Hai": "You have {n} on the Wheel.",
         "Paga": "Pay"
       },
-      "CerchiaChiusa": "This power is of circle {n}: it needs Areté {arete}."
+      "CerchiaChiusa": "This power is of circle {n}: it needs Areté {arete}.",
+      "SenzaQuintessenza": "The Wheel does not hold enough Quintessence, and without Prime you cannot pay in Paradox."
     },
     "Tratti": {
       "Vantaggi": "Advantages",
@@ -1361,8 +1365,8 @@
       "RiposoHint": "Mental superficial damage heals, and one physical superficial; Sacrifice boxes stay",
       "RiposoDone": "Rest: the mind is clear, one physical superficial is gone.",
       "Relax": "Relax",
-      "RelaxHint": "Resolve + Composure: each success heals a mental superficial, every two an aggravated; at least one box; Sacrifice boxes stay",
-      "RelaxRolling": "Relax: Resolve + Composure",
+      "RelaxHint": "You roll Nerve (Composure + Resolve): each success heals a mental superficial, every two an aggravated; at least one box; Sacrifice boxes stay",
+      "RelaxRolling": "Relax: Nerve (Composure + Resolve)",
       "RelaxDone": "Relax: {successes} successes, healed {superficial} superficial and {aggravated} aggravated mental.",
       "Danni": "Damage taken",
       "DanniHint": "How much damage you took, and which mark: superficial or aggravated, physical or mental.",
@@ -1760,14 +1764,11 @@
     },
     "Ustione": {
       "Label": "Burn",
-      "Burn": "Burn",
-      "Give": "Takes it",
-      "BurnHint": "Burns: {burn} superficial damage on the mage's Health, locked for the scene; every two 10s on the red dice one becomes aggravated. Their Wheel discharges {burn}.",
-      "GiveHint": "Takes it: {points} Paradox points (equal to the cast threshold) go to the Storyteller's pool, and reality will strike where it pleases. The Wheel discharges {points}.",
+      "Give": "Take the Burn",
+      "GiveHint": "The Storyteller takes the Burn: {points} Paradox points (equal to the casting's threshold) go to their pool, and the mage's Wheel discharges {points}.",
       "BurnedShort": "{burn} damage marked on Health.",
       "Given": "{points} Paradox points to the Storyteller (equal to the cast threshold). The Wheel discharges {discharged}.",
-      "BurnDone": "Burn: {burn} marked on Health, locked for the scene.",
-      "GiveDone": "Takes it: {points} Paradox points into the Storyteller's pool."
+      "GiveDone": "Burn: {points} Paradox points in the Storyteller's pool."
     },
     "Paradosso": {
       "Title": "Paradox points",
@@ -2109,7 +2110,7 @@
       "SogliaHint": "The successes you need: the count of the Scopes, the difficulty the Storyteller gives and the Arete prize. At the bottom the total: minus and plus raise or lower it.",
       "DadiNote": "Dice adjusted by hand: {dice}.",
       "PillolaVia": "Remove from the roll",
-      "ScopeCapWarning": "In one casting at most {n} Scopes rise above 0, Epicness aside: lower one before raising another.",
+      "ScopeCapWarning": "A casting uses at most {n} Scopes, Epicness aside: remove one before adding another.",
       "PotereNote": {
         "dice": "{name}: {value} dice",
         "threshold": "{name}: threshold {value}",
@@ -2132,11 +2133,11 @@
         "dadi2": "the pool must beat the threshold by at least two dice",
         "incantesimoScelto": "applies to the spell chosen on the power's row (Magick page)",
         "abilitaScelta": "applies to the Skill chosen on the power's row (Magick page)",
-        "potenza3": "applies with Potency 3 or more"
+        "potenza3": "applies with Intensity 3 or more"
       },
       "RiesceSenzaTirare": "Succeeds without rolling: {name}",
       "PotereCosto": "The power costs {points} Quintessence.",
-      "PotereCostoParadosso": "The power costs {points} Paradox: the Wheel does not hold enough Quintessence.",
+      "PotereCostoParadosso": "The power costs {points} Paradox: the Wheel does not hold enough Quintessence, and with Prime it is paid this way.",
       "Dissonanza": "Dissonance",
       "DissonanzaHint": "The casting clashes with the reality around it, like calling water inside a volcano: a Vulgar gives 1 more point of Paradox. It does not count on a Coincidental.",
       "Bussola": "Compass",
@@ -2162,7 +2163,12 @@
       "DadiParola": "dice",
       "DadoParola": "die",
       "Indulgi": "Indulge",
-      "IndulgiHint": "Declare before the cast that you indulge: the Storyteller says whether the aim is Hubris or Quiet, the spell succeeds, and afterwards you roll Wisdom (Resolve + Composure, with successes equal to the spell's threshold, up to 7)."
+      "IndulgiHint": "Declare before the cast that you indulge: the Storyteller says whether the aim is Hubris or Quiet, the spell succeeds, and afterwards you roll Wisdom (Resolve + Composure, with successes equal to the spell's threshold, up to 7).",
+      "KindDifesa": "Defense roll",
+      "Contro": "Against",
+      "ControHint": "The defense of whoever defends against the spell, counted in full: the Storyteller tells you. The threshold is the higher of the Scopes' threshold and the defense. At zero nobody is defending.",
+      "ControNota": "Against a defense of {difesa}: the threshold is the higher of the Scopes and the defense.",
+      "DifesaDaNota": "Defending against {azione} by {nemico}."
     },
     "Ritratti": {
       "NextHint": "Cycle the portraits: the one you see is also the image on the map and in chat",
@@ -2663,8 +2669,6 @@
       "CondizioneNessuna": "none",
       "Limite": "Use limit",
       "LimiteNessuno": "none",
-      "SogliaBersaglio": "Target's threshold",
-      "SogliaBersaglioHint": "The successes they need against the target: half the pool the target defends with, rounded up. Written by hand; with no number, one is needed.",
       "NoteAzione": "Notes",
       "NasceDa": "Born from",
       "Spara": "Shoots",
@@ -2720,9 +2724,9 @@
       "ManoDominio": "Domain, how",
       "Lente": "Click: the next lens",
       "SogliaGrande": "Threshold",
-      "TuttiZero": "all at 0",
+      "TuttiZero": "no Scopes",
       "Aggiungi": "Add",
-      "TettoAmbiti": "In one casting at most three Scopes rise above 0, Epicness aside: lower one before raising another.",
+      "TettoAmbiti": "A casting uses at most three Scopes, Epicness aside: remove one before adding another.",
       "EffettoMagickTogli": "Remove the Magick effect",
       "EffettoMagickApri": "Open the details",
       "Armi": "Weapons",
@@ -2792,7 +2796,6 @@
       "ManoMeno": "Narrator's hand: one die less",
       "ManoPiu": "Narrator's hand: one die more",
       "DannoParola": "damage",
-      "TiraCon": "rolls {riserva}",
       "Matita": "Open and rewrite",
       "AzioneAggiungi": "Action",
       "AzioneAggiungiHint": "a weapon among the Items creates its own",
@@ -2832,7 +2835,35 @@
         "weapon": "Weapon",
         "armor": "Protection",
         "gear": "Item"
-      }
+      },
+      "DifesaHint": "{nome}: whoever acts against them rolls against threshold {soglia}, half the pool. Against a spell the defense counts in full: {intera}.",
+      "DifesaOppure": " or ",
+      "AzioneHint": "Sends the action to chat: the enemy does not roll, the target rolls their defense against threshold {soglia} (half of {riserva}, {dadi} dice).",
+      "DifeseAzione": {
+        "colpo": "Dodge or Parry (close blow)",
+        "schivare": "Dodge (ranged blow)",
+        "animo": "Nerve",
+        "lucidita": "Clarity",
+        "guardia": "Guard"
+      },
+      "MetaConto": "{conto} = {dadi} dice · half is the threshold",
+      "MetaContoSemplice": "{nome} {dadi} dice · half is the threshold",
+      "DannoPiuMargine": "damage {danno} {tipo} plus the margin",
+      "SeFallisce": "If the defense fails: {esito}",
+      "DifesaCon": "Defended with {difese}",
+      "Difenditi": "Defend · {difesa}",
+      "DifenditiHint": "Opens {bersaglio}'s Roll with {difesa} and threshold {soglia} already in.",
+      "DifenditiAperto": "{bersaglio}'s Roll: {difesa} against threshold {soglia}.",
+      "Difeso": "Defended: {azione} by {nemico} does not land.",
+      "NonDifeso": "{azione} by {nemico} lands",
+      "DifesaCampo": "Defended with",
+      "DifesaCampoHint": "The defense rolled by whoever suffers the action, against half the pool. With no choice the pool decides: Physical a blow, Social Nerve, Mental Clarity.",
+      "DifesaDalCampo": "The pool decides",
+      "AgisceCon": "acts with {riserva} · defended with {difesa}",
+      "Agguato": "Ambush",
+      "AgguatoHint": "When the player must not know they are being targeted the Storyteller rolls: the enemy's pool against half the target's defense. Only the Storyteller sees the roll.",
+      "AgguatoNota": "Ambush: {bersaglio} has {difesa} {valore}, half is threshold {soglia}.",
+      "ResisteDifesaNessuna": "a defense"
     },
     "NomiScheda": {
       "SenzaScheda": "no sheet"
@@ -2905,7 +2936,7 @@
     "Danni": {
       "Titolo": "Damage",
       "Tira": "Roll damage",
-      "Hint": "Potency damage dice: {dadi}. The empty face deals no damage, the spark deals 2, the star 4.",
+      "Hint": "Intensity damage dice: {dadi}. The empty face deals no damage, the spark deals 2, the star 4.",
       "Conto": "damage · dice {dadi}: sparks {scintille}, stars {stelline}",
       "Applica": "Apply {danni} damage to {bersaglio}",
       "Applicati": "{bersaglio}: {danni} superficial damage marked."
@@ -3004,8 +3035,8 @@
         },
         "sfereEffetto": "Effect Spheres",
         "ambiti": "Scopes",
-        "notaMax": "Three Scopes above 0: that is the maximum.",
-        "notaBase": "Epicness goes from 1 to 7; at most three Scopes go above 0.",
+        "notaMax": "Three Scopes: that is the maximum.",
+        "notaBase": "Epicness goes from 1 to 7; the other Scopes are three at most.",
         "piede": "Reduced version of the mages' casting window, already on the chosen Sphere.",
         "sogliaPng": "Casting threshold for {nome}: {s}",
         "vai": "Cast"
@@ -3388,6 +3419,26 @@
         "description": "Description",
         "touchstones": "Touchstones",
         "tenets": "Tenets"
+      }
+    },
+    "Difese": {
+      "Label": "Defenses",
+      "animo": "Nerve",
+      "lucidita": "Clarity",
+      "guardia": "Guard",
+      "schivare": "Dodge",
+      "parare": "Parry",
+      "Hint": {
+        "animo": "Nerve: Composure + Resolve. It defends you from fear, threats, humiliation and anyone trying to bend your will. A click puts it in the roll in place of Attribute and Skill.",
+        "lucidita": "Clarity: Composure + Wits. It defends you from distractions, tricks of the senses and anyone trying to make you lose the thread. A click puts it in the roll in place of Attribute and Skill.",
+        "guardia": "Guard: Dexterity + Wits. It defends you from anyone studying you for an opening. A click puts it in the roll in place of Attribute and Skill."
+      }
+    },
+    "Ruoli": {
+      "Hint": {
+        "potenza": "Role: Power.",
+        "finezza": "Role: Finesse.",
+        "resistenza": "Role: Resistance."
       }
     }
   },

@@ -54,6 +54,50 @@ export const SCALA_DIFFICOLTA = Object.freeze({
   7: "limiteUmano"
 });
 
+/**
+ * I ruoli degli Attributi (Blue, 1/12/2026, dal playtest di Vampiri V6): in
+ * ogni gruppo un Attributo fa la Potenza, uno la Finezza e uno la Resistenza.
+ * La Potenza dice quanto incidi, la Finezza con quanta precisione, la
+ * Resistenza quanto reggi.
+ */
+export const RUOLI = Object.freeze(["potenza", "finezza", "resistenza"]);
+export const RUOLI_ATTRIBUTI = Object.freeze({
+  strength: "potenza",
+  charisma: "potenza",
+  intelligence: "potenza",
+  dexterity: "finezza",
+  manipulation: "finezza",
+  wits: "finezza",
+  stamina: "resistenza",
+  composure: "resistenza",
+  resolve: "resistenza"
+});
+
+/**
+ * Le tre difese (Blue, 1/12): tre valori della scheda, due Attributi l'uno,
+ * senza Abilità e senza Specializzazione. Animo: Autocontrollo più Fermezza.
+ * Lucidità: Autocontrollo più Prontezza. Guardia: Destrezza più Prontezza.
+ */
+export const DIFESE = Object.freeze({
+  animo: Object.freeze(["composure", "resolve"]),
+  lucidita: Object.freeze(["composure", "wits"]),
+  guardia: Object.freeze(["dexterity", "wits"])
+});
+export const DIFESE_ORDINE = Object.freeze(["animo", "lucidita", "guardia"]);
+
+/**
+ * Contro un colpo ci si difende schivando, con Destrezza più Atletica, o
+ * parando, con Destrezza più Mischia (la Specializzazione Bloccare aggiunge
+ * il suo dado). Difendersi non costa niente: né un'azione, né la reazione.
+ */
+export const DIFESE_FISICHE = Object.freeze({
+  schivare: Object.freeze({ attribute: "dexterity", skill: "athletics" }),
+  parare: Object.freeze({ attribute: "dexterity", skill: "brawl" })
+});
+
+/** Ogni modo di difendersi che una carta può chiedere: le tre difese, schivare, parare. */
+export const MODI_DIFESA = Object.freeze([...DIFESE_ORDINE, "schivare", "parare"]);
+
 function intero(value) {
   return Math.trunc(Number(value) || 0);
 }
@@ -152,19 +196,29 @@ export function contoAmbiti(ambiti = [], arete = ARETE_MIN) {
  * dell'Areté, quando il Narratore lo dà, la abbassa di quant'è l'Areté (fuori
  * dal tetto dei bonus); gli altri sconti si fermano a −3; un Volgare
  * aggravato la alza fino a +3. Resta fra 1 e 10.
+ *
+ * Contro chi si difende (Blue, 1/12): quando l'incantesimo è lanciato contro
+ * un personaggio o un PNG, la soglia è la più alta fra il conto degli Ambiti
+ * e la `difesa` del bersaglio, contata intera, e il premio cambia forma: la
+ * soglia non scende, e il premio dà tanti dadi in più quant'è l'Areté
+ * (`premioDadi`), fuori dal tetto.
  */
-export function sogliaMagick({ ambiti = [], arete = ARETE_MIN, premio = false, sconto = 0, aggravio = 0, mano = 0, bussola = 0 } = {}) {
+export function sogliaMagick({ ambiti = [], arete = ARETE_MIN, premio = false, sconto = 0, aggravio = 0, mano = 0, bussola = 0, difesa = 0 } = {}) {
   const conto = contoAmbiti(ambiti, arete);
   // Il premio vale l'Areté; un numero lo dice chi lo cambia (un potere che lo raddoppia).
-  const tolto = premio === true ? stringi(arete, 0, ARETE_MAX) : (premio === false ? 0 : conta(premio));
+  const vale = premio === true ? stringi(arete, 0, ARETE_MAX) : (premio === false ? 0 : conta(premio));
+  const contro = Math.min(conta(difesa), SOGLIA_MAGICK_MAX);
+  const tolto = contro > 0 ? 0 : vale;
+  const premioDadi = contro > 0 ? vale : 0;
   const sconti = Math.min(conta(sconto), BONUS_MAX);
   const aggravi = Math.min(conta(aggravio), MALUS_DIFFICOLTA_MAX);
   // La mano del Narratore (Blue, 15/11): la difficoltà che alza o abbassa lui è libera, senza il tetto dei ±3.
   const aMano = intero(mano);
   // La Bussola (la scala del 16/11): −1 a favore col gesto diverso, +1 contro dalla seconda volta; fuori dal tetto.
   const daBussola = intero(bussola);
-  const soglia = conto.soglia ? stringi(conto.soglia + aggravi - tolto - sconti + aMano + daBussola, SOGLIA_MIN, SOGLIA_MAGICK_MAX) : 0;
-  return { ...conto, premio: tolto, sconto: sconti, aggravio: aggravi, mano: aMano, bussola: daBussola, soglia };
+  const base = Math.max(conto.soglia, contro);
+  const soglia = conto.soglia ? stringi(base + aggravi - tolto - sconti + aMano + daBussola, SOGLIA_MIN, SOGLIA_MAGICK_MAX) : 0;
+  return { ...conto, premio: tolto, premioDadi, difesa: contro, sconto: sconti, aggravio: aggravi, mano: aMano, bussola: daBussola, soglia };
 }
 
 /**
@@ -242,18 +296,81 @@ export function dadiDelTiro({
 }
 
 /**
- * La soglia fissa di chi è preso di mira nelle scene veloci, nemico o mago:
- * metà della riserva con cui si difende, per eccesso. Con 5 dadi è 3.
+ * Prendere la metà (Blue, 1/12, come nel playtest di Vampiri V6): non si tira,
+ * e contano come successi metà della riserva, arrotondata per eccesso. La
+ * metà si fa sulla riserva intera, col dado della Specializzazione e coi bonus.
  */
-export function sogliaFissa(riserva) {
-  return Math.max(Math.ceil(conta(riserva) / 2), SOGLIA_MIN);
+export function meta(riserva) {
+  return Math.ceil(conta(riserva) / 2);
 }
 
-/** Il confronto, quando lo scontro conta: tirano tutti e due e si confrontano i successi. */
-export function confronto(successiChiAgisce, successiChiResiste) {
+/**
+ * La soglia fissa di un nemico: il Narratore prende la metà, cioè non tira e
+ * usa metà della riserva del nemico, per eccesso. Con 5 dadi è 3. Vale quando
+ * il giocatore agisce contro di lui (la riserva con cui si difende) e quando
+ * è lui ad agire contro il giocatore (la riserva con cui agisce).
+ */
+export function sogliaFissa(riserva) {
+  return Math.max(meta(riserva), SOGLIA_MIN);
+}
+
+/**
+ * La riuscita senza tiro: quando la riserva è almeno il doppio della soglia
+ * e un fallimento non darebbe niente alla scena, il Narratore dà la riuscita,
+ * anche sotto pressione.
+ */
+export function riesceSenzaTiro(riserva, soglia) {
+  return conta(riserva) >= 2 * Math.max(intero(soglia), SOGLIA_MIN);
+}
+
+/** Il valore di una difesa: la somma dei suoi due Attributi. `attributi` è { chiave: valore }. */
+export function difesa(id, attributi = {}) {
+  const coppia = DIFESE[String(id ?? "")];
+  if (!coppia) return 0;
+  return coppia.reduce((somma, chiave) => somma + conta(attributi?.[chiave]), 0);
+}
+
+/** Le tre difese di un personaggio, dai suoi Attributi. */
+export function difese(attributi = {}) {
+  return Object.fromEntries(DIFESE_ORDINE.map((id) => [id, difesa(id, attributi)]));
+}
+
+/**
+ * Le difese di un nemico, dalle sue tre riserve: Animo e Lucidità dalla più
+ * grande fra Sociale e Mentale, Guardia dalla più grande fra Fisico e
+ * Mentale. Valgono a metà nel Confronto e intere contro gli incantesimi.
+ */
+export function difeseDelNemico({ physical = 0, social = 0, mental = 0 } = {}) {
+  const testa = Math.max(conta(social), conta(mental));
+  return { animo: testa, lucidita: testa, guardia: Math.max(conta(physical), conta(mental)) };
+}
+
+/**
+ * Il confronto, coi rivali e contro un altro mago: tirano tutti e due e vince
+ * chi fa più successi. A parità vince chi ha l'Attributo più alto; se sono
+ * pari anche lì, chi ha cominciato.
+ */
+export function confronto(successiChiAgisce, successiChiResiste, { attributoChiAgisce = 0, attributoChiResiste = 0 } = {}) {
   const a = conta(successiChiAgisce);
   const b = conta(successiChiResiste);
-  return { vince: a > b ? "agisce" : a < b ? "resiste" : "pari", margine: Math.abs(a - b) };
+  if (a !== b) return { vince: a > b ? "agisce" : "resiste", margine: Math.abs(a - b), pari: false };
+  return { vince: conta(attributoChiResiste) > conta(attributoChiAgisce) ? "resiste" : "agisce", margine: 0, pari: true };
+}
+
+/**
+ * La difesa contro l'azione di un nemico: il giocatore tira la difesa contro
+ * metà della riserva con cui il nemico agisce. Se la difesa fallisce, il
+ * margine del nemico sono i successi che mancavano, e il colpo fa il danno
+ * dell'arma più quel margine.
+ */
+export function esitoDellaDifesa({ successi = 0, soglia = SOGLIA_MIN, danno = 0 } = {}) {
+  const tiro = esito({ successi, soglia });
+  return {
+    ...tiro,
+    difeso: tiro.riuscito,
+    margineNemico: tiro.mancano,
+    danno: tiro.riuscito ? 0 : (conta(danno) > 0 ? dannoDelColpo(danno, tiro.mancano) : 0)
+  };
 }
 
 /** I danni di un colpo: quelli dell'arma più il margine. */
@@ -262,7 +379,7 @@ export function dannoDelColpo(arma, margine) {
 }
 
 /**
- * Il dado dei danni della Potenza: la vuota non fa danni, la scintilla ne fa
+ * Il dado dei danni dell'Intensità: la vuota non fa danni, la scintilla ne fa
  * 2, la stellina 4.
  */
 export function contaDanni(dadi = []) {
@@ -297,8 +414,7 @@ export function dadiRossi({ paradossoSullaRuota = 0, volgare = false } = {}) {
 /**
  * La lettura dei rossi. L'occhio sta sull'1 e sul 10: se ne esce uno scatta
  * il Contraccolpo, che l'effetto sia riuscito o no. Con un 10 i successi dei
- * rossi si prendono per forza, e il tiro è paradossale. Ogni due 10 un danno
- * dell'Ustione diventa aggravato.
+ * rossi si prendono per forza, e il tiro è paradossale.
  */
 export function leggiRossi(rossi = []) {
   const vivi = (Array.isArray(rossi) ? rossi : []).filter(attivo);
@@ -309,7 +425,6 @@ export function leggiRossi(rossi = []) {
     occhi: uni + dieci,
     contraccolpo: uni + dieci > 0,
     obbligo: dieci > 0,
-    aggravati: Math.floor(dieci / 2),
     successi: contaSuccessi(vivi).successi
   };
 }
@@ -328,24 +443,16 @@ export function successiDelLancio(riserva = [], rossi = [], { prende = false } =
 }
 
 /**
- * L'Ustione del Contraccolpo vale quanto la soglia dell'incantesimo. Come
- * colpisce lo sceglie il Narratore: «brucia» (altrettanti danni superficiali
- * sulla Salute, uno aggravato ogni due 10 sui rossi) o «prende» (altrettanti
- * punti di Paradosso nella sua riserva). In tutti e due i modi la Ruota del
- * mago si scarica di altrettanti punti, fin dove ne ha; il permanente resta.
+ * L'Ustione del Contraccolpo vale quanto la soglia dell'incantesimo, e la
+ * prende il Narratore (Blue, 1/12): riceve altrettanti punti di Paradosso
+ * nella sua riserva, e la Ruota del mago si scarica di altrettanti punti, fin
+ * dove ne ha; il permanente resta. Se il mago prende danni, è un effetto del
+ * menù del Paradosso.
  */
-export function ustione({ soglia = 0, dieci = 0, modo = "brucia", paradosso = 0, permanente = 0 } = {}) {
+export function ustione({ soglia = 0, paradosso = 0, permanente = 0 } = {}) {
   const vale = conta(soglia);
-  const aggravati = modo === "brucia" ? Math.min(Math.floor(conta(dieci) / 2), vale) : 0;
   const scaricabile = Math.max(conta(paradosso) - conta(permanente), 0);
-  return {
-    vale,
-    modo: modo === "prende" ? "prende" : "brucia",
-    superficiali: modo === "prende" ? 0 : vale - aggravati,
-    aggravati,
-    alNarratore: modo === "prende" ? vale : 0,
-    scarica: Math.min(vale, scaricabile)
-  };
+  return { vale, alNarratore: vale, scarica: Math.min(vale, scaricabile) };
 }
 
 /**

@@ -1,7 +1,7 @@
 {{!-- La tavola degli Ambiti (23/9, rifatta il 29/9 e il 2/10): in cima
      l'Epicità, da 1 a 7, staccata da un filo; sotto sei Ambiti, una, due o
-     tre lenti l'uno, otto livelli dallo 0 al 7. Lo 0 è la base e non costa;
-     ogni livello vale il suo numero e la soglia è la somma. --}}
+     tre lenti l'uno, da 1 a 7 (il Sistema). La prima colonna, col trattino,
+     è l'effetto senza l'Ambito: il minimo, che non entra nel conto. --}}
 <section class="m6-scope-table">
     {{!-- Il titolo lo porta la tendina della pagina Magick (21/9). La lettura della tavola, dalla guida degli Ambiti (23/9). --}}
 
@@ -12,7 +12,7 @@
                     <th scope="col" class="m6-scope-col-name">{{localize "M6.Scopes.TableSuccesses"}}</th>
                     <th scope="col" class="m6-scope-col-reading">{{localize "M6.Scopes.TableReading"}}</th>
                     {{#each scopeTable.steps as |step|}}
-                        <th scope="col"{{#unless step}} class="m6-scope-zero"{{/unless}}>{{step}}</th>
+                        <th scope="col"{{#unless step}} class="m6-scope-zero" title="{{localize 'M6.Scopes.TableSenza'}}"{{/unless}}>{{#if step}}{{step}}{{else}}–{{/if}}</th>
                     {{/each}}
                 </tr>
             </thead>
@@ -30,7 +30,7 @@
                         {{!-- Ogni cella ha le stesse colonne invisibili della sua riga:
                              simbolo | numero | testo (o casella). Così, dentro una colonna
                              della tavola, simboli, numeri e testi stanno in fila. La
-                             colonna dello 0 è in ombra: è la base, non si dichiara. --}}
+                             prima colonna è in ombra: è l'effetto senza l'Ambito. --}}
                         {{#each row.cells as |cell|}}
                             <td{{#unless cell.step}} class="m6-scope-zero"{{/unless}}{{#if cell.tip}} title="{{cell.tip}}"{{/if}}>
                                 <span class="m6-scope-cell" data-layout="{{cell.layout}}">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 globalThis.__sim = { rolls: [], messages: [], faces: [], situational: [] };
-const strings = { "M6.RamoC.NoDice": "Nessun dado", "M6.Arete.Label": "Areté", "M6.Skills.Veil": "Velo", "M6.Spheres.forces": "Forze", "M6.Scopes.potency": "Potenza", "M6.Scopes.range": "Portata", "M6.Tiro.Kinds.testimoni": "Volgare con testimoni", "M6.Tiro.KindMagick": "Tiro di Magick", "M6.Tiro.KindSkill": "Tiro di Abilità", "M6.Tiro.KindNone": "Componi", "M6.Tiro.PowerNote": "Potere: {name}.", "M6.Arete.SkillSpecialtyFlavor": "Specializzazione +{dice}", "M6.Arete.QuintessenceFlavor": "Quintessenza {points}", "M6.Arete.QuintessenceSpent": "spesa {points}", "M6.MagickBalance.ParadoxGained": "+{amount} Paradosso", "M6.Tiro.ManualDifficultyNote": "a mano {difficulty} ({computed})" };
+const strings = { "M6.RamoC.NoDice": "Nessun dado", "M6.Arete.Label": "Areté", "M6.Skills.Veil": "Velo", "M6.Spheres.forces": "Forze", "M6.Scopes.potency": "Intensità", "M6.Scopes.range": "Portata", "M6.Tiro.Kinds.testimoni": "Volgare con testimoni", "M6.Tiro.KindMagick": "Tiro di Magick", "M6.Tiro.KindSkill": "Tiro di Abilità", "M6.Tiro.KindNone": "Componi", "M6.Tiro.PowerNote": "Potere: {name}.", "M6.Arete.SkillSpecialtyFlavor": "Specializzazione +{dice}", "M6.Arete.QuintessenceFlavor": "Quintessenza {points}", "M6.Arete.QuintessenceSpent": "spesa {points}", "M6.MagickBalance.ParadoxGained": "+{amount} Paradosso", "M6.Tiro.ManualDifficultyNote": "a mano {difficulty} ({computed})" };
 const fmt = (k, d = {}) => Object.entries(d).reduce((t, [a, b]) => t.replace(`{${a}}`, String(b)), strings[k] ?? k);
 globalThis.game = { i18n: { lang: "it", localize: (k) => strings[k] ?? k, format: fmt }, settings: { get: () => "public" } };
 globalThis.CONFIG = { Dice: { terms: {} }, ChatMessage: { modes: { public: { label: "CHAT.MODES.public" }, gm: { label: "CHAT.MODES.gm" }, blind: { label: "CHAT.MODES.blind" }, self: { label: "CHAT.MODES.self" }, ic: { label: "CHAT.MODES.ic" } } } };
@@ -34,7 +34,7 @@ const T = await import(new URL("../../scripts/tiro.js", import.meta.url).href);
 const S = await import(new URL("../../scripts/tiro-scheda.js", import.meta.url).href);
 const { ROLL_CARD_FLAG } = await import(new URL("../../scripts/roll-card.js", import.meta.url).href);
 
-// Componi: Areté, Forze, Potenza 4, Portata 3, Destrezza, Velo con rituali, il Pregio.
+// Componi: Areté, Forze, Intensità 4, Portata 3, Destrezza, Velo con rituali, il Pregio.
 let tiro = T.toggleArete(T.emptyTiro());
 tiro = T.toggleSphere(tiro, "forces");
 tiro = T.setScope(T.setScope(tiro, "potency", 4), "range", 3);
@@ -44,7 +44,7 @@ tiro = T.toggleTrait(tiro, "i1");
 const ctx = S.prepareTiroContext(actor, tiro);
 assert.equal(ctx.magick, true);
 assert.equal(ctx.size, 8, "otto pezzi in catena (la catena non si stampa, ma si conta)");
-// Il Sistema (14/11): si tirano tutti gli 11 dadi. Il conto degli Ambiti è 4 (la Potenza; Portata 3 ed Epicità 1
+// Il Sistema (14/11): si tirano tutti gli 11 dadi. Il conto degli Ambiti è 4 (l'Intensità; Portata 3 ed Epicità 1
 // non passano l'Areté 3), e il premio dell'Areté la abbassa di 3: servono 1 successo.
 assert.deepEqual([ctx.pool, ctx.computed, ctx.difficulty, ctx.dice, ctx.successFrom, ctx.ready], [4 + 5 + 1 + 1, 4, 1, 11, 6, true]);
 // Il riquadro dell'1/10: in testa il tipo e la Sfera (l'Areté resta fra le pillole ma non si stampa), nella Riserva
@@ -60,14 +60,22 @@ assert.deepEqual(ctx.riserva.righe.map((r) => [r.kind, r.value]), [["attribute",
 {
   const quint = ctx.riserva.righe.at(-1).stepper;
   assert.deepEqual([quint.action, quint.value, quint.min, quint.max, quint.extra], ["tiroQuintessence", "0", true, false, "/ 3"], "la Quintessenza in dadi: da zero, fino al tetto dei +3");
-  const premio = ctx.soglia.righe.at(-1);
+  const premio = ctx.soglia.righe.find((r) => r.kind === "prize");
   assert.deepEqual([premio.kind, premio.value, premio.check, premio.off], ["prize", "−3", { action: "tiroPrize", on: true }, false], "il premio sta nella Soglia: la abbassa di quant'è l'Areté");
   const spento = S.prepareTiroContext(actor, T.togglePrize(tiro));
-  assert.deepEqual([spento.soglia.righe.at(-1).value, spento.soglia.righe.at(-1).off, spento.difficulty], ["−3", true, 4], "spento, dice quanto toglierebbe e la soglia torna 4");
+  const premioSpento = spento.soglia.righe.find((r) => r.kind === "prize");
+  assert.deepEqual([premioSpento.value, premioSpento.off, spento.difficulty], ["−3", true, 4], "spento, dice quanto toglierebbe e la soglia torna 4");
+  // Contro chi si difende (1/12): in fondo alla Soglia, col meno e il più; a zero non c'è nessuno.
+  const contro = ctx.soglia.righe.at(-1);
+  assert.deepEqual([contro.kind, contro.stepper.action, contro.stepper.value, contro.stepper.min, contro.off], ["contro", "tiroContro", "0", true, true], "Contro: la difesa del bersaglio, spenta a zero");
+  // Scritta la difesa, il premio passa nella Riserva e dà dadi: la soglia non scende.
+  const difeso = S.prepareTiroContext(actor, T.setContro(tiro, 6));
+  assert.equal(difeso.soglia.righe.some((r) => r.kind === "prize"), false, "contro chi si difende il premio non sta nella Soglia");
+  assert.deepEqual([difeso.riserva.righe.find((r) => r.kind === "prize")?.value, difeso.difficulty], ["3", 6], "il premio in dadi nella Riserva; la soglia è la difesa, più alta degli Ambiti");
 }
 assert.ok(ctx.riserva.righe[0].img.endsWith("/tratti/dexterity.svg") && ctx.riserva.righe[2].indent, "il sigillo dell'Attributo; la Specializzazione rientrata");
-assert.equal(ctx.soglia.righe.length, 8, "la Soglia della Magick: l'Epicità, tutti e sei gli Ambiti e il premio");
-assert.deepEqual(ctx.soglia.righe.filter((r) => r.kind === "scope" && !r.spenta).map((r) => [r.kind, r.id, r.value, r.fa, r.via, r.base]), [["scope", "epic", "1", "fa-solid fa-wand-magic-sparkles", false, true], ["scope", "range", "3", "fa-solid fa-location-crosshairs", true, false], ["scope", "potency", "4", "fa-solid fa-burst", true, false]], "l'Epicità in cima, a 1 senza ×; poi gli alzati, Portata e Potenza, in ordine alfabetico, con la ×");
+assert.equal(ctx.soglia.righe.length, 9, "la Soglia della Magick: l'Epicità, tutti e sei gli Ambiti, il premio e Contro");
+assert.deepEqual(ctx.soglia.righe.filter((r) => r.kind === "scope" && !r.spenta).map((r) => [r.kind, r.id, r.value, r.fa, r.via, r.base]), [["scope", "epic", "1", "fa-solid fa-wand-magic-sparkles", false, true], ["scope", "potency", "4", "fa-solid fa-burst", true, false], ["scope", "range", "3", "fa-solid fa-location-crosshairs", true, false]], "l'Epicità in cima, a 1 senza ×; poi gli alzati, Intensità e Portata, in ordine alfabetico, con la ×");
 assert.deepEqual(ctx.soglia.righe.filter((r) => r.spenta).map((r) => [r.id, r.value, r.via]), [["conditions", "0", false], ["duration", "0", false], ["precision", "0", false], ["targets", "0", false]], "a zero: spenti, senza ×");
 assert.ok(ctx.soglia.righe.filter((r) => r.kind === "scope" && !r.base).every((r) => r.name && r.hint.startsWith(`${r.label} · `)), "ogni riga legge il livello con la lente; nome e lente stanno nel sorvolo");
 assert.ok(ctx.soglia.righe[0].hint.startsWith(`${ctx.soglia.righe[0].label} 1`), "l'Epicità ha una lente sola, e il sorvolo non la nomina");
@@ -117,7 +125,7 @@ assert.deepEqual([conPotere.magick, conPotere.size], [true, 3], "Areté, Forze e
 assert.equal(S.contoInputs(actor, T.pickPower(T.emptyTiro(), "pf3", "forces")).inputs.power.name, "Buco nero", "il potere si legge fra quelli del personaggio");
 assert.equal(S.contoInputs(actor, T.pickPower(T.emptyTiro(), "zzz", "forces")).inputs.power, null);
 assert.equal(rows.find((r) => r.id === "potency").steps[3].reading, rows.find((r) => r.id === "potency").reading, "la lettura sul numero è quella della riga");
-// Senza una lettura scelta (21/9) la Potenza, che ne ha due, non stampa nessuna lettura: solo il numero.
+// Senza una lettura scelta (21/9) l'Intensità, che ne ha due, non stampa nessuna lettura: solo il numero.
 assert.deepEqual([rows.find((r) => r.id === "potency").reading, rows.find((r) => r.id === "potency").steps[3].tip], ["", "4"]);
 // La lettura («lente») dell'Ambito (16/9 sera; tavola del 23/9, rifatta il 29/9: due o tre lenti l'uno): la prima della tavola, o quella scelta col tastino.
 const potenza = rows.find((r) => r.id === "potency");
@@ -139,7 +147,7 @@ const sheetModi = { actor, _tiro: T.emptyTiro(), render: async () => {} };
 await S.onScopeMode.call(sheetModi, { preventDefault() {} }, { dataset: { scope: "potency" } });
 assert.equal(flags["m6"].scopeModes.potency, "potencyWeight");
 await S.onScopeMode.call(sheetModi, { preventDefault() {} }, { dataset: { scope: "potency" } });
-assert.equal(flags["m6"].scopeModes.potency, "potencyInfluence", "la terza lente della Potenza (29/9)");
+assert.equal(flags["m6"].scopeModes.potency, "potencyInfluence", "la terza lente dell'Intensità (29/9)");
 await S.onScopeMode.call(sheetModi, { preventDefault() {} }, { dataset: { scope: "potency" } });
 assert.equal(flags["m6"].scopeModes.potency, "potencyDamage", "e si torna ai Danni");
 assert.deepEqual(S.scopeModesOf(sheetModi), { potency: "potencyDamage" });
@@ -299,7 +307,7 @@ assert.equal(S.prepareIncantesimiRows(actor, caricato, (k) => strings[k] ?? k)[0
   delete globalThis.game.user; delete globalThis.game.users; delete globalThis.game.socket;
 }
 const ctxSpell = S.prepareTiroContext(actor, caricato);
-assert.deepEqual([ctxSpell.magick, ctxSpell.pool, ctxSpell.computed, ctxSpell.ready], [true, 2 + 2, 2, true], "Prontezza 2 + Atletica 2; soglia 2: fa da base la Potenza 2, l'Epicità 1 non passa l'Areté 3; senza premio");
+assert.deepEqual([ctxSpell.magick, ctxSpell.pool, ctxSpell.computed, ctxSpell.ready], [true, 2 + 2, 2, true], "Prontezza 2 + Atletica 2; soglia 2: fa da base l'Intensità 2, l'Epicità 1 non passa l'Areté 3; senza premio");
 globalThis.__sim.faces = [9, 2, 4, 3, 2, 3, 4, 5, 2, 3];
 const m3 = await S.launchTiro(actor, caricato);
 assert.ok(m3, "l'incantesimo caricato tira coi tre tasti (Volgare com'era scritto)");
@@ -371,16 +379,16 @@ assert.deepEqual(sheetFinta._tiro, T.emptyTiro());
   assert.equal(await S.launchTiro(actor, tiroLascio), null, "una volta per scena");
   assert.equal(infos.at(-1), "WARN usi finiti");
 
-  // Appoggio nella Magick: Potenza 5 conta 1 sopra il 4, e fa da base con l'Epicità 1: il conto è 1. Il premio vale 3.
+  // Appoggio nella Magick: Intensità 5 conta 1 sopra il 4, e fa da base con l'Epicità 1: il conto è 1. Il premio vale 3.
   const tiroAppoggio = T.setScope(T.pickPower(T.pickSkill(T.pickAttribute(T.toggleArete(T.emptyTiro()), "dexterity"), "skill:occult"), "pappoggio", "forces"), "potency", 5);
   const ctxAppoggio = S.prepareTiroContext(actor, tiroAppoggio);
-  assert.deepEqual([ctxAppoggio.magick, ctxAppoggio.computed, ctxAppoggio.prize.value, ctxAppoggio.potere.note[0]], [true, 1, 3, "Appoggio: Potenza non conta fino a 4 · L'Ambito di Potenza di un tuo lancio non conta fino al livello 4, se in scena c'è una leva"]);
+  assert.deepEqual([ctxAppoggio.magick, ctxAppoggio.computed, ctxAppoggio.prize.value, ctxAppoggio.potere.note[0]], [true, 1, 3, "Appoggio: Intensità non conta fino a 4 · L'Ambito di Intensità di un tuo lancio non conta fino al livello 4, se in scena c'è una leva"]);
 
-  // Ambito di casa, rifatto (1/10): la Potenza scelta non conta fino ai poteri conosciuti in Forze (sei sulla scheda), al
-  // massimo 7: a Potenza 7 conta 1, come l'Epicità, e il conto è 1. L'attivo porta la sua nota; il suo costo non passa dal tiro.
+  // Ambito di casa, rifatto (1/10): l'Intensità scelta non conta fino ai poteri conosciuti in Forze (sei sulla scheda), al
+  // massimo 7: a Intensità 7 conta 1, come l'Epicità, e il conto è 1. L'attivo porta la sua nota; il suo costo non passa dal tiro.
   const tiroCasaPassivo = T.setKind(T.setScope(T.pickPower(T.pickSkill(T.pickAttribute(T.toggleArete(T.emptyTiro()), "dexterity"), "skill:occult"), "pcasa", "forces"), "potency", 7), "accidentale");
   const ctxCasaPassivo = S.prepareTiroContext(actor, tiroCasaPassivo);
-  assert.deepEqual([ctxCasaPassivo.computed, ctxCasaPassivo.potere.note], [1, ["Ambito di Casa: Potenza non conta fino a 6 · Nei tuoi lanci non lo paghi fino al livello pari ai poteri che conosci nella Sfera che stai lanciando, al massimo fino al 7"]]);
+  assert.deepEqual([ctxCasaPassivo.computed, ctxCasaPassivo.potere.note], [1, ["Ambito di Casa: Intensità non conta fino a 6 · Nei tuoi lanci non lo paghi fino al livello pari ai poteri che conosci nella Sfera che stai lanciando, al massimo fino al 7"]]);
   flags["m6"].magickBalance = { quintessence: 6, paradox: 0 };
   const tiroCasa = T.setKind(T.setScope(T.pickPower(T.pickSkill(T.pickAttribute(T.toggleArete(T.emptyTiro()), "dexterity"), "skill:occult"), "pcasa#attivo", "forces"), "potency", 7), "accidentale");
   const ctxCasa = S.prepareTiroContext(actor, T.setQuintessence(tiroCasa, 1));
@@ -604,6 +612,23 @@ assert.deepEqual(sheetFinta._tiro, T.emptyTiro());
   await S.launchTiro(actor, desiderio);
   assert.equal(flags["m6"].salute.ms, 1);
   assert.equal(infos.at(-1), "M6.Bussola.Volonta.Piena");
+}
+
+// La difesa (1/12): Guardia è Destrezza più Prontezza, 4 più 2; sta nella Riserva al posto di Attributo e Abilità.
+{
+  const guardia = T.setSoglia(T.pickDifesa(T.emptyTiro(), "guardia"), 3);
+  const quadro = S.prepareTiroContext(actor, guardia);
+  const riga = quadro.riserva.righe.find((r) => r.kind === "difesa");
+  assert.deepEqual([riga?.value, quadro.kindLabel, quadro.difficulty, quadro.difesa?.id], ["6", "M6.Tiro.KindDifesa", 3, "guardia"]);
+  assert.equal(quadro.riserva.righe.some((r) => r.kind === "attribute" || r.kind === "skill"), false, "con una difesa non ci sono Attributo e Abilità");
+  // Le difese che un'azione può chiedere, lette dalla scheda: schivare è Destrezza più Atletica.
+  assert.deepEqual([S.valoreDellaDifesa(actor, "guardia"), S.valoreDellaDifesa(actor, "schivare"), S.valoreDellaDifesa(actor, "boh")], [6, 6, 0]);
+  // Difendersi dall'azione di un nemico: l'azione viaggia col tiro e finisce sulla carta, che ne dirà l'esito.
+  const prima = globalThis.__sim.messages.length;
+  await S.launchTiro(actor, { ...guardia, attacco: { nome: "Studia", nemico: "Buttafuori", danno: 0, aggravato: false, condizione: "Scoperto" } });
+  assert.equal(globalThis.__sim.messages.length, prima + 1, "la difesa è un tiro solo");
+  const carta = globalThis.__sim.messages.at(-1).getFlag("m6", ROLL_CARD_FLAG);
+  assert.deepEqual([carta.difesaDa.nome, carta.difesaDa.nemico, carta.difesaDa.condizione, carta.difesaDa.applicato, carta.difficulty], ["Studia", "Buttafuori", "Scoperto", false, 3]);
 }
 
 console.log("compositore: ok,", globalThis.__sim.messages.length, "messaggi");

@@ -596,24 +596,30 @@ export function usiDelPotere(power, usi = {}) {
  * Quintessenza; chi non ce l'ha lo paga in Paradosso, punto per punto (il
  * Sistema): `paga` dice con cosa. Il solo no rimasto è «usi».
  */
-export function puoUsare(power, { usi = {}, quintessence = 0, spesa = null } = {}) {
+export function puoUsare(power, { usi = {}, quintessence = 0, spesa = null, primordio = false } = {}) {
   const conto = usiDelPotere(power, usi);
   const costo = spesa === null || spesa === undefined ? count(power?.costValue) : count(spesa);
-  const paga = pagamentoDelPotere(costo, quintessence).inParadosso ? "paradosso" : "quintessenza";
+  const piano = pagamentoDelPotere(costo, quintessence, { primordio });
+  const paga = piano.inParadosso ? "paradosso" : "quintessenza";
   if (conto && conto.restanti <= 0) return { ok: false, motivo: "usi", usi: conto, costo, paga };
+  // Senza la Quintessenza che serve, e senza il Primordio, il potere non si può pagare (Blue, 1/12).
+  if (piano.manca) return { ok: false, motivo: "quintessenza", usi: conto, costo, paga };
   return { ok: true, motivo: "", usi: conto, costo, paga };
 }
 
 /**
- * Come si paga il costo di un potere (il Sistema): in Quintessenza, oppure
- * tutto in Paradosso quando sulla Ruota non ce n'è abbastanza («al posto di
- * spendere Quintessenza, il Paradosso sale di altrettanti punti»). Il costo
- * non si spezza fra le due.
+ * Come si paga il costo di un potere (il Sistema): in Quintessenza. Chi non
+ * la possiede lo può pagare in Paradosso solo se ha il Primordio (Blue,
+ * 1/12): allora, al posto di spendere Quintessenza, il Paradosso sulla Ruota
+ * sale di altrettanti punti. Il costo non si spezza fra le due. Senza il
+ * Primordio e senza Quintessenza il potere non si paga: `manca` lo dice.
  */
-export function pagamentoDelPotere(costo, quintessenza) {
+export function pagamentoDelPotere(costo, quintessenza, { primordio = false } = {}) {
   const prezzo = count(costo);
-  const inParadosso = prezzo > 0 && prezzo > count(quintessenza);
-  return { costo: prezzo, inParadosso, quintessenza: inParadosso ? 0 : prezzo, paradosso: inParadosso ? prezzo : 0 };
+  const scoperto = prezzo > 0 && prezzo > count(quintessenza);
+  const inParadosso = scoperto && Boolean(primordio);
+  const manca = scoperto && !primordio;
+  return { costo: prezzo, inParadosso, manca, quintessenza: scoperto ? 0 : prezzo, paradosso: inParadosso ? prezzo : 0 };
 }
 
 /**

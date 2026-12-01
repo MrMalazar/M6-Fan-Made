@@ -34,9 +34,17 @@ import {
   vociCreazione,
   vociTesto,
   datiNemico,
-  magickDelNemico
+  magickDelNemico,
+  azioniDelNemico,
+  contoDellAzione,
+  DIFESE_AZIONE,
+  difesaDellAzione,
+  difesaDellaCoppia,
+  difesaDellaResistenza,
+  difeseScheda,
+  nomeDifesa
 } from "../scripts/nemico.js";
-import { dannoDelNemico, testoEsito } from "../scripts/nemico-chat.js";
+import { dannoDelNemico, esitoDellaCartaDifesa, testoEsito } from "../scripts/nemico-chat.js";
 import { SCOPES_PER_CAST, scopeLensIds } from "../scripts/scopes.js";
 
 // La scheda del nemico (Blue, 25/9): i conti in funzioni pure.
@@ -94,7 +102,7 @@ assert.deepEqual([datiNemico({ manoNarratore: "2" }).manoNarratore, datiNemico({
 // Ambito aggiunge 1 se sta sopra l'Areté; al massimo tre Ambiti alzati; il conto si ferma a 10.
 assert.deepEqual(sogliaDagliAmbiti({ potency: 3, range: 2 }), { soglia: 4, epicita: 1, ambiti: [{ id: "epic", level: 1 }, { id: "range", level: 2 }, { id: "potency", level: 3 }], base: "potency", aggiunte: ["range"], fuoriTetto: [] });
 assert.equal(sogliaDagliAmbiti({ potency: 3, range: 2 }, 2).soglia, 3, "con Areté 2 la Portata 2 non aggiunge niente");
-assert.deepEqual([sogliaDagliAmbiti({ potency: 4, epic: 3, targets: 2 }, 2).soglia, sogliaDagliAmbiti({ potency: 4, epic: 3, targets: 2 }, 2).aggiunte], [5, ["epic"]], "l'esempio del Sistema: Potenza 4, Epicità 3, Bersagli 2 con Areté 2 fanno 5");
+assert.deepEqual([sogliaDagliAmbiti({ potency: 4, epic: 3, targets: 2 }, 2).soglia, sogliaDagliAmbiti({ potency: 4, epic: 3, targets: 2 }, 2).aggiunte], [5, ["epic"]], "l'esempio del Sistema: Intensità 4, Epicità 3, Bersagli 2 con Areté 2 fanno 5");
 assert.equal(sogliaDagliAmbiti({ potency: 3, range: 2, epic: 7 }).soglia, 9, "un viaggio nel tempo: l'Epicità fa da base, gli altri due aggiungono 1");
 assert.deepEqual(sogliaDagliAmbiti({}).ambiti, [{ id: "epic", level: 1 }]);
 assert.equal(sogliaDagliAmbiti({}).soglia, 1);
@@ -110,7 +118,7 @@ assert.equal(puoAlzare({ targets: 1, range: 2, potency: 3 }, "epic", 5), true);
 assert.equal(puoAlzare({ epic: 4, targets: 1, range: 2 }, "potency", 3), true);
 assert.equal(puoAlzare({ targets: 1, range: 2, potency: 3 }, "duration", 1), false);
 
-// I danni della Magick (il Sistema): un dado dei danni per livello di Potenza; l'Areté non c'entra.
+// I danni della Magick (il Sistema): un dado dei danni per livello di Intensità; l'Areté non c'entra.
 assert.equal(danniMagick(3), 3);
 assert.equal(danniMagick("2"), 2);
 assert.equal(danniMagick(null), 0);
@@ -131,7 +139,7 @@ let n = 0;
 assert.equal(idNuovo({ a: 1, b: 1 }, () => ["a", "b", "c"][n++]), "c");
 assert.deepEqual(righeOrdinate({ x: { nome: "Zeta", sort: 0 }, y: { nome: "Alfa", sort: 0 }, z: { nome: "Beta", sort: -1 }, w: null }).map((row) => row.id), ["z", "y", "x"]);
 
-// Le lenti a mano (29/9, 2/10): la Potenza ne ha tre, la terza è l'Influenza,
+// Le lenti a mano (29/9, 2/10): l'Intensità ne ha tre, la terza è l'Influenza,
 // che non fa danni; Condizioni e Precisione due; l'Epicità una.
 assert.deepEqual(scopeLensIds("potency"), ["potencyDamage", "potencyWeight", "potencyInfluence"]);
 assert.deepEqual(scopeLensIds("conditions"), ["conditionsMalus", "conditionsComplexity"]);
@@ -139,7 +147,7 @@ assert.deepEqual(scopeLensIds("precision"), ["precision", "precisionInfo"]);
 assert.deepEqual(scopeLensIds("range"), ["range", "rangeNarrative", "rangeBond"]);
 assert.deepEqual(scopeLensIds("epic"), ["epic"]);
 const aMano = (lenti) => ambitiAMano({ livelli: { potency: 3 }, lenti }, { arete: 2 });
-assert.deepEqual([aMano({}).righe.find((r) => r.id === "potency").lente.id, aMano({}).danni], ["potencyDamage", 3], "tre dadi dei danni: la Potenza 3, senza l'Areté");
+assert.deepEqual([aMano({}).righe.find((r) => r.id === "potency").lente.id, aMano({}).danni], ["potencyDamage", 3], "tre dadi dei danni: l'Intensità 3, senza l'Areté");
 assert.deepEqual([aMano({ potency: 2 }).righe.find((r) => r.id === "potency").lente.id, aMano({ potency: 2 }).danni], ["potencyInfluence", null]);
 assert.equal(aMano({ potency: 9 }).righe.find((r) => r.id === "potency").lente.id, "potencyInfluence", "un indice oltre le lenti si ferma all'ultima");
 assert.equal(aMano({ range: 1 }).righe.find((r) => r.id === "range").lente.id, "rangeNarrative");
@@ -153,20 +161,20 @@ assert.equal(aMano({ range: 9 }).righe.find((r) => r.id === "range").lente.id, "
   assert.deepEqual([epica.base, epica.level, epica.alto, epica.lente.label, epica.lente.altra], [true, 1, false, "", false]);
   assert.deepEqual(epica.pallini.map((p) => [p.value, p.on]), [[1, true], [2, false], [3, false], [4, false], [5, false], [6, false], [7, false]]);
   assert.equal(mano.righe.every((r) => r.pallini.length === 7 && r.pallini[0].value === 1), true, "niente pallino dello 0");
-  assert.deepEqual([mano.soglia, mano.conto], [3, "potency 3"], "la Potenza 3 fa da base; l'Epicità 1 non aggiunge niente");
+  assert.deepEqual([mano.soglia, mano.conto], [3, "potency 3"], "l'Intensità 3 fa da base; l'Epicità 1 non aggiunge niente");
   assert.equal(Object.hasOwn(mano, "impossibile"), false);
   const prodigio = ambitiAMano({ livelli: { epic: 4, potency: 3 } }, { arete: 2, localize: (k) => k.split(".").pop() });
-  assert.deepEqual([prodigio.righe[0].level, prodigio.righe[0].alto, prodigio.soglia, prodigio.conto], [4, true, 5, "epic 4 +1 potency"], "l'Epicità 4 fa da base, la Potenza 3 sta sopra l'Areté 2");
+  assert.deepEqual([prodigio.righe[0].level, prodigio.righe[0].alto, prodigio.soglia, prodigio.conto], [4, true, 5, "epic 4 +1 potency"], "l'Epicità 4 fa da base, l'Intensità 3 sta sopra l'Areté 2");
 }
 // La soglia di un effetto si conta sui suoi Ambiti con l'Areté del nemico: quella scritta alla vecchia non vale più.
 // Un effetto scritto prima del 29/9 con l'Impatto: l'Impatto non conta, e l'Epicità 1 si vede fra gli Ambiti.
 const vecchio = magickDelNemico(datiNemico({ magick: { on: true, arete: 2, effetti: { v: { nome: "Vecchio", soglia: 6, ambiti: { impact: 3, duration: 1, potency: 2 }, lentePotenza: "danni" } } } }));
-assert.deepEqual([vecchio.effetti[0].soglia, vecchio.effetti[0].ambiti.map((a) => a.id), vecchio.effetti[0].danni], [2, ["epic", "duration", "potency"], 2], "la Potenza 2 fa da base, la Durata 1 non aggiunge; due dadi dei danni");
+assert.deepEqual([vecchio.effetti[0].soglia, vecchio.effetti[0].ambiti.map((a) => a.id), vecchio.effetti[0].danni], [2, ["epic", "duration", "potency"], 2], "l'Intensità 2 fa da base, la Durata 1 non aggiunge; due dadi dei danni");
 // Un vecchio effetto impossibile: il +5 di allora è l'Epicità 6, che fa da base.
 const vecchioImpossibile = magickDelNemico(datiNemico({ magick: { on: true, arete: 2, effetti: { v: { nome: "Vecchio", soglia: 8, impossibile: true, ambiti: { impact: 3, potency: 2 } } } } }));
 assert.deepEqual([vecchioImpossibile.effetti[0].soglia, vecchioImpossibile.effetti[0].ambiti.map((a) => [a.id, a.level])], [6, [["epic", 6], ["potency", 2]]]);
 const scritto = magickDelNemico(datiNemico({ magick: { on: true, arete: 2, effetti: { v: { nome: "Scritto", soglia: 9, impossibile: true, ambiti: { potency: 4 } } } } }));
-assert.deepEqual([scritto.effetti[0].soglia, scritto.effetti[0].ambiti.map((a) => [a.id, a.level]), Object.hasOwn(scritto.effetti[0], "impossibile")], [7, [["epic", 6], ["potency", 4]], false], "l'Epicità 6 fa da base, la Potenza 4 sta sopra l'Areté");
+assert.deepEqual([scritto.effetti[0].soglia, scritto.effetti[0].ambiti.map((a) => [a.id, a.level]), Object.hasOwn(scritto.effetti[0], "impossibile")], [7, [["epic", 6], ["potency", 4]], false], "l'Epicità 6 fa da base, l'Intensità 4 sta sopra l'Areté");
 // Un effetto senza Ambiti tiene la soglia scritta, mai sotto 1.
 const senzaAmbiti = magickDelNemico(datiNemico({ magick: { on: true, arete: 2, effetti: { a: { nome: "A mano", soglia: 4, ambiti: {} }, b: { nome: "Vuoto", soglia: 0, ambiti: {} } } } }));
 assert.deepEqual(senzaAmbiti.effetti.map((e) => e.soglia).sort(), [1, 4]);
@@ -194,7 +202,7 @@ assert.deepEqual([nuovo.effetti[0].soglia, nuovo.effetti[0].ambiti.map((a) => [a
   const formula = { id: "danneggiare", name: "Danneggiare", use: "In genere", intro: "", thresholds: [{ base: 3, scopes: { potency: 3 } }] };
   const effetto = effettoDaFormula(formula);
   assert.deepEqual([effetto.soglia, effetto.ambiti, Object.hasOwn(effetto, "impossibile")], [3, { epic: 1, potency: 3 }, false]);
-  // Costruire (Potenza 2, Durata 3): 4 con Areté 1, 3 con Areté 2, come nella pagina «Prima e dopo del tiro».
+  // Costruire (Intensità 2, Durata 3): 4 con Areté 1, 3 con Areté 2, come nella pagina «Prima e dopo del tiro».
   const costruire = { id: "costruire", name: "Costruire", thresholds: [{ base: 5, scopes: { potency: 2, duration: 3 } }] };
   assert.deepEqual([effettoDaFormula(costruire).soglia, effettoDaFormula(costruire, { arete: 2 }).soglia], [4, 3]);
 }
@@ -301,5 +309,69 @@ const css = readFileSync(new URL("../styles/m6.css", import.meta.url), "utf8");
 assert.match(css, /\.m6-nemico \.window-content :where\(\.m6-nemico-testa, \.m6-nemico-corpo\) :where\(button\):where\(:not\([^)]*\)\) \{[^}]*\boutline: none;/s, "i tasti nudi della scheda del nemico tolgono l'outline di Foundry");
 assert.match(css, /:is\(button, input, select, textarea, summary\):focus-visible,\s*[^{}]*\bselect:focus \{\s*outline: 2px solid var\(--nemico-fuoco\);/s, "la tendina col fuoco ha l'anello della scheda");
 assert.match(css, /\.m6-nemico \.window-content input\[type="checkbox"\] \{[^}]*--checkbox-background-color: transparent;[^}]*background: var\(--nemico-carta\);[^}]*border: 1px solid var\(--nemico-carta-bordo\);/s, "il quadretto della spunta è carta, col bordo della carta");
+
+// Le difese (il Sistema, 1/12). Chi subisce un'azione tira la difesa: la dice il campo della riserva, o la tendina dell'azione.
+assert.deepEqual(DIFESE_AZIONE, ["colpo", "schivare", "animo", "lucidita", "guardia"]);
+assert.deepEqual(difesaDellAzione({}, "physical"), { id: "colpo", scritta: "", modi: ["schivare", "parare"] });
+assert.deepEqual(difesaDellAzione({ aDistanza: true }, "physical").modi, ["schivare"], "un colpo da lontano non si para");
+assert.deepEqual([difesaDellAzione({}, "social").id, difesaDellAzione({}, "mental").id], ["animo", "lucidita"]);
+assert.deepEqual(difesaDellAzione({ difesa: "guardia" }, "social"), { id: "guardia", scritta: "guardia", modi: ["guardia"] });
+assert.equal(difesaDellAzione({ difesa: "boh" }, "mental").id, "lucidita", "una difesa che non esiste vale come non scritta");
+{
+  const parole = (k) => k.split(".").pop();
+  const conDati = (k, d) => `${parole(k)} ${JSON.stringify(d)}`;
+  const attributi = { composure: "Autocontrollo", resolve: "Fermezza", dexterity: "Destrezza", wits: "Prontezza" };
+  const abilita = { athletics: "Atletica", brawl: "Mischia" };
+  // I nomi con la coppia: due Attributi per le tre difese, Destrezza più un'Abilità per schivare e parare.
+  assert.equal(nomeDifesa("animo", { attributi, abilita, localize: parole }), "animo (Autocontrollo + Fermezza)");
+  assert.equal(nomeDifesa("guardia", { attributi, abilita, localize: parole }), "guardia (Destrezza + Prontezza)");
+  assert.equal(nomeDifesa("parare", { attributi, abilita, localize: parole }), "parare (Destrezza + Mischia)");
+  assert.equal(nomeDifesa("schivare", { attributi, abilita, localize: parole, coppia: false }), "schivare");
+  assert.equal(nomeDifesa("boh"), "");
+  // Le tre difese del nemico: Animo e Lucidità dalla più grande fra Sociale e Mentale, Guardia dalla più grande fra
+  // Fisico e Mentale. La soglia per chi agisce contro di lui è la metà, per eccesso; contro gli incantesimi vale intera.
+  const tre = difeseScheda({ standarddicepools: { physical: { value: 7 }, social: { value: 3 }, mental: { value: 4 } } }, { localize: parole, format: conDati });
+  assert.deepEqual(tre.map((d) => [d.id, d.intera, d.soglia]), [["animo", 4, 2], ["lucidita", 4, 2], ["guardia", 7, 4]]);
+  assert.equal(tre[2].hint, 'DifesaHint {"nome":"guardia","soglia":4,"intera":7}');
+  // L'azione contro un giocatore: il nemico non tira. La soglia è metà della riserva con cui agisce, già scalata, per eccesso.
+  const mira = { label: "Mira", ...riservaScalata(7, [{ nome: "Atterrato", value: -2 }]) };
+  const spara = contoDellAzione({ nome: "Spara", riserva: mira, bersaglio: { uuid: "Actor.g", name: "Guendalina" }, danno: 4, condizione: "Atterrato", modi: [{ id: "schivare", label: "Schivare", coppia: "Schivare (Destrezza + Atletica)" }, { id: "boh", label: "?" }], localize: parole, format: conDati });
+  assert.deepEqual([spara.dadi, spara.soglia, spara.danno, spara.condizione], [5, 3, 4, "Atterrato"], "5 dadi dopo l'Atterrato: la metà per eccesso è 3");
+  assert.equal(spara.titolo, 'TiroSu {"azione":"Spara","bersaglio":"Guendalina"}');
+  assert.equal(spara.conto, 'MetaConto {"conto":"Mira 7 -2 Atterrato","dadi":5,"soglia":3}');
+  assert.equal(spara.esito, 'DannoPiuMargine {"danno":4,"tipo":"Superficiali"} · Atterrato');
+  assert.deepEqual(spara.modi, [{ id: "schivare", label: "Schivare", coppia: "Schivare (Destrezza + Atletica)" }], "solo le difese che esistono");
+  assert.deepEqual(spara.bersaglio, { uuid: "Actor.g", name: "Guendalina" });
+  const ferma4 = contoDellAzione({ nome: "Minaccia", riserva: { label: "Sociale", ...riservaScalata(4, []) }, localize: parole, format: conDati });
+  assert.deepEqual([ferma4.soglia, ferma4.conto, ferma4.esito, ferma4.bersaglio], [2, 'MetaContoSemplice {"nome":"Sociale","dadi":4,"soglia":2}', "", null]);
+  assert.equal(contoDellAzione({ riserva: { label: "Fisico", ...riservaScalata(0, []) }, localize: parole, format: conDati }).soglia, 1, "la soglia non scende sotto 1");
+  // Le azioni della scheda portano la difesa e la soglia: un'arma a distanza si schiva soltanto, il Sociale chiede l'Animo.
+  const azioni = azioniDelNemico(datiNemico({ azioni: { m: { nome: "Minaccia", riserva: "social", sort: 1 }, g: { nome: "Studia", riserva: "mental", difesa: "guardia", sort: 2 }, v: { nome: "Vecchia", riserva: "physical", soglia: 5, sort: 3 } } }),
+    [{ id: "w1", type: "weapon", name: "Pistola", system: { weaponType: "ranged", weaponvalue: 4 } }, { id: "w2", type: "weapon", name: "Manganello", system: { weaponType: "melee", weaponvalue: 2 } }],
+    { system: { standarddicepools: { physical: { value: 5 }, social: { value: 4 }, mental: { value: 3 } } }, attributi, abilita, localize: parole, format: conDati });
+  const perNome = Object.fromEntries(azioni.map((a) => [a.armaNome || a.nome, a]));
+  assert.deepEqual(perNome.Pistola.difesa.modi.map((m) => m.id), ["schivare"]);
+  assert.deepEqual(perNome.Manganello.difesa.modi.map((m) => [m.id, m.coppia]), [["schivare", "schivare (Destrezza + Atletica)"], ["parare", "parare (Destrezza + Mischia)"]]);
+  assert.deepEqual([perNome.Pistola.sogliaDifesa, perNome.Minaccia.sogliaDifesa, perNome.Studia.sogliaDifesa], [3, 2, 2], "metà di 5, di 4 e di 3, per eccesso");
+  assert.deepEqual([perNome.Minaccia.difesa.id, perNome.Studia.difesa.id, perNome.Studia.difesa.scritta], ["animo", "guardia", "guardia"]);
+  assert.equal(perNome.Manganello.difesa.label, "schivareDifesaOppureparare");
+  assert.deepEqual([perNome.Vecchia.soglia, perNome.Vecchia.servono], [5, undefined], "la soglia scritta a mano di ieri resta nella bandiera e non conta più");
+}
+// La resistenza a un effetto di Magick: la difesa scelta, o quella che i due tratti scritti fanno insieme.
+assert.equal(difesaDellaCoppia("composure", "attribute:resolve"), "animo");
+assert.equal(difesaDellaCoppia("resolve", "attribute:composure"), "animo");
+assert.equal(difesaDellaCoppia("wits", "attribute:dexterity"), "guardia");
+assert.equal(difesaDellaCoppia("dexterity", "skill:athletics"), "schivare");
+assert.equal(difesaDellaCoppia("dexterity", "brawl"), "parare");
+assert.equal(difesaDellaCoppia("stamina", "attribute:resolve"), "", "Costituzione + Fermezza non è una difesa: la coppia la sceglie il Narratore");
+assert.equal(difesaDellaResistenza({ difesa: "lucidita", attribute: "stamina", skill: "attribute:resolve" }), "lucidita");
+assert.equal(difesaDellaResistenza({ attribute: "composure", skill: "attribute:wits" }), "lucidita");
+assert.equal(difesaDellaResistenza({}), "");
+// L'esito di una difesa dalla carta del tiro: se fallisce, il margine del nemico sono i successi che mancavano,
+// e il colpo fa il danno dell'arma più quel margine. Forzata, comprata o vinta a un prezzo, la difesa tiene.
+assert.deepEqual((({ difeso, margineNemico, danno }) => [difeso, margineNemico, danno])(esitoDellaCartaDifesa({ total: 1, difficulty: 2, difesaDa: { danno: 2 } })), [false, 1, 3], "il manganello del Sistema: 1 successo su 2, danno 2 più 1");
+assert.deepEqual((({ difeso, margineNemico, danno }) => [difeso, margineNemico, danno])(esitoDellaCartaDifesa({ total: 3, difficulty: 3, difesaDa: { danno: 4 } })), [true, 0, 0]);
+assert.deepEqual((({ difeso, margineNemico, danno }) => [difeso, margineNemico, danno])(esitoDellaCartaDifesa({ total: 0, difficulty: 3, difesaDa: { danno: 0, condizione: "Atterrato" } })), [false, 3, 0], "senza danno scritto passa solo la Condizione");
+assert.deepEqual((({ difeso, danno }) => [difeso, danno])(esitoDellaCartaDifesa({ total: 1, difficulty: 3, priced: true, difesaDa: { danno: 4 } })), [true, 0], "vinta a un prezzo, la difesa tiene");
 
 console.log("nemico, conti: ok");

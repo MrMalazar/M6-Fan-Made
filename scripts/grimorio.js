@@ -186,7 +186,7 @@ export function formulaSphereRows(formula, sphereLevels = {}, localize = (key) =
 }
 
 /**
- * La soglia della Formula letta: «4 (Potenza 2, Durata 3)», gli Ambiti
+ * La soglia della Formula letta: «4 (Intensità 2, Durata 3)», gli Ambiti
  * nell'ordine in cui Blue li scrive, con le etichette nella lingua in uso.
  * Il numero è il conto del Sistema con l'Areté di chi la lancia (1 se non
  * si sa): l'Ambito più alto, Epicità compresa (le Formule partono dall'1 di

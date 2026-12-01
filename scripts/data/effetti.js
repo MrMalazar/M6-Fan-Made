@@ -414,7 +414,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per quante cose. Portata per quanto lontano finiscono. Potenza (peso) se sono pesanti.",
+    "scopes": "Bersagli per quante cose. Portata per quanto lontano finiscono. Intensità (peso) se sono pesanti.",
     "formule": [
       "spostare"
     ]
@@ -466,7 +466,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Portata per la distanza (6 dall'altra parte del mondo). Potenza (peso) per quanto pesa. Precisione (dettaglio) se la cosa è una fra tante.",
+    "scopes": "Portata per la distanza (6 dall'altra parte del mondo). Intensità (peso) per quanto pesa. Precisione (dettaglio) se la cosa è una fra tante.",
     "formule": [
       "spostare"
     ]
@@ -492,7 +492,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Portata per la distanza fra i due. Potenza (peso). Bersagli 2 per due persone.",
+    "scopes": "Portata per la distanza fra i due. Intensità (peso). Bersagli 2 per due persone.",
     "formule": [
       "spostare"
     ]
@@ -503,7 +503,7 @@ export const EFFETTI = Object.freeze([
     "sphere": "correspondence",
     "level": 3,
     "extras": [],
-    "text": "Sparisci qui e riappari là, con quel che porti addosso. Volgare se qualcuno guarda. Con i Bersagli porti la Cabala; con la Potenza (peso) l'auto con chi c'è dentro, il carico.",
+    "text": "Sparisci qui e riappari là, con quel che porti addosso. Volgare se qualcuno guarda. Con i Bersagli porti la Cabala; con l'Intensità (peso) l'auto con chi c'è dentro, il carico.",
     "pairings": [
       {
         "sphere": "life",
@@ -530,7 +530,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Portata per la distanza. Bersagli per i compagni. Potenza (peso) per il carico.",
+    "scopes": "Portata per la distanza. Bersagli per i compagni. Intensità (peso) per il carico.",
     "formule": [
       "varcare"
     ]
@@ -562,7 +562,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
+    "scopes": "Intensità nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
     "formule": [
       "contrastare"
     ]
@@ -594,7 +594,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Bersagli per più corpi. Precisione (dettaglio) per una parte sola: la mano, non l'uomo.",
+    "scopes": "Intensità (danni) per quanto ferisce. Bersagli per più corpi. Precisione (dettaglio) per una parte sola: la mano, non l'uomo.",
     "formule": [
       "danneggiare"
     ]
@@ -605,7 +605,7 @@ export const EFFETTI = Object.freeze([
     "sphere": "correspondence",
     "level": 4,
     "extras": [],
-    "text": "Lo spazio attorno a lui si rifiuta di aprirsi: nessun varco, salto o richiamo lo porta via. Contro chi vuole strapparlo vince la Potenza più alta.",
+    "text": "Lo spazio attorno a lui si rifiuta di aprirsi: nessun varco, salto o richiamo lo porta via. Contro chi vuole strapparlo vince l'Intensità più alta.",
     "pairings": [
       {
         "sphere": "life",
@@ -626,7 +626,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanto regge. Potenza nel braccio di ferro. Bersagli per più persone.",
+    "scopes": "Durata per quanto regge. Intensità nel braccio di ferro. Bersagli per più persone.",
     "formule": [
       "bloccare"
     ]
@@ -652,7 +652,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Portata per la distanza. Durata per quanto resta aperto (4 la sessione). Potenza (peso) per tenerlo largo. Condizioni 1 se si apre solo per i tuoi.",
+    "scopes": "Portata per la distanza. Durata per quanto resta aperto (4 la sessione). Intensità (peso) per tenerlo largo. Condizioni 1 se si apre solo per i tuoi.",
     "formule": [
       "aprire"
     ]
@@ -768,7 +768,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Area, Potenza (peso), Durata: tutti alti.",
+    "scopes": "Area, Intensità (peso), Durata: tutti alti.",
     "formule": [
       "rivoluzionare"
     ]
@@ -1077,7 +1077,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanto deve reggere: 1 la fuga, 2 la scena, 4 la sessione. Bersagli per più cose insieme. Potenza (peso) se è grosso: il ponte, non la corda.",
+    "scopes": "Durata per quanto deve reggere: 1 la fuga, 2 la scena, 4 la sessione. Bersagli per più cose insieme. Intensità (peso) se è grosso: il ponte, non la corda.",
     "formule": [
       "potenziare"
     ]
@@ -1191,7 +1191,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto è grosso quel che cede: 1 la serratura, 3 l'auto, 5 la casa. Condizioni 1 per farlo scattare al momento giusto: quando gira la chiave. Precisione (dettaglio) per il pezzo giusto e non l'insieme. Bersagli per più cose.",
+    "scopes": "Intensità (peso) per quanto è grosso quel che cede: 1 la serratura, 3 l'auto, 5 la casa. Condizioni 1 per farlo scattare al momento giusto: quando gira la chiave. Precisione (dettaglio) per il pezzo giusto e non l'insieme. Bersagli per più cose.",
     "formule": [
       "confondere",
       "distruggere"
@@ -1402,7 +1402,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto è grosso: 1 la chiave, 3 l'auto, 5 la casa. Precisione (dettaglio) per la parte giusta e non l'insieme: la canna, non la pistola. Bersagli per più oggetti.",
+    "scopes": "Intensità (peso) per quanto è grosso: 1 la chiave, 3 l'auto, 5 la casa. Precisione (dettaglio) per la parte giusta e non l'insieme: la canna, non la pistola. Bersagli per più oggetti.",
     "formule": [
       "distruggere"
     ]
@@ -1528,7 +1528,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro: contro una maledizione più forte vince la Potenza più alta. Bersagli per più persone maledette. Precisione (dettaglio) per il nodo giusto fra molti.",
+    "scopes": "Intensità nel braccio di ferro: contro una maledizione più forte vince l'Intensità più alta. Bersagli per più persone maledette. Precisione (dettaglio) per il nodo giusto fra molti.",
     "formule": [
       "cancellare"
     ]
@@ -1618,7 +1618,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
+    "scopes": "Intensità nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
     "formule": [
       "contrastare"
     ]
@@ -1688,7 +1688,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Bersagli per più persone. Precisione (dettaglio) per l'incidente esatto: la mano, non l'uomo.",
+    "scopes": "Intensità (danni) per quanto ferisce. Bersagli per più persone. Precisione (dettaglio) per l'incidente esatto: la mano, non l'uomo.",
     "formule": [
       "danneggiare"
     ]
@@ -1809,7 +1809,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Durata per quanto continua a marcire. Condizioni 1 se scatta solo quando fa una cosa. Bersagli per più corpi.",
+    "scopes": "Intensità (danni) per quanto ferisce. Durata per quanto continua a marcire. Condizioni 1 se scatta solo quando fa una cosa. Bersagli per più corpi.",
     "formule": [
       "danneggiare"
     ]
@@ -2373,7 +2373,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 1 per lo scontro, 2 per la scena. Bersagli per coprire i compagni. Potenza (peso) per quello che devii: 1 la pallottola, 3 l'auto lanciata. Condizioni 1 per farlo scattare da solo: ogni colpo diretto a te.",
+    "scopes": "Durata 1 per lo scontro, 2 per la scena. Bersagli per coprire i compagni. Intensità (peso) per quello che devii: 1 la pallottola, 3 l'auto lanciata. Condizioni 1 per farlo scattare da solo: ogni colpo diretto a te.",
     "formule": [
       "spostare",
       "proteggere"
@@ -2418,7 +2418,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto brucia o scarica. Area per quanta energia governi: 1 il camino, 2 l'incendio del piano. Durata 1 per lo scontro, 2 per la scena. Precisione (dettaglio) per guidarla in un punto solo.",
+    "scopes": "Intensità (danni) per quanto brucia o scarica. Area per quanta energia governi: 1 il camino, 2 l'incendio del piano. Durata 1 per lo scontro, 2 per la scena. Precisione (dettaglio) per guidarla in un punto solo.",
     "formule": [
       "dominare"
     ]
@@ -2545,7 +2545,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Area per quante fiamme o luci: 1 la stanza, 2 il palazzo. Potenza (danni) per quanto ferisce il gelo. Durata 2 per tenere il gelo tutta la scena. Bersagli per più fuochi scelti.",
+    "scopes": "Area per quante fiamme o luci: 1 la stanza, 2 il palazzo. Intensità (danni) per quanto ferisce il gelo. Durata 2 per tenere il gelo tutta la scena. Bersagli per più fuochi scelti.",
     "formule": [
       "spegnere",
       "drenare"
@@ -2590,7 +2590,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 1 per lo scontro, 2 per la scena, 4 per la sessione. Bersagli per la Cabala. Potenza (danni) per quanto toglie ai colpi.",
+    "scopes": "Durata 1 per lo scontro, 2 per la scena, 4 per la sessione. Bersagli per la Cabala. Intensità (danni) per quanto toglie ai colpi.",
     "formule": [
       "proteggere"
     ]
@@ -2622,7 +2622,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto muovi o fermi: 1 la pallottola, 2 una persona, 3 l'auto, 4 il tir. Durata 1 per un turno, 2 per la scena. Bersagli per più cose.",
+    "scopes": "Intensità (peso) per quanto muovi o fermi: 1 la pallottola, 2 una persona, 3 l'auto, 4 il tir. Durata 1 per un turno, 2 per la scena. Bersagli per più cose.",
     "formule": [
       "accelerare",
       "rallentare",
@@ -2714,7 +2714,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Area per quante fiamme o luci: 1 la stanza, 2 il palazzo. Potenza (danni) se la fiamma divampa addosso a qualcuno. Bersagli per più fuochi scelti. Condizioni 1 per farlo scattare dopo: quando entra.",
+    "scopes": "Area per quante fiamme o luci: 1 la stanza, 2 il palazzo. Intensità (danni) se la fiamma divampa addosso a qualcuno. Bersagli per più fuochi scelti. Condizioni 1 per farlo scattare dopo: quando entra.",
     "formule": [
       "potenziare",
       "creare"
@@ -2753,7 +2753,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 1 per il salto o la salita, 2 per la scena, 4 per la traversata. Bersagli per chi viene con te. Potenza (peso) per il carico: 1 lo zaino, 3 l'auto.",
+    "scopes": "Durata 1 per il salto o la salita, 2 per la scena, 4 per la traversata. Bersagli per chi viene con te. Intensità (peso) per il carico: 1 lo zaino, 3 l'auto.",
     "formule": [
       "potenziare",
       "spostare"
@@ -2786,7 +2786,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per l'energia che ne esce. Area per quanta energia converti: 1 la stanza. Durata 1 per il colpo, 2 per tenere aperta la conversione.",
+    "scopes": "Intensità (danni) per l'energia che ne esce. Area per quanta energia converti: 1 la stanza. Durata 1 per il colpo, 2 per tenere aperta la conversione.",
     "formule": [
       "trasmutare"
     ]
@@ -2830,7 +2830,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto colpisce. Area per quanta ne evochi: 1 la stanza in fiamme. Durata 1 per una scarica, 2 per tenerla accesa. Precisione (dettaglio) per l'energia esatta: la frequenza, la temperatura.",
+    "scopes": "Intensità (danni) per quanto colpisce. Area per quanta ne evochi: 1 la stanza in fiamme. Durata 1 per una scarica, 2 per tenerla accesa. Precisione (dettaglio) per l'energia esatta: la frequenza, la temperatura.",
     "formule": [
       "creare",
       "evocare"
@@ -2869,7 +2869,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto colpisce. Area per il raggio: 1 la stanza, 2 il palazzo. Bersagli per chi risparmiare. Condizioni (malus, stordire) per chi ci finisce dentro.",
+    "scopes": "Intensità (danni) per quanto colpisce. Area per il raggio: 1 la stanza, 2 il palazzo. Bersagli per chi risparmiare. Condizioni (malus, stordire) per chi ci finisce dentro.",
     "formule": [
       "danneggiare"
     ]
@@ -2951,7 +2951,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto sollevi: 1 lo zaino, 2 una persona, 3 l'auto, 4 il tir. Potenza (danni) se scagli. Bersagli per più cose insieme. Durata 1 per un turno, 2 per la scena. Precisione (dettaglio) per un lavoro fine: la chiave nella toppa.",
+    "scopes": "Intensità (peso) per quanto sollevi: 1 lo zaino, 2 una persona, 3 l'auto, 4 il tir. Intensità (danni) se scagli. Bersagli per più cose insieme. Durata 1 per un turno, 2 per la scena. Precisione (dettaglio) per un lavoro fine: la chiave nella toppa.",
     "formule": [
       "spostare"
     ]
@@ -2983,7 +2983,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
+    "scopes": "Intensità nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
     "formule": [
       "contrastare"
     ]
@@ -3047,7 +3047,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) se la forma colpisce. Durata 1 per un turno, 2 per la scena. Precisione (dettaglio) per una forma fine.",
+    "scopes": "Intensità (danni) se la forma colpisce. Durata 1 per un turno, 2 per la scena. Precisione (dettaglio) per una forma fine.",
     "formule": [
       "trasformare"
     ]
@@ -3091,7 +3091,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Bersagli per più creature. Precisione (dettaglio) per il punto esatto.",
+    "scopes": "Intensità (danni) per quanto ferisce. Bersagli per più creature. Precisione (dettaglio) per il punto esatto.",
     "formule": [
       "danneggiare"
     ]
@@ -3167,7 +3167,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto colpisce, o quanto carica. Area per quanta energia raccogli: 2 il palazzo, 3 il quartiere. Precisione (dettaglio) per il punto esatto.",
+    "scopes": "Intensità (danni) per quanto colpisce, o quanto carica. Area per quanta energia raccogli: 2 il palazzo, 3 il quartiere. Precisione (dettaglio) per il punto esatto.",
     "formule": [
       "drenare",
       "danneggiare"
@@ -3212,7 +3212,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Area per il perimetro: 3 il quartiere, 4 la città, 5 la regione. Durata (fuori gioco: 1 il giorno, 2 la settimana). Potenza (danni) se la tempesta ferisce. Condizioni 1 per legarlo a un evento.",
+    "scopes": "Area per il perimetro: 3 il quartiere, 4 la città, 5 la regione. Durata (fuori gioco: 1 il giorno, 2 la settimana). Intensità (danni) se la tempesta ferisce. Condizioni 1 per legarlo a un evento.",
     "formule": [
       "dominare"
     ]
@@ -3278,7 +3278,7 @@ export const EFFETTI = Object.freeze([
     "sphere": "forces",
     "level": 4,
     "extras": [],
-    "text": "Scagli una tempesta: vento che spacca, fulmini, pioggia che acceca su un'area intera. Se c'è già un temporale lo governi e basta; a ciel sereno serve il Primordio. Tifone e tempesta di fuoco costano in Area e Potenza.",
+    "text": "Scagli una tempesta: vento che spacca, fulmini, pioggia che acceca su un'area intera. Se c'è già un temporale lo governi e basta; a ciel sereno serve il Primordio. Tifone e tempesta di fuoco costano in Area e Intensità.",
     "pairings": [
       {
         "sphere": "prime",
@@ -3305,7 +3305,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Area per l'estensione: 2 il palazzo, 3 il quartiere, 4 la città. Potenza (danni) per quanto colpisce. Durata 2 per la scena. Bersagli per chi risparmiare.",
+    "scopes": "Area per l'estensione: 2 il palazzo, 3 il quartiere, 4 la città. Intensità (danni) per quanto colpisce. Durata 2 per la scena. Bersagli per chi risparmiare.",
     "formule": [
       "evocare",
       "danneggiare"
@@ -3350,7 +3350,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Area per il perimetro: 2 il palazzo, 3 il quartiere, 4 la città intera. Durata 2 per la scena, 4 per la sessione, o fuori gioco 1 per un giorno di buio. Condizioni 1 per chi è esente: i tuoi. Potenza (danni) se il gelo e il buio feriscono.",
+    "scopes": "Area per il perimetro: 2 il palazzo, 3 il quartiere, 4 la città intera. Durata 2 per la scena, 4 per la sessione, o fuori gioco 1 per un giorno di buio. Condizioni 1 per chi è esente: i tuoi. Intensità (danni) se il gelo e il buio feriscono.",
     "formule": [
       "barriera"
     ]
@@ -3817,7 +3817,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto è grosso: 1 l'orologio, 3 l'auto, 5 la casa. Precisione (dettaglio) per il pezzo esatto. Bersagli per più cose.",
+    "scopes": "Intensità (peso) per quanto è grosso: 1 l'orologio, 3 l'auto, 5 la casa. Precisione (dettaglio) per il pezzo esatto. Bersagli per più cose.",
     "formule": [
       "riparare"
     ]
@@ -3899,7 +3899,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanta sostanza: 1 lo zaino, 3 l'auto, 5 la casa. Precisione (dettaglio) per la sostanza esatta: 1 un metallo, 3 oro, 5 oro a ventiquattro carati. Durata per quanto resta (7 per sempre).",
+    "scopes": "Intensità (peso) per quanta sostanza: 1 lo zaino, 3 l'auto, 5 la casa. Precisione (dettaglio) per la sostanza esatta: 1 un metallo, 3 oro, 5 oro a ventiquattro carati. Durata per quanto resta (7 per sempre).",
     "formule": [
       "trasmutare"
     ]
@@ -3943,7 +3943,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Precisione (dettaglio) per il punto esatto: il cuore. Bersagli per più creature.",
+    "scopes": "Intensità (danni) per quanto ferisce. Precisione (dettaglio) per il punto esatto: il cuore. Bersagli per più creature.",
     "formule": [
       "danneggiare"
     ]
@@ -3981,7 +3981,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto muro: 3 due tonnellate, 5 una casa. Area per quanto è lungo: 1 la stanza, 2 il palazzo.",
+    "scopes": "Intensità (peso) per quanto muro: 3 due tonnellate, 5 una casa. Area per quanto è lungo: 1 la stanza, 2 il palazzo.",
     "formule": [
       "proteggere"
     ]
@@ -4031,7 +4031,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per quanti scheletri. Durata per quanto camminano: 2 la scena, 4 la sessione. Condizioni 1 per l'ordine che eseguono: proteggi la porta. Potenza (danni) se colpiscono.",
+    "scopes": "Bersagli per quanti scheletri. Durata per quanto camminano: 2 la scena, 4 la sessione. Condizioni 1 per l'ordine che eseguono: proteggi la porta. Intensità (danni) se colpiscono.",
     "formule": [
       "dominare"
     ]
@@ -4057,7 +4057,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto vale la cosa che cambi: 1 lo zaino, 3 l'auto, 5 la casa. Bersagli per più cose. Durata se vuoi che finisca da sola (2 la scena); altrimenti resta finché non la disfi.",
+    "scopes": "Intensità (peso) per quanto vale la cosa che cambi: 1 lo zaino, 3 l'auto, 5 la casa. Bersagli per più cose. Durata se vuoi che finisca da sola (2 la scena); altrimenti resta finché non la disfi.",
     "formule": [
       "rallentare",
       "potenziare"
@@ -4102,7 +4102,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto pesa: 1 lo zaino, 2 cento chili. Precisione (dettaglio) per quanto è fine: 1 un coltello, 3 una chiave precisa, 5 un meccanismo. Durata per quanto resta al mondo (7 per sempre).",
+    "scopes": "Intensità (peso) per quanto pesa: 1 lo zaino, 2 cento chili. Precisione (dettaglio) per quanto è fine: 1 un coltello, 3 una chiave precisa, 5 un meccanismo. Durata per quanto resta al mondo (7 per sempre).",
     "formule": [
       "creare"
     ]
@@ -4134,7 +4134,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto è grosso: 1 la pistola, 3 l'auto, 5 la centrale. Condizioni 1 per farlo scattare da solo: quando la impugna lui. Bersagli per più cose. Precisione (dettaglio) per il pezzo solo.",
+    "scopes": "Intensità (peso) per quanto è grosso: 1 la pistola, 3 l'auto, 5 la centrale. Condizioni 1 per farlo scattare da solo: quando la impugna lui. Bersagli per più cose. Precisione (dettaglio) per il pezzo solo.",
     "formule": [
       "distruggere"
     ]
@@ -4172,7 +4172,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto è grosso: 1 la valigia, 3 l'auto, 5 la casa. Durata per quanto regge: 2 la scena, 4 la sessione. Precisione (dettaglio) per una parte sola: la porta, non il muro.",
+    "scopes": "Intensità (peso) per quanto è grosso: 1 la valigia, 3 l'auto, 5 la casa. Durata per quanto regge: 2 la scena, 4 la sessione. Precisione (dettaglio) per una parte sola: la porta, non il muro.",
     "formule": [
       "celare"
     ]
@@ -4216,7 +4216,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto rimodelli: 1 la serratura, 3 l'auto, 5 la casa. Precisione (dettaglio) per un lavoro fine: 3 la vite, 5 il meccanismo. Area per una parete intera.",
+    "scopes": "Intensità (peso) per quanto rimodelli: 1 la serratura, 3 l'auto, 5 la casa. Precisione (dettaglio) per un lavoro fine: 3 la vite, 5 il meccanismo. Area per una parete intera.",
     "formule": [
       "trasformare"
     ]
@@ -4260,7 +4260,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per la Cabala. Potenza (danni) per quanto tolgono ai colpi. Durata solo se vuoi che finisca; altrimenti restano così finché non li disfi.",
+    "scopes": "Bersagli per la Cabala. Intensità (danni) per quanto tolgono ai colpi. Durata solo se vuoi che finisca; altrimenti restano così finché non li disfi.",
     "formule": [
       "potenziare"
     ]
@@ -4292,7 +4292,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
+    "scopes": "Intensità nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
     "formule": [
       "contrastare"
     ]
@@ -4341,7 +4341,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 7: l'innesto resta. Potenza per quanto pesa: 2 una placca, 5 un braccio nuovo. Precisione (dettaglio) per quanto è fine l'innesto.",
+    "scopes": "Durata 7: l'innesto resta. Intensità per quanto pesa: 2 una placca, 5 un braccio nuovo. Precisione (dettaglio) per quanto è fine l'innesto.",
     "formule": [
       "costruire"
     ]
@@ -4455,7 +4455,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto è grossa: 1 la radio, 3 l'auto, 4 il tir. Precisione (dettaglio) per quanto è fine: 3 un motore, 5 un microchip. Durata per quanto resta al mondo (7 per sempre).",
+    "scopes": "Intensità (peso) per quanto è grossa: 1 la radio, 3 l'auto, 4 il tir. Precisione (dettaglio) per quanto è fine: 3 un motore, 5 un microchip. Durata per quanto resta al mondo (7 per sempre).",
     "formule": [
       "costruire"
     ]
@@ -4466,7 +4466,7 @@ export const EFFETTI = Object.freeze([
     "sphere": "matter",
     "level": 4,
     "extras": [],
-    "text": "La struttura si riassesta: pareti spostate, piani aggiunti, la casa che cambia pianta mentre ci sei dentro. La materia è la stessa; la disponi tu. Con la Potenza (peso) lo trasmuti intero: il grattacielo diventa vetro, la prigione sabbia, il ponte oro, con chi c'è dentro.",
+    "text": "La struttura si riassesta: pareti spostate, piani aggiunti, la casa che cambia pianta mentre ci sei dentro. La materia è la stessa; la disponi tu. Con l'Intensità (peso) lo trasmuti intero: il grattacielo diventa vetro, la prigione sabbia, il ponte oro, con chi c'è dentro.",
     "pairings": [
       {
         "sphere": "forces",
@@ -4505,7 +4505,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto è grosso, o quanto trasmuti: 5 una casa, 6 un grattacielo. Area per quanto rifai: 1 la stanza, 2 l'edificio. Precisione (dettaglio) per i particolari: 1 le pareti, 3 gli infissi, 5 i fregi.",
+    "scopes": "Intensità (peso) per quanto è grosso, o quanto trasmuti: 5 una casa, 6 un grattacielo. Area per quanto rifai: 1 la stanza, 2 l'edificio. Precisione (dettaglio) per i particolari: 1 le pareti, 3 gli infissi, 5 i fregi.",
     "formule": [
       "trasformare"
     ]
@@ -4543,7 +4543,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 7. Potenza nel braccio di ferro con chi vuole aprire. Area per quanto sigilli: 1 la stanza, 2 l'edificio. Condizioni 1 se si apre per qualcuno: solo per te.",
+    "scopes": "Durata 7. Intensità nel braccio di ferro con chi vuole aprire. Area per quanto sigilli: 1 la stanza, 2 l'edificio. Condizioni 1 se si apre per qualcuno: solo per te.",
     "formule": [
       "barriera"
     ]
@@ -4575,7 +4575,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanta sostanza: 3 l'auto, 5 la casa. Area per il punto del mondo. Durata 7, e basta.",
+    "scopes": "Intensità (peso) per quanta sostanza: 3 l'auto, 5 la casa. Area per il punto del mondo. Durata 7, e basta.",
     "formule": [
       "annientare"
     ]
@@ -4619,7 +4619,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanta ne fai. Durata per quanto resta al mondo (7 per sempre).",
+    "scopes": "Intensità (peso) per quanta ne fai. Durata per quanto resta al mondo (7 per sempre).",
     "formule": [
       "inventare",
       "rivoluzionare"
@@ -4936,7 +4936,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per più teste. Durata 1 per un attimo, 2 per la scena. Precisione (dettaglio) per i particolari: 1 una sagoma, 3 un volto, 5 un documento leggibile. Potenza (danni) se ferisce, dal terzo pallino.",
+    "scopes": "Bersagli per più teste. Durata 1 per un attimo, 2 per la scena. Precisione (dettaglio) per i particolari: 1 una sagoma, 3 un volto, 5 un documento leggibile. Intensità (danni) se ferisce, dal terzo pallino.",
     "formule": [
       "ingannare",
       "creare"
@@ -4969,7 +4969,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per più persone. Area per una folla intera. Durata 1 per un attimo, 2 per la scena. Condizioni (malus, distrarre) se l'umore serve a distrarlo. Potenza (influenza) per quanto cambia la persona.",
+    "scopes": "Bersagli per più persone. Area per una folla intera. Durata 1 per un attimo, 2 per la scena. Condizioni (malus, distrarre) se l'umore serve a distrarlo. Intensità (influenza) per quanto cambia la persona.",
     "formule": [
       "suggestionare",
       "spegnere"
@@ -4981,7 +4981,7 @@ export const EFFETTI = Object.freeze([
     "sphere": "mind",
     "level": 2,
     "extras": [],
-    "text": "Ripari la tua mente lacerata: torna l'Areté più il numero della Potenza (danni); gli Aggravati chiedono anche una Quintessenza ciascuno. Su un altro è il terzo pallino.",
+    "text": "Ripari la tua mente lacerata: torna l'Areté più il numero dell'Intensità (danni); gli Aggravati chiedono anche una Quintessenza ciascuno. Su un altro è il terzo pallino.",
     "pairings": [
       {
         "sphere": "life",
@@ -5008,7 +5008,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta Volontà torna.",
+    "scopes": "Intensità (danni) per quanta Volontà torna.",
     "formule": [
       "riparare"
     ]
@@ -5046,7 +5046,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 2 per la scena, 4 per la sessione, 7 per sempre. Bersagli per la Cabala. Potenza nel braccio di ferro con chi legge.",
+    "scopes": "Durata 2 per la scena, 4 per la sessione, 7 per sempre. Bersagli per la Cabala. Intensità nel braccio di ferro con chi legge.",
     "formule": [
       "proteggere"
     ]
@@ -5257,7 +5257,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Bersagli per più teste. Durata 1 per un colpo, 2 per la scena.",
+    "scopes": "Intensità (danni) per quanto ferisce. Bersagli per più teste. Durata 1 per un colpo, 2 per la scena.",
     "formule": [
       "danneggiare"
     ]
@@ -5306,7 +5306,7 @@ export const EFFETTI = Object.freeze([
     "sphere": "mind",
     "level": 3,
     "extras": [],
-    "text": "Ripari una mente lacerata: torna l'Areté più il numero della Potenza (danni); gli Aggravati chiedono anche una Quintessenza ciascuno. La tua chiede solo il secondo pallino.",
+    "text": "Ripari una mente lacerata: torna l'Areté più il numero dell'Intensità (danni); gli Aggravati chiedono anche una Quintessenza ciascuno. La tua chiede solo il secondo pallino.",
     "pairings": [
       {
         "sphere": "life",
@@ -5339,7 +5339,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta Volontà torna. Bersagli per più menti.",
+    "scopes": "Intensità (danni) per quanta Volontà torna. Bersagli per più menti.",
     "formule": [
       "guarire"
     ]
@@ -5447,7 +5447,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena. Bersagli per proteggere più teste.",
+    "scopes": "Intensità nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena. Bersagli per proteggere più teste.",
     "formule": [
       "contrastare"
     ]
@@ -5561,7 +5561,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per più teste. Durata per quanto regge la riscrittura (7 per sempre). Precisione (dettaglio) per un ricordo solo e preciso: 1 la serata, 3 un volto, 5 una frase. Potenza per quanto pesa: 1 una frase, 3 una serata.",
+    "scopes": "Bersagli per più teste. Durata per quanto regge la riscrittura (7 per sempre). Precisione (dettaglio) per un ricordo solo e preciso: 1 la serata, 3 un volto, 5 una frase. Intensità per quanto pesa: 1 una frase, 3 una serata.",
     "formule": [
       "cancellare"
     ]
@@ -5625,7 +5625,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Bersagli per più menti. Condizioni (malus, stordire) per lasciarlo stordito.",
+    "scopes": "Intensità (danni) per quanto ferisce. Bersagli per più menti. Condizioni (malus, stordire) per lasciarlo stordito.",
     "formule": [
       "danneggiare"
     ]
@@ -5651,7 +5651,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per più persone. Durata 1 per un ordine, 2 per la scena, 4 per la sessione. Condizioni 1 per ogni clausola dell'ordine. Potenza (influenza) per quanto cambia la persona.",
+    "scopes": "Bersagli per più persone. Durata 1 per un ordine, 2 per la scena, 4 per la sessione. Condizioni 1 per ogni clausola dell'ordine. Intensità (influenza) per quanto cambia la persona.",
     "formule": [
       "dominare"
     ]
@@ -5689,7 +5689,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanto resta (7 per sempre). Bersagli per più persone. Potenza per quanto pesa la facoltà: 2 un talento, 5 un genio.",
+    "scopes": "Durata per quanto resta (7 per sempre). Bersagli per più persone. Intensità per quanto pesa la facoltà: 2 un talento, 5 un genio.",
     "formule": [
       "potenziare"
     ]
@@ -5808,7 +5808,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta Volontà torna. Durata 7 perché resti. Bersagli per più menti.",
+    "scopes": "Intensità (danni) per quanta Volontà torna. Durata 7 perché resti. Bersagli per più menti.",
     "formule": [
       "risanare"
     ]
@@ -5878,7 +5878,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per più teste. Durata 7 per sempre. Potenza per quanto pesa: 3 un anno, 5 una vita.",
+    "scopes": "Bersagli per più teste. Durata 7 per sempre. Intensità per quanto pesa: 3 un anno, 5 una vita.",
     "formule": [
       "cancellare",
       "costruire"
@@ -5973,7 +5973,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 7. Potenza (influenza) per quanto cambia la persona. Bersagli per più persone. Precisione (dettaglio) per un tratto solo o la persona intera.",
+    "scopes": "Durata 7. Intensità (influenza) per quanto cambia la persona. Bersagli per più persone. Precisione (dettaglio) per un tratto solo o la persona intera.",
     "formule": [
       "trasmutare"
     ]
@@ -6087,7 +6087,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanto resta consacrato (7 per sempre). Bersagli per più oggetti. Potenza (peso) se è grosso.",
+    "scopes": "Durata per quanto resta consacrato (7 per sempre). Bersagli per più oggetti. Intensità (peso) se è grosso.",
     "formule": [
       "vincolare"
     ]
@@ -6239,7 +6239,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto Paradosso togli. Bersagli per più Ruote.",
+    "scopes": "Intensità (danni) per quanto Paradosso togli. Bersagli per più Ruote.",
     "formule": [
       "proteggere"
     ]
@@ -6271,7 +6271,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto morde. Durata 1 per un turno, 2 per la scena, finché lo tieni. Area per quanto è largo.",
+    "scopes": "Intensità (danni) per quanto morde. Durata 1 per un turno, 2 per la scena, finché lo tieni. Area per quanto è largo.",
     "formule": [
       "creare"
     ]
@@ -6309,7 +6309,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Durata 1 per lo scontro, 2 per la scena. Bersagli per armare la Cabala. Precisione (dettaglio) per la forma esatta.",
+    "scopes": "Intensità (danni) per quanto ferisce. Durata 1 per lo scontro, 2 per la scena. Bersagli per armare la Cabala. Precisione (dettaglio) per la forma esatta.",
     "formule": [
       "creare"
     ]
@@ -6347,7 +6347,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 1 per lo scontro, 2 per la scena, 7 per sempre. Bersagli per più armi. Potenza (danni) per quanto aggiunge.",
+    "scopes": "Durata 1 per lo scontro, 2 per la scena, 7 per sempre. Bersagli per più armi. Intensità (danni) per quanto aggiunge.",
     "formule": [
       "potenziare"
     ]
@@ -6423,7 +6423,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Bersagli per più Modelli. Precisione (dettaglio) per il punto del Modello che colpisci.",
+    "scopes": "Intensità (danni) per quanto ferisce. Bersagli per più Modelli. Precisione (dettaglio) per il punto del Modello che colpisci.",
     "formule": [
       "danneggiare"
     ]
@@ -6461,7 +6461,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta ne prendi. Portata per la distanza. Durata 2 per tenere aperto il flusso.",
+    "scopes": "Intensità (danni) per quanta ne prendi. Portata per la distanza. Durata 2 per tenere aperto il flusso.",
     "formule": [
       "spostare"
     ]
@@ -6499,7 +6499,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta Quintessenza entra. Bersagli per più Meraviglie. Portata per ricaricare quella lontana.",
+    "scopes": "Intensità (danni) per quanta Quintessenza entra. Bersagli per più Meraviglie. Portata per ricaricare quella lontana.",
     "formule": [
       "riparare"
     ]
@@ -6531,7 +6531,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta ne passa. Bersagli per più Ruote. Portata per la distanza.",
+    "scopes": "Intensità (danni) per quanta ne passa. Bersagli per più Ruote. Portata per la distanza.",
     "formule": [
       "spostare"
     ]
@@ -6563,7 +6563,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
+    "scopes": "Intensità nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
     "formule": [
       "contrastare"
     ]
@@ -6625,7 +6625,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto crei: 1 lo zaino, 3 l'auto, 5 la casa. Durata per quanto resta al mondo (7 per sempre). Precisione (dettaglio) per quanto è fine.",
+    "scopes": "Intensità (peso) per quanto crei: 1 lo zaino, 3 l'auto, 5 la casa. Durata per quanto resta al mondo (7 per sempre). Precisione (dettaglio) per quanto è fine.",
     "formule": [
       "creare"
     ]
@@ -6663,7 +6663,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza per quanti dadi: 1 un dado, 3 tre. Area per un luogo. Bersagli per più maghi. Durata 2 per la scena, 4 per la sessione.",
+    "scopes": "Intensità per quanti dadi: 1 un dado, 3 tre. Area per un luogo. Bersagli per più maghi. Durata 2 per la scena, 4 per la sessione.",
     "formule": [
       "benedire",
       "maledire"
@@ -6702,7 +6702,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto Contraccolpo devii. Bersagli per proteggere la Cabala. Condizioni 1 se scatta da solo: ogni volta che scoppia.",
+    "scopes": "Intensità (danni) per quanto Contraccolpo devii. Bersagli per proteggere la Cabala. Condizioni 1 se scatta da solo: ogni volta che scoppia.",
     "formule": [
       "proteggere"
     ]
@@ -6752,7 +6752,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta ne prendi. Bersagli per più creature. Portata per la distanza. Durata 2 per tenere aperto il drenaggio, 7 per il Nodo che non torna.",
+    "scopes": "Intensità (danni) per quanta ne prendi. Bersagli per più creature. Portata per la distanza. Durata 2 per tenere aperto il drenaggio, 7 per il Nodo che non torna.",
     "formule": [
       "drenare"
     ]
@@ -6784,7 +6784,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Area per il perimetro: 1 la stanza, 2 l'edificio, 3 il quartiere. Durata per quanto regge. Condizioni 1 per chi è esente: i tuoi. Potenza per quanti successi toglie o dà.",
+    "scopes": "Area per il perimetro: 1 la stanza, 2 l'edificio, 3 il quartiere. Durata per quanto regge. Condizioni 1 per chi è esente: i tuoi. Intensità per quanti successi toglie o dà.",
     "formule": [
       "barriera",
       "contrastare"
@@ -6811,7 +6811,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro con chi l'ha tessuta. Bersagli per più Meraviglie. Durata per quanto resta spenta (7 per sempre).",
+    "scopes": "Intensità nel braccio di ferro con chi l'ha tessuta. Bersagli per più Meraviglie. Durata per quanto resta spenta (7 per sempre).",
     "formule": [
       "cancellare"
     ]
@@ -6861,7 +6861,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto pesa: 3 la macchina, 5 la casa. Durata per quanto resta al mondo (7 per sempre). Precisione (dettaglio) per quante parti tengono.",
+    "scopes": "Intensità (peso) per quanto pesa: 3 la macchina, 5 la casa. Durata per quanto resta al mondo (7 per sempre). Precisione (dettaglio) per quante parti tengono.",
     "formule": [
       "costruire",
       "creare"
@@ -6894,7 +6894,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza per quanto è forte il Nodo. Durata 7. Area per quanto è largo.",
+    "scopes": "Intensità per quanto è forte il Nodo. Durata 7. Area per quanto è largo.",
     "formule": [
       "inventare"
     ]
@@ -6920,7 +6920,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta ne produci. Bersagli per più Ruote. Durata per quanto continua a nascere.",
+    "scopes": "Intensità (danni) per quanta ne produci. Bersagli per più Ruote. Durata per quanto continua a nascere.",
     "formule": [
       "inventare"
     ]
@@ -7524,7 +7524,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per chi passa con te. Durata 1 per un'andata, 2 per la scena. Potenza (peso) per il carico.",
+    "scopes": "Bersagli per chi passa con te. Durata 1 per un'andata, 2 per la scena. Intensità (peso) per il carico.",
     "formule": [
       "varcare"
     ]
@@ -7562,7 +7562,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanto resta chiuso (7 per sempre). Potenza nel braccio di ferro con chi vuole riaprirlo. Bersagli per più varchi.",
+    "scopes": "Durata per quanto resta chiuso (7 per sempre). Intensità nel braccio di ferro con chi vuole riaprirlo. Bersagli per più varchi.",
     "formule": [
       "aprire"
     ]
@@ -7606,7 +7606,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta Saggezza va o viene. Bersagli per più anime. Precisione (dettaglio) per una parte sola dell'anima: una Convinzione.",
+    "scopes": "Intensità (danni) per quanta Saggezza va o viene. Bersagli per più anime. Precisione (dettaglio) per una parte sola dell'anima: una Convinzione.",
     "formule": [
       "benedire",
       "maledire"
@@ -7651,7 +7651,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto ferisce. Bersagli per più spiriti. Precisione (dettaglio) per colpire quello giusto in uno sciame, o il punto esatto.",
+    "scopes": "Intensità (danni) per quanto ferisce. Bersagli per più spiriti. Precisione (dettaglio) per colpire quello giusto in uno sciame, o il punto esatto.",
     "formule": [
       "danneggiare"
     ]
@@ -7689,7 +7689,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto guarisce. Bersagli per più spiriti.",
+    "scopes": "Intensità (danni) per quanto guarisce. Bersagli per più spiriti.",
     "formule": [
       "guarire"
     ]
@@ -7803,7 +7803,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
+    "scopes": "Intensità nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
     "formule": [
       "contrastare"
     ]
@@ -7841,7 +7841,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Portata per quanto in fondo lo mandi, in Veli. Bersagli per più esiliati. Potenza nel braccio di ferro con chi resiste. Durata per quanto resta chiuso fuori.",
+    "scopes": "Portata per quanto in fondo lo mandi, in Veli. Bersagli per più esiliati. Intensità nel braccio di ferro con chi resiste. Durata per quanto resta chiuso fuori.",
     "formule": [
       "cancellare"
     ]
@@ -7879,7 +7879,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro con l'ospite. Bersagli per più posseduti. Durata 2 per la scena, 7 perché non torni.",
+    "scopes": "Intensità nel braccio di ferro con l'ospite. Bersagli per più posseduti. Durata 2 per la scena, 7 perché non torni.",
     "formule": [
       "cancellare"
     ]
@@ -7911,7 +7911,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza per quanto è forte l'entità. Durata per quanto resta vincolata: 2 la scena, 4 la sessione. Condizioni 1 per ogni clausola del vincolo, e Complessità per quanto è lungo.",
+    "scopes": "Intensità per quanto è forte l'entità. Durata per quanto resta vincolata: 2 la scena, 4 la sessione. Condizioni 1 per ogni clausola del vincolo, e Complessità per quanto è lungo.",
     "formule": [
       "evocare",
       "dominare"
@@ -7944,7 +7944,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanto reggi: 2 la scena, 4 la sessione. Potenza nel braccio di ferro con l'Avatar. Condizioni 1 se la prigione si apre a una condizione.",
+    "scopes": "Durata per quanto reggi: 2 la scena, 4 la sessione. Intensità nel braccio di ferro con l'Avatar. Condizioni 1 se la prigione si apre a una condizione.",
     "formule": [
       "vincolare"
     ]
@@ -7976,7 +7976,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanto reggi: 2 la scena, 4 la sessione, 7 per sempre. Potenza nel braccio di ferro con l'entità. Bersagli per più entità.",
+    "scopes": "Durata per quanto reggi: 2 la scena, 4 la sessione, 7 per sempre. Intensità nel braccio di ferro con l'entità. Bersagli per più entità.",
     "formule": [
       "bloccare"
     ]
@@ -8102,7 +8102,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza per quanto è forte. Durata per quanto vive (7 per sempre). Condizioni 1 per la fame che le dai.",
+    "scopes": "Intensità per quanto è forte. Durata per quanto vive (7 per sempre). Condizioni 1 per la fame che le dai.",
     "formule": [
       "inventare"
     ]
@@ -8134,7 +8134,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 2 per la scena, 4 per la sessione, 7 per sempre. Potenza nel braccio di ferro con chi c'è dentro.",
+    "scopes": "Durata 2 per la scena, 4 per la sessione, 7 per sempre. Intensità nel braccio di ferro con chi c'è dentro.",
     "formule": [
       "possedere"
     ]
@@ -8478,7 +8478,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 1 per lo scontro, 2 per la scena. Bersagli per più persone. Potenza per quanto cambia il ritmo: 2 il doppio, 4 dieci volte.",
+    "scopes": "Durata 1 per lo scontro, 2 per la scena. Bersagli per più persone. Intensità per quanto cambia il ritmo: 2 il doppio, 4 dieci volte.",
     "formule": [
       "accelerare",
       "rallentare"
@@ -8517,7 +8517,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto fermi: 1 il proiettile, 3 l'auto. Durata per quanto resta fermo: 1 tre turni, 2 la scena, 7 per sempre. Bersagli per più oggetti.",
+    "scopes": "Intensità (peso) per quanto fermi: 1 il proiettile, 3 l'auto. Durata per quanto resta fermo: 1 tre turni, 2 la scena, 7 per sempre. Bersagli per più oggetti.",
     "formule": [
       "bloccare"
     ]
@@ -8599,7 +8599,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanti anni scarichi (fuori gioco: 5 l'anno, 6 il decennio); Durata 7, con la Vita accanto, per smettere di invecchiare: gli anni ti scorrono accanto. Potenza (danni) se gli anni feriscono. Bersagli per più persone. Precisione (dettaglio) per una parte sola: le mani, la vista.",
+    "scopes": "Durata per quanti anni scarichi (fuori gioco: 5 l'anno, 6 il decennio); Durata 7, con la Vita accanto, per smettere di invecchiare: gli anni ti scorrono accanto. Intensità (danni) se gli anni feriscono. Bersagli per più persone. Precisione (dettaglio) per una parte sola: le mani, la vista.",
     "formule": [
       "danneggiare",
       "risanare"
@@ -8676,7 +8676,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto guarisce. Durata per quanto indietro: 1 tre turni, 2 la scena, 3 due scene. Bersagli per più feriti.",
+    "scopes": "Intensità (danni) per quanto guarisce. Durata per quanto indietro: 1 tre turni, 2 la scena, 3 due scene. Bersagli per più feriti.",
     "formule": [
       "guarire",
       "riavvolgere"
@@ -8779,7 +8779,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
+    "scopes": "Intensità nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena.",
     "formule": [
       "contrastare"
     ]
@@ -9045,7 +9045,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Epicità 7. Durata per quanto lontano (fuori gioco: 5 l'anno, 6 il decennio, 7 oltre). Bersagli per chi viaggia con te. Potenza (peso) per il carico.",
+    "scopes": "Epicità 7. Durata per quanto lontano (fuori gioco: 5 l'anno, 6 il decennio, 7 oltre). Bersagli per chi viaggia con te. Intensità (peso) per il carico.",
     "formule": [
       "varcare"
     ],
@@ -9203,7 +9203,7 @@ export const EFFETTI = Object.freeze([
     "sphere": "life",
     "level": 2,
     "extras": [],
-    "text": "Le tue ferite si chiudono: guarisci l'Areté più il numero della Potenza (danni); gli Aggravati chiedono anche una Quintessenza ciascuno.",
+    "text": "Le tue ferite si chiudono: guarisci l'Areté più il numero dell'Intensità (danni); gli Aggravati chiedono anche una Quintessenza ciascuno.",
     "pairings": [
       {
         "sphere": "prime",
@@ -9236,7 +9236,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta Salute torna.",
+    "scopes": "Intensità (danni) per quanta Salute torna.",
     "formule": [
       "riparare"
     ]
@@ -9440,7 +9440,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per più feriti. Durata per quanto corre la guarigione: 2 la scena, 4 la sessione. Potenza (danni) per quanto guarisce in più.",
+    "scopes": "Bersagli per più feriti. Durata per quanto corre la guarigione: 2 la scena, 4 la sessione. Intensità (danni) per quanto guarisce in più.",
     "formule": [
       "accelerare"
     ]
@@ -9522,7 +9522,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per quanti cadaveri. Durata per quanto camminano: 2 la scena, 4 la sessione. Condizioni 1 per l'ordine che eseguono. Potenza (danni) se colpiscono.",
+    "scopes": "Bersagli per quanti cadaveri. Durata per quanto camminano: 2 la scena, 4 la sessione. Condizioni 1 per l'ordine che eseguono. Intensità (danni) se colpiscono.",
     "formule": [
       "dominare"
     ]
@@ -9566,7 +9566,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Bersagli per più persone. Area per un campo, un giardino, un raccolto. Durata per quanto dura. Potenza (danni) se la malattia ferisce. Condizioni (malus, ostacolare) per quanto pesa.",
+    "scopes": "Bersagli per più persone. Area per un campo, un giardino, un raccolto. Durata per quanto dura. Intensità (danni) se la malattia ferisce. Condizioni (malus, ostacolare) per quanto pesa.",
     "formule": [
       "maledire"
     ]
@@ -9636,7 +9636,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena. Bersagli per proteggere più corpi.",
+    "scopes": "Intensità nel braccio di ferro. Durata 1 per un lancio, 2 per tutta la scena. Bersagli per proteggere più corpi.",
     "formule": [
       "contrastare"
     ]
@@ -9647,7 +9647,7 @@ export const EFFETTI = Object.freeze([
     "sphere": "life",
     "level": 3,
     "extras": [],
-    "text": "Metti le mani sul corpo di un altro e le sue ferite si chiudono: guarisci l'Areté più il numero della Potenza (danni); gli Aggravati chiedono una Quintessenza ciascuno. Il Modello altrui chiede il terzo pallino.",
+    "text": "Metti le mani sul corpo di un altro e le sue ferite si chiudono: guarisci l'Areté più il numero dell'Intensità (danni); gli Aggravati chiedono una Quintessenza ciascuno. Il Modello altrui chiede il terzo pallino.",
     "pairings": [
       {
         "sphere": "prime",
@@ -9680,7 +9680,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta Salute torna. Bersagli per più corpi: il triage di un pronto soccorso in un gesto solo. Precisione (dettaglio) per una ferita sola fra tante.",
+    "scopes": "Intensità (danni) per quanta Salute torna. Bersagli per più corpi: il triage di un pronto soccorso in un gesto solo. Precisione (dettaglio) per una ferita sola fra tante.",
     "formule": [
       "guarire"
     ]
@@ -9691,7 +9691,7 @@ export const EFFETTI = Object.freeze([
     "sphere": "life",
     "level": 3,
     "extras": [],
-    "text": "Metti le mani sul corpo di un vivente e le sue ferite si aprono: ferisci l'Areté più il numero della Potenza (danni); gli Aggravati chiedono una Quintessenza ciascuno. La Vita ferisce ciò che vive: il resto lo aprono le compagne.",
+    "text": "Metti le mani sul corpo di un vivente e le sue ferite si aprono: ferisci l'Areté più il numero dell'Intensità (danni); gli Aggravati chiedono una Quintessenza ciascuno. La Vita ferisce ciò che vive: il resto lo aprono le compagne.",
     "pairings": [
       {
         "sphere": "matter",
@@ -9730,7 +9730,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanta Salute va via. Bersagli per più corpi. Precisione (dettaglio) per una ferita sola: la mano, non l'uomo.",
+    "scopes": "Intensità (danni) per quanta Salute va via. Bersagli per più corpi. Precisione (dettaglio) per una ferita sola: la mano, non l'uomo.",
     "formule": [
       "danneggiare"
     ]
@@ -9762,7 +9762,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Area per un campo, un giardino, un raccolto. Durata per quanto dura. Potenza (danni) per quanto guarisce. Bersagli per più persone.",
+    "scopes": "Area per un campo, un giardino, un raccolto. Durata per quanto dura. Intensità (danni) per quanto guarisce. Bersagli per più persone.",
     "formule": [
       "guarire",
       "riparare"
@@ -9846,7 +9846,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata 2 per la scena, 4 per la sessione. Potenza nel braccio di ferro con chi c'è dentro.",
+    "scopes": "Durata 2 per la scena, 4 per la sessione. Intensità nel braccio di ferro con chi c'è dentro.",
     "formule": [
       "possedere"
     ]
@@ -9934,7 +9934,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (danni) per quanto guarisce. Bersagli per più corpi. Durata 7 perché resti.",
+    "scopes": "Intensità (danni) per quanto guarisce. Bersagli per più corpi. Durata 7 perché resti.",
     "formule": [
       "risanare"
     ]
@@ -9972,7 +9972,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanto regge: 4 la sessione, 7 per sempre. Potenza per quanti anni: 2 dieci anni, 5 una vita. Bersagli per più corpi.",
+    "scopes": "Durata per quanto regge: 4 la sessione, 7 per sempre. Intensità per quanti anni: 2 dieci anni, 5 una vita. Bersagli per più corpi.",
     "formule": [
       "risanare"
     ]
@@ -10054,7 +10054,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Durata per quanto regge: 2 la scena, 4 la sessione, 7 per sempre. Potenza (peso) per quanto cambia la taglia: 1 il gatto, 3 il cavallo. Bersagli per più persone.",
+    "scopes": "Durata per quanto regge: 2 la scena, 4 la sessione, 7 per sempre. Intensità (peso) per quanto cambia la taglia: 1 il gatto, 3 il cavallo. Bersagli per più persone.",
     "formule": [
       "trasformare"
     ]
@@ -10192,7 +10192,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto è grande: 1 il topo, 2 l'uomo, 3 il cavallo. Durata per quanto vive (7 per sempre).",
+    "scopes": "Intensità (peso) per quanto è grande: 1 il topo, 2 l'uomo, 3 il cavallo. Durata per quanto vive (7 per sempre).",
     "formule": [
       "inventare"
     ]
@@ -10242,7 +10242,7 @@ export const EFFETTI = Object.freeze([
         "level": 1
       }
     ],
-    "scopes": "Potenza (peso) per quanto cambia la massa: 4 il tir, 6 il grattacielo. Durata per quanto regge: 2 la scena, 4 la sessione. Bersagli per trasformare anche altri.",
+    "scopes": "Intensità (peso) per quanto cambia la massa: 4 il tir, 6 il grattacielo. Durata per quanto regge: 2 la scena, 4 la sessione. Bersagli per trasformare anche altri.",
     "formule": [
       "trasformare"
     ]

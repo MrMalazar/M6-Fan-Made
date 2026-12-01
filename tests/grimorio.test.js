@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { EFFETTI, FORMULE } from "../scripts/data/effetti.js";
 import { FORMULE_M6 } from "../scripts/data/formule.js";
 import { effectAvailable, effectEpic, effectSphereLevels, findEffetto, findFormula, formulaPick, formuleLabels, prepareGrimorio, prepareGrimorioFormule, prepareGrimorioSpheres, splitScopes } from "../scripts/grimorio.js";
-import { ustioneSplit, normalizeEffectKind } from "../scripts/paradox-burst.js";
+import { normalizeEffectKind } from "../scripts/paradox-burst.js";
 import { paintSalute } from "../scripts/salute.js";
 import { renderRollCard } from "../scripts/roll-card.js";
 
@@ -46,15 +46,9 @@ assert.equal(grimorio[0].levels[1].entries.find((e) => e.id === proiettare.id).m
 assert.equal(prepareGrimorio({ forces: 2, prime: 1 })[0].levels[1].entries.find((e) => e.id === proiettare.id).missingPrime, false);
 assert.equal(prepareGrimorio({}).length, 0);
 
-// L'Ustione va dove dice l'Effetto: fisico, mentale, metà e metà per difetto.
+// Il tipo di effetto di una voce del Grimorio: fuori dai quattro noti resta vuoto.
 assert.equal(normalizeEffectKind("boh"), "");
-assert.deepEqual(ustioneSplit({ threshold: 5, tens: 2, kind: "physical" }), { total: 5, applied: 5, pa: 1, ps: 4, ma: 0, ms: 0, kind: "physical" });
-assert.deepEqual(ustioneSplit({ threshold: 5, tens: 0, kind: "" }), { total: 5, applied: 5, pa: 0, ps: 5, ma: 0, ms: 0, kind: "" });
-assert.deepEqual(ustioneSplit({ threshold: 4, tens: 3, kind: "mental" }), { total: 4, applied: 4, pa: 0, ps: 0, ma: 1, ms: 3, kind: "mental" });
-// Variabile (6/9): il punto dispari cade a caso, sul fisico o sul mentale.
-assert.deepEqual(ustioneSplit({ threshold: 5, tens: 4, kind: "variable", random: () => 0.1 }), { total: 5, applied: 5, pa: 2, ps: 1, ma: 0, ms: 2, kind: "variable" });
-assert.deepEqual(ustioneSplit({ threshold: 5, tens: 4, kind: "variable", random: () => 0.9 }), { total: 5, applied: 5, pa: 2, ps: 0, ma: 0, ms: 3, kind: "variable" });
-assert.deepEqual(ustioneSplit({ threshold: 4, tens: 0, kind: "variable", random: () => 0.9 }), { total: 4, applied: 4, pa: 0, ps: 2, ma: 0, ms: 2, kind: "variable" });
+assert.equal(normalizeEffectKind("mental"), "mental");
 
 // La Salute: fisici da sinistra, mentali da destra.
 assert.deepEqual(paintSalute({ pa: 1, ps: 1, ma: 1, ms: 2 }, 7), ["pa", "ps", "", "", "ms", "ms", "ma"]);
@@ -71,9 +65,10 @@ assert.match(grimorioTemplate, /data-role="grimorioSearch"[\s\S]*data-effetto="\
 const arete = readFileSync(new URL("../scripts/arete.js", import.meta.url), "utf8");
 // Col Sistema la finestra del Grimorio scrive e basta: il lancio, la Quintessenza e il Paradosso stanno nel riquadro del Tiro.
 assert.doesNotMatch(arete, /ramoCPool|balanceBefore|costo\.quintessenza/);
-// L'Ustione non si segna più da sola: la scelta sta nei tasti sotto la carta (ustione.js).
+// L'Ustione la prende il Narratore (il Sistema, 1/12): sulla Salute del mago non segna niente (ustione.js).
 const ustione = readFileSync(new URL("../scripts/ustione.js", import.meta.url), "utf8");
-assert.match(ustione, /applyUstione\(actor, \{ threshold: state\.threshold, tens: card\.ustione\.tens, kind: card\.ustione\.kind, lock: true \}\)/);
+assert.doesNotMatch(ustione, /applyUstione|addSaluteDamage|chooseBurn/);
+assert.match(ustione, /Hooks\.on\("createChatMessage", prendi\);/);
 
 console.log("Grimorio, Ustione e Salute: test passati.");
 
@@ -166,7 +161,7 @@ assert.equal(shown.scopes.length, 3);
 // Le quattro compagne generali (Corrispondenza, Spirito, Tempo, Entropia) sono regole nel LIBRO: nelle tavole restano solo quando dicono di più.
 assert.equal(EFFETTI.filter((entry) => entry.pairings.some((pairing) => pairing.sphere === "correspondence" && /non vedi\.$/.test(pairing.text))).length, 0);
 assert.match(shown.scopes[0], /^Durata per quanto canta il marchio/);
-assert.deepEqual(splitScopes("Area per un campo, un giardino, un raccolto. Durata per quanto dura. Potenza (danni) se la malattia ferisce. Condizioni (malus 2, ostacolare) per quanto pesa."), ["Area per un campo, un giardino, un raccolto.", "Durata per quanto dura.", "Potenza (danni) se la malattia ferisce.", "Condizioni (malus 2, ostacolare) per quanto pesa."]);
+assert.deepEqual(splitScopes("Area per un campo, un giardino, un raccolto. Durata per quanto dura. Intensità (danni) se la malattia ferisce. Condizioni (malus 2, ostacolare) per quanto pesa."), ["Area per un campo, un giardino, un raccolto.", "Durata per quanto dura.", "Intensità (danni) se la malattia ferisce.", "Condizioni (malus 2, ostacolare) per quanto pesa."]);
 assert.deepEqual(prepareGrimorio({ correspondence: 2 }, (k) => k)[0].levels[1].entries.find((entry) => entry.name === "Marchiare un bersaglio").pairings, []);
 assert.match(readFileSync(new URL("../templates/dialogs/grimorio.hbs", import.meta.url), "utf8"), /m6-grimorio-pairings[\s\S]*pairing\.icon[\s\S]*m6-grimorio-scopes[\s\S]*Grimorio\.Scopes/);
 
@@ -192,11 +187,11 @@ assert.deepEqual(perFormula.map((formula) => formula.name), [...perFormula.map((
 const danneggiare = perFormula.find((formula) => formula.id === "danneggiare");
 assert.equal(danneggiare.open, true);
 assert.deepEqual(danneggiare.accessOwned.map((sphere) => sphere.id), ["forces", "mind", "life"]);
-// Dal 29/9 l'Impatto è fuori dalle soglie: Danneggiare resta con la Potenza.
+// Dal 29/9 l'Impatto è fuori dalle soglie: Danneggiare resta con l'Intensità.
 assert.equal(danneggiare.thresholds[0].base, 3);
 assert.deepEqual(danneggiare.thresholds[0].scopes.map((scope) => [scope.id, scope.level]), [["potency", 3]]);
 assert.equal(danneggiare.thresholds[0].text, "3 (M6.Scopes.potency 3)");
-// La soglia è il conto del Sistema con l'Areté (la pagina «Prima e dopo del tiro»): Costruire, Potenza 2 e
+// La soglia è il conto del Sistema con l'Areté (la pagina «Prima e dopo del tiro»): Costruire, Intensità 2 e
 // Durata 3, fa 4 con Areté 1 e 3 con Areté 2; con l'Epicità 1 di ogni lancio, una Formula senza Ambiti fa 1.
 const costruire = perFormula.find((formula) => formula.id === "costruire");
 assert.equal(costruire.thresholds[0].base, 4);

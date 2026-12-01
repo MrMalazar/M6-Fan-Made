@@ -1,24 +1,22 @@
 import { MODULE_ID } from "./constants.js";
 import { isMageActor } from "./mage-dice.js";
 import { getMagickBalance, getParadoxFloor } from "./magick-balance.js";
-import { applyUstione, paradoxAfterBurst, ustioneText } from "./paradox-burst.js";
+import { paradoxAfterBurst, ustioneText } from "./paradox-burst.js";
 import { ROLL_CARD_FLAG, rollActionsBox } from "./roll-card.js";
 
 /**
  * L'Ustione (il Sistema, voce Contraccolpo): a Contraccolpo scattato
- * l'Ustione vale quanto la soglia dell'incantesimo, e come colpisce lo
- * SCEGLIE IL NARRATORE, fra due modi. «Brucia»: il mago segna altrettanti
- * danni superficiali sulla Salute, bloccati in rosso per la scena, e ogni
- * due 10 sui rossi uno di quei danni diventa aggravato. «Prende per sé»:
- * il Narratore riceve altrettanti punti di Paradosso nella sua riserva, da
- * spendere col suo menù. In tutti e due i modi la Ruota del mago si scarica
- * di altrettanti punti, fin dove ne ha; il permanente resta. I due tasti
- * stanno sotto la carta del tiro e li vede solo il Narratore; premuto uno,
- * resta la riga di quel che è stato scelto. Fino alla 1.40.0 sceglieva il
- * giocatore. Coi tasti non c'è testo (Blue, 11/9: «vede solo i bottoni e
- * tanto basta»): chi tira l'occhio lo vede sul dado.
+ * l'Ustione vale quanto la soglia dell'incantesimo, e la prende il
+ * Narratore: riceve altrettanti punti di Paradosso nella sua riserva, da
+ * spendere col suo menù, e la Ruota del mago si scarica di altrettanti
+ * punti, fin dove ne ha; il permanente resta. Se il mago prende danni è un
+ * effetto del menù del Paradosso. Succede da sé appena la carta del tiro
+ * arriva in chat: lo fa il client del Narratore attivo. Se in quel momento
+ * non c'è un Narratore collegato, sotto la carta gli resta un tasto solo,
+ * «Prende l'Ustione». Fatto, resta la riga di quel che è successo.
  */
 
+/** Quel che una carta può portare: oggi si applica solo «narratore»; «brucia» resta leggibile sulle carte già in chat. */
 export const USTIONE_CHOICES = Object.freeze(["brucia", "narratore"]);
 
 /** Cosa mostrare: i tasti finché il Narratore non ha scelto, poi la riga. */
@@ -34,17 +32,13 @@ export function givenPoints(ustione) {
   return Math.max(Math.trunc(Number(ustione?.threshold) || 0), 0);
 }
 
-/** I due tasti del Narratore: Brucia (rosso) e Prende per sé (viola), con l'Ustione nel numero. */
-export function renderUstioneButtons(state, localize, format) {
-  const burn = format("M6.Ustione.BurnHint", { burn: state.threshold });
+/** Il tasto di riserva del Narratore, per una carta arrivata quando lui non era collegato. */
+export function renderUstioneButton(state, localize, format) {
   const give = format("M6.Ustione.GiveHint", { points: state.points });
-  return [
-    `<button type="button" class="m6-roll-action m6-ustione-button m6-ustione-brucia" data-ustione="brucia" title="${burn}">${localize("M6.Ustione.Burn")} <b>${state.threshold}</b></button>`,
-    `<button type="button" class="m6-roll-action m6-ustione-button m6-ustione-narratore" data-ustione="narratore" title="${give}">${localize("M6.Ustione.Give")} <b>${state.points}</b></button>`
-  ].join("");
+  return `<button type="button" class="m6-roll-action m6-ustione-button m6-ustione-narratore" data-ustione="narratore" title="${give}">${localize("M6.Ustione.Give")} <b>${state.points}</b></button>`;
 }
 
-/** La riga di quel che è stato scelto, al posto dei tasti. */
+/** La riga di quel che è successo, al posto del tasto. */
 export function renderUstioneDone(ustione, format, localize) {
   const label = localize("M6.Ustione.Label");
   let text = "";
@@ -64,7 +58,7 @@ function speakerActor(message) {
   return actor ?? null;
 }
 
-/** Sotto la carta di un tiro con l'occhio sui rossi: i due tasti, o la riga. */
+/** Sotto la carta di un tiro con l'occhio sui rossi: la riga, o il tasto di riserva del Narratore. */
 export function decorateUstione(message, html) {
   if (!html?.querySelector) return false;
   const card = message.getFlag?.(MODULE_ID, ROLL_CARD_FLAG) ?? {};
@@ -81,18 +75,12 @@ export function decorateUstione(message, html) {
     return Boolean(note);
   }
 
-  // Sceglie il Narratore (il Sistema): i tasti li vede lui solo. Chi guarda non vede
-  // niente finché non sceglie (Blue: «vede solo i bottoni»).
+  // L'Ustione la prende il Narratore (il Sistema): il tasto di riserva lo vede lui solo.
   const actor = speakerActor(message);
   if (!isMageActor(actor) || !game.user?.isGM) return false;
 
   const box = rollActionsBox(target);
-  box.insertAdjacentHTML("beforeend", renderUstioneButtons(state, localize, format));
-  box.querySelector("[data-ustione=\"brucia\"]")?.addEventListener("click", async (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    await chooseBurn(message, actor);
-  });
+  box.insertAdjacentHTML("beforeend", renderUstioneButton(state, localize, format));
   box.querySelector("[data-ustione=\"narratore\"]")?.addEventListener("click", async (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -111,40 +99,57 @@ async function dischargeWheel(actor, amount) {
   return balance.paradox - paradox;
 }
 
-/** Brucia: i danni sul mago, bloccati in rosso; la Ruota si scarica. */
-export async function chooseBurn(message, actor) {
-  const card = message.getFlag(MODULE_ID, ROLL_CARD_FLAG) ?? {};
-  const state = ustioneState(card.ustione);
-  if (!state.show) return null;
-  const applied = await applyUstione(actor, { threshold: state.threshold, tens: card.ustione.tens, kind: card.ustione.kind, lock: true });
-  const ustione = { ...card.ustione, choice: "brucia", applied };
-  await message.update({ flags: { [MODULE_ID]: { [ROLL_CARD_FLAG]: { symbols: [], ...card, ustione } } } });
-  ui.notifications.info(game.i18n.format("M6.Ustione.BurnDone", { burn: state.threshold }));
-  return ustione;
-}
+/** Le carte che si stanno prendendo adesso, per id del messaggio. */
+const inCorso = new Set();
 
-/** Prende per sé: punti di Paradosso pari all'Ustione nella riserva del Narratore; la Ruota del mago si scarica di altrettanto. */
+/** L'Ustione al Narratore: punti di Paradosso pari all'Ustione nella sua riserva; la Ruota del mago si scarica di altrettanto. */
 export async function chooseGive(message, actor) {
   const card = message.getFlag(MODULE_ID, ROLL_CARD_FLAG) ?? {};
   const state = ustioneState(card.ustione);
   if (!state.show) return null;
-  const discharged = await dischargeWheel(actor, state.points);
-  const ustione = {
-    ...card.ustione,
-    choice: "narratore",
-    given: state.points,
-    discharged,
-    collected: false,
-    actorId: actor.id,
-    actorName: actor.name
-  };
-  await message.update({ flags: { [MODULE_ID]: { [ROLL_CARD_FLAG]: { symbols: [], ...card, ustione } } } });
-  ui.notifications.info(game.i18n.format("M6.Ustione.GiveDone", { points: state.points }));
-  // I punti li raccoglie il client del Narratore attivo dal gancio
-  // updateChatMessage (che scatta anche qui, se il Narratore è questo client).
-  return ustione;
+  // Una carta si prende una volta sola: mentre la Ruota si scarica, un altro aggiornamento della carta non la riprende.
+  if (inCorso.has(message.id)) return null;
+  inCorso.add(message.id);
+  try {
+    const discharged = await dischargeWheel(actor, state.points);
+    const ustione = {
+      ...card.ustione,
+      choice: "narratore",
+      given: state.points,
+      discharged,
+      collected: false,
+      actorId: actor.id,
+      actorName: actor.name
+    };
+    await message.update({ flags: { [MODULE_ID]: { [ROLL_CARD_FLAG]: { symbols: [], ...card, ustione } } } });
+    ui.notifications.info(game.i18n.format("M6.Ustione.GiveDone", { points: state.points }));
+    // I punti li raccoglie il client del Narratore attivo dal gancio
+    // updateChatMessage (che scatta anche qui, se il Narratore è questo client).
+    return ustione;
+  } finally {
+    inCorso.delete(message.id);
+  }
+}
+
+/**
+ * L'Ustione al Narratore da sé: quando in chat c'è la carta di un tiro con
+ * l'occhio sui rossi (appena tirata, o dopo un ritiro con la Volontà), il
+ * client del Narratore attivo scarica la Ruota del mago e segna i punti, che
+ * il gancio della raccolta mette nella sua riserva. Una carta già presa non
+ * si prende due volte.
+ */
+export async function prendiUstione(message) {
+  if (!game.users?.activeGM || game.users.activeGM !== game.user) return null;
+  const card = message?.getFlag?.(MODULE_ID, ROLL_CARD_FLAG) ?? {};
+  if (!ustioneState(card.ustione).show) return null;
+  const actor = speakerActor(message);
+  if (!isMageActor(actor)) return null;
+  return chooseGive(message, actor);
 }
 
 export function registerUstione() {
   Hooks.on("renderChatMessageHTML", decorateUstione);
+  const prendi = (message) => { prendiUstione(message).catch((error) => console.warn("m6 | Ustione non presa.", error)); };
+  Hooks.on("createChatMessage", prendi);
+  Hooks.on("updateChatMessage", prendi);
 }

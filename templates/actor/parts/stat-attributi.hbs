@@ -1,6 +1,9 @@
 {{!-- Attributi (16/9): per famiglia (Fisico, Sociale, Mentale), il nome è il
      tasto che lo mette nel tiro (uno solo), i pallini restano quelli della
-     scheda e cambiano il valore. --}}
+     scheda e cambiano il valore. Il sorvolo del nome dice il ruolo (1/12:
+     Potenza, Finezza, Resistenza). In fondo le tre difese (1/12): Animo,
+     Lucidità e Guardia, due Attributi l'una, calcolate; il clic le mette nel
+     tiro al posto di Attributo e Abilità. --}}
 <section class="m6-riq m6-riq-attributi">
     {{!-- Col memo di creazione acceso (23/9): il conto a destra del titolo, il titolo rosso sotto il traguardo e verde pari. --}}
     <header class="m6-riq-title{{#if memo.on}} memo-{{memo.boxes.attributi.state}}{{/if}}">
@@ -13,7 +16,7 @@
             <div class="m6-tratti-lista">
                 {{#each group.rows as |attribute|}}
                     <div class="m6-riga m6-riga-tratto{{#if attribute.chosen}} scelta{{/if}}">
-                        <button type="button" class="m6-riga-nome" data-action="tiroAttribute" data-attribute="{{attribute.id}}" aria-pressed="{{attribute.chosen}}" title="{{localize 'M6.Tiro.AttributeHint'}}">
+                        <button type="button" class="m6-riga-nome" data-action="tiroAttribute" data-attribute="{{attribute.id}}" aria-pressed="{{attribute.chosen}}" title="{{attribute.hint}}">
                             {{#if attribute.icon}}<img class="m6-riga-icona" src="{{attribute.icon}}" alt="">{{/if}}
                             <span>{{attribute.displayName}}</span>
                         </button>
@@ -35,5 +38,14 @@
                 {{/each}}
             </div>
         {{/each}}
+        <span class="m6-riq-occhiello">{{localize "M6.Difese.Label"}}</span>
+        <div class="m6-difese">
+            {{#each difese as |difesa|}}
+                <button type="button" class="m6-difesa{{#if difesa.chosen}} scelta{{/if}}" data-action="tiroDifesa" data-difesa="{{difesa.id}}" aria-pressed="{{difesa.chosen}}" title="{{difesa.hint}}">
+                    <span>{{difesa.label}}</span>
+                    <b>{{difesa.value}}</b>
+                </button>
+            {{/each}}
+        </div>
     </div>
 </section>

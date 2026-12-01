@@ -9,11 +9,11 @@
     "1/10: col rifacimento deciso del ventiseiesimo giro gli effetti di diciassette poteri sono riscritti dal testo nuovo (Appoggio, Folla, Legame, Segnale, Fatto per durare, Ambito di Casa con la scelta di un Ambito qualsiasi, La Pratica rende Perfetti, Mestiere, Adrenalina, Sesto senso, Come da piano, Niente al caso, Coro, Parole che pesano, Distrazione, Goccia a goccia, Il mio disastro); escono gli effetti dei tolti (Sentinella, Terra sacra, Voce dell'Avatar, Prestito dal futuro, Bussola doppia) e quello di Anche a mani nude, perché la Quintessenza non dà più dadi."
   ],
   "letture": {
-    "freeScope": "«non conta sino al 4° pallino» e «fino a un livello pari a N»: i livelli fino a N non contano; sopra N conta l'eccedenza (Potenza 5 con N 4 vale 1). Da confermare con Blue: l'altra lettura è che sopra N l'Ambito conti per intero."
+    "freeScope": "«non conta sino al 4° pallino» e «fino a un livello pari a N»: i livelli fino a N non contano; sopra N conta l'eccedenza (Intensità 5 con N 4 vale 1). Da confermare con Blue: l'altra lettura è che sopra N l'Ambito conti per intero."
   },
   "effetti": {
     "appoggio": [
-      { "on": "freeScope", "scope": "potency", "value": 4, "nota": "L'Ambito di Potenza di un tuo lancio non conta fino al livello 4, se in scena c'è una leva" }
+      { "on": "freeScope", "scope": "potency", "value": 4, "nota": "L'Ambito di Intensità di un tuo lancio non conta fino al livello 4, se in scena c'è una leva" }
     ],
     "folla": [
       { "on": "freeScope", "scope": "targets", "value": 4, "nota": "L'Ambito di Bersagli di un tuo lancio non conta fino al livello 4, se i bersagli hanno un legame che conta" }

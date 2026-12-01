@@ -2140,7 +2140,7 @@
    "formulaName": "Danneggiare",
    "link": "regola",
    "grimorioEffect": "Ferire creatura",
-   "note": "baratta la Potenza con una Condizione",
+   "note": "baratta l'Intensità con una Condizione",
    "flavor": "«Dormi, che è meglio.»",
    "level": 1,
    "access": [
@@ -2159,7 +2159,7 @@
     "rows": [
      {
       "spheres": [],
-      "text": "Quando un tuo colpo non fa danni, puoi barattare la sua Potenza con la Condizione stordito: il bersaglio resta stordito 1 turno per livello di Potenza."
+      "text": "Quando un tuo colpo non fa danni, puoi barattare la sua Intensità con la Condizione stordito: il bersaglio resta stordito 1 turno per livello di Intensità."
      }
     ],
     "none": false
@@ -2523,7 +2523,7 @@
     "rows": [
      {
       "spheres": [],
-      "text": "I danni dei tuoi lanci di Forza con Potenza 3 o più sono aggravati."
+      "text": "I danni dei tuoi lanci di Forza con Intensità 3 o più sono aggravati."
      }
     ],
     "none": false
@@ -8149,7 +8149,7 @@
    "formulaName": "Potenziare",
    "link": "regola",
    "grimorioEffect": "",
-   "note": "Ambito di Potenza: una leva già in scena",
+   "note": "Ambito di Intensità: una leva già in scena",
    "flavor": "«Datemi una leva.»",
    "level": 2,
    "access": [
@@ -8173,7 +8173,7 @@
     "rows": [
      {
       "spheres": [],
-      "text": "Il punteggio dell'Ambito di Potenza non conta sino al 4° pallino quando la tua Sfera trova la sua leva già in scena (qualcosa che fa già una parte del lavoro: tu lo spingi, non lo crei)."
+      "text": "Il punteggio dell'Ambito di Intensità non conta sino al 4° pallino quando la tua Sfera trova la sua leva già in scena (qualcosa che fa già una parte del lavoro: tu lo spingi, non lo crei)."
      },
      {
       "spheres": [
@@ -9418,7 +9418,7 @@
     "rows": [
      {
       "spheres": [],
-      "text": "Scegli l'Ambito all'acquisto, si prende una volta sola. Nei lanci in cui usi la Sfera d'accesso, l'Ambito scelto non conta nella soglia fino a un livello pari al numero di poteri che conosci in quella Sfera. Se ad esempio conosci 3 poteri di Forza e hai scelto Potenza, hai sino a Potenza 3 gratis, da 4 si paga."
+      "text": "Scegli l'Ambito all'acquisto, si prende una volta sola. Nei lanci in cui usi la Sfera d'accesso, l'Ambito scelto non conta nella soglia fino a un livello pari al numero di poteri che conosci in quella Sfera. Se ad esempio conosci 3 poteri di Forza e hai scelto Intensità, hai sino a Intensità 3 gratis, da 4 si paga."
      },
      {
       "spheres": [
@@ -9436,7 +9436,7 @@
       "spheres": [
        "forces"
       ],
-      "text": "Potenza o Portata."
+      "text": "Intensità o Portata."
      },
      {
       "spheres": [
@@ -9460,7 +9460,7 @@
       "spheres": [
        "life"
       ],
-      "text": "Potenza o Bersagli."
+      "text": "Intensità o Bersagli."
      }
     ],
     "none": false

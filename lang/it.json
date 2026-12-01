@@ -157,7 +157,7 @@
       "Spheres": "Sfere Effetto",
       "NoSpheres": "Nessuna Sfera con pallini: sblocca le Sfere in Magick per usarle qui.",
       "Prize": "Premio dell'Areté",
-      "PrizeHint": "Se la descrizione rispetta lo Strumento, o il Credo, o impressiona il tavolo, e il Narratore è d'accordo: la soglia scende di quant'è l'Areté ({arete}). Sta fuori dal tetto dei bonus; la soglia non scende sotto 1.",
+      "PrizeHint": "Se la descrizione rispetta lo Strumento, o il Credo, o impressiona il tavolo, e il Narratore è d'accordo: la soglia scende di quant'è l'Areté ({arete}). Sta fuori dal tetto dei bonus; la soglia non scende sotto 1. Contro un personaggio o un PNG la soglia non scende, e il premio dà {arete} dadi in più.",
       "Pool": "Riserva",
       "Threshold": "Soglia",
       "AutoVictoryBanner": "Vittoria automatica",
@@ -194,7 +194,9 @@
       "ConvictionGained": "Convinzione rispettata ({conviction}): +1 Quintessenza.",
       "ConvictionFull": "Convinzione rispettata, ma la Ruota è piena: niente da rigenerare.",
       "ConvictionFlavor": "Convinzione rispettata: +1 Quintessenza",
-      "ReadingSwitch": "Un'altra lettura di questo Ambito"
+      "ReadingSwitch": "Un'altra lettura di questo Ambito",
+      "PrizeDadiHint": "Contro un personaggio o un PNG il premio non abbassa la soglia: dà dadi in più, tanti quant'è l'Areté ({arete}). Serve lo stesso l'accordo del Narratore, e i dadi stanno fuori dal tetto dei bonus.",
+      "PrizeDadiFlavor": "+{dice} premio dell'Areté"
     },
     "Focus": {
       "Credo": "Credo",
@@ -398,12 +400,12 @@
       "conditions": "Condizioni",
       "duration": "Durata",
       "range": "Portata",
-      "potency": "Potenza",
+      "potency": "Intensità",
       "precision": "Precisione",
       "area": "Area",
       "TableTitle": "Gli Ambiti",
-      "TableHint": "Gli Ambiti danno la misura a un effetto di Magick. In cima l'Epicità, da 1 a 7, dice quanto in fondo arriva il gesto; sotto, sei Ambiti con una scala da 0 a 7 dicono quanto: quelli che l'effetto non tocca restano a 0. Ogni Ambito si legge con una, due o tre lenti, misure alternative della stessa cosa: in un lancio se ne usa una. Lo 0 è la base e non conta. La soglia è il conto degli Ambiti: fa da base l'Ambito più alto, Epicità compresa, e ogni altro Ambito usato aggiunge 1 se sta sopra l'Areté; il conto si ferma a 10. In un lancio si alzano sopra lo 0 al massimo tre Ambiti; l'Epicità non conta.",
-      "TableModes": "Nella Portata la lente Scontro vale nel combattimento, la Narrativa fuori e il Legame quando arrivi al bersaglio attraverso quello che vi lega; nella Potenza i Danni servono nello scontro: è il Narratore a dichiarare quando si legge in combattimento. Nella Durata la lente Combattimento conta il tempo di gioco, la Scenica quello del mondo. Le altre lenti (Soggetti, Area, Malus e bonus, Complessità, Peso, Influenza, Dettaglio, Informazione) sono libere, buone in ogni scena.",
+      "TableHint": "Gli Ambiti danno la misura a un effetto di Magick. In cima l'Epicità, da 1 a 7, dice quanto in fondo arriva il gesto; sotto, sei Ambiti da 1 a 7 dicono quanto. Un Ambito che non serve non c'è, e l'effetto resta al minimo, che è la prima colonna. Ogni Ambito si legge con una, due o tre lenti, misure alternative della stessa cosa: in un lancio se ne usa una. La soglia è il conto degli Ambiti: fa da base l'Ambito più alto, Epicità compresa, e ogni altro Ambito usato aggiunge 1 se sta sopra l'Areté; il conto si ferma a 10. In un lancio si usano al massimo tre Ambiti; l'Epicità non conta.",
+      "TableModes": "Nella Portata la lente Scontro vale nel combattimento, la Narrativa fuori e il Legame quando arrivi al bersaglio attraverso quello che vi lega; nell'Intensità i Danni servono nello scontro: è il Narratore a dichiarare quando si legge in combattimento. Nella Durata la lente Combattimento conta il tempo di gioco, la Scenica quello del mondo. Le altre lenti (Soggetti, Area, Malus e bonus, Complessità, Peso, Influenza, Dettaglio, Informazione) sono libere, buone in ogni scena.",
       "TableSuccesses": "Ambito",
       "TableReading": "Lente",
       "TableNote": "Gli Ambiti servono a canalizzare la generalità e la variabilità degli effetti di Magick: è consigliato pensare un effetto nel minor numero di Ambiti possibile, ragionando per necessità e obiettivo.",
@@ -737,7 +739,7 @@
         "6": "storia",
         "7": "cronaca"
       },
-      "PerCastCap": "In un lancio si alzano sopra lo 0 al massimo tre Ambiti, l'Epicità a parte: togline uno prima di alzarne un altro.",
+      "PerCastCap": "In un lancio si usano al massimo tre Ambiti, l'Epicità a parte: togline uno prima di aggiungerne un altro.",
       "SubShort": {
         "targets": "Soggetti",
         "targetsArea": "Area",
@@ -753,7 +755,8 @@
         "potencyInfluence": "Infl.",
         "precision": "Dettaglio",
         "precisionInfo": "Info"
-      }
+      },
+      "TableSenza": "Senza l'Ambito: l'effetto resta al minimo"
     },
     "OngoingMagick": {
       "Label": "Magick in atto",
@@ -848,7 +851,7 @@
       "Usa": "Usa",
       "UsaHint": "Usa il potere senza tirare: conta l'uso, paga la Quintessenza, manda la carta in chat",
       "UsiFiniti": "Usi finiti per questo periodo: si riarma al Cambio Scena o a Nuova sessione.",
-      "PagaInParadosso": "Sulla Ruota la Quintessenza non basta: lo paghi in Paradosso, punto per punto.",
+      "PagaInParadosso": "Sulla Ruota la Quintessenza non basta: col Primordio lo paghi in Paradosso, punto per punto.",
       "QuintessenzaBreve": "Quint.",
       "Carta": {
         "Pagato": "Pagato",
@@ -928,7 +931,8 @@
         "Hai": "Sulla Ruota ne hai {n}.",
         "Paga": "Paga"
       },
-      "CerchiaChiusa": "Questo potere è della cerchia {n}: serve Areté {arete}."
+      "CerchiaChiusa": "Questo potere è della cerchia {n}: serve Areté {arete}.",
+      "SenzaQuintessenza": "Sulla Ruota la Quintessenza non basta, e senza il Primordio non si paga in Paradosso."
     },
     "Tratti": {
       "Vantaggi": "Vantaggi",
@@ -1361,8 +1365,8 @@
       "RiposoHint": "Guariscono i superficiali mentali e un superficiale fisico; le caselle del Sacrificio restano",
       "RiposoDone": "Riposo: la mente è sgombra, un superficiale fisico se n'è andato.",
       "Relax": "Relax",
-      "RelaxHint": "Fermezza + Autocontrollo: ogni successo cura un superficiale mentale, ogni due un aggravato; almeno una casella; le caselle del Sacrificio restano",
-      "RelaxRolling": "Relax: Fermezza + Autocontrollo",
+      "RelaxHint": "Si tira l'Animo (Autocontrollo + Fermezza): ogni successo cura un superficiale mentale, ogni due un aggravato; almeno una casella; le caselle del Sacrificio restano",
+      "RelaxRolling": "Relax: Animo (Autocontrollo + Fermezza)",
       "RelaxDone": "Relax: {successes} successi, curati {superficial} superficiali e {aggravated} aggravati mentali.",
       "Danni": "Danni subiti",
       "DanniHint": "Quanti danni hai preso, e di che segno: superficiale o aggravato, fisico o mentale.",
@@ -1760,14 +1764,11 @@
     },
     "Ustione": {
       "Label": "Ustione",
-      "Burn": "Brucia",
-      "Give": "Prende per sé",
-      "BurnHint": "Brucia: {burn} danni superficiali sulla Salute del mago, bloccati per la scena; ogni due 10 sui rossi uno diventa aggravato. La sua Ruota si scarica di {burn}.",
-      "GiveHint": "Prende per sé: {points} punti Paradosso (pari alla soglia del lancio) vanno alla riserva del Narratore, e la realtà colpirà dove vuole lei. La Ruota si scarica di {points}.",
+      "Give": "Prende l'Ustione",
+      "GiveHint": "L'Ustione la prende il Narratore: {points} punti Paradosso (pari alla soglia del lancio) vanno alla sua riserva, e la Ruota del mago si scarica di {points}.",
       "BurnedShort": "{burn} danni segnati sulla Salute.",
       "Given": "{points} punti Paradosso al Narratore (pari alla soglia del lancio). La Ruota scarica {discharged}.",
-      "BurnDone": "Brucia: Ustione {burn} segnata sulla Salute, bloccata per la scena.",
-      "GiveDone": "Prende per sé: {points} punti di Paradosso nella riserva del Narratore."
+      "GiveDone": "Ustione: {points} punti di Paradosso nella riserva del Narratore."
     },
     "Paradosso": {
       "Title": "Punti Paradosso",
@@ -2109,7 +2110,7 @@
       "SogliaHint": "I successi che servono: il conto degli Ambiti, la difficoltà che dà il Narratore e il premio dell'Areté. In fondo il totale: il meno e il più lo alzano o abbassano.",
       "DadiNote": "Dadi ritoccati a mano: {dice}.",
       "PillolaVia": "Togli dal tiro",
-      "ScopeCapWarning": "In un lancio si alzano sopra lo 0 al massimo {n} Ambiti, l'Epicità a parte: abbassane uno prima di alzarne un altro.",
+      "ScopeCapWarning": "In un lancio si usano al massimo {n} Ambiti, l'Epicità a parte: togline uno prima di aggiungerne un altro.",
       "PotereNote": {
         "dice": "{name}: {value} dadi",
         "threshold": "{name}: soglia {value}",
@@ -2132,11 +2133,11 @@
         "dadi2": "la riserva deve superare la soglia di almeno due dadi",
         "incantesimoScelto": "vale sull'incantesimo scelto nella riga del potere (pagina Magick)",
         "abilitaScelta": "vale sull'Abilità scelta nella riga del potere (pagina Magick)",
-        "potenza3": "vale con Potenza 3 o più"
+        "potenza3": "vale con Intensità 3 o più"
       },
       "RiesceSenzaTirare": "Riesce senza tirare: {name}",
       "PotereCosto": "Il potere costa {points} Quintessenza.",
-      "PotereCostoParadosso": "Il potere costa {points} Paradosso: sulla Ruota la Quintessenza non basta.",
+      "PotereCostoParadosso": "Il potere costa {points} Paradosso: sulla Ruota la Quintessenza non basta, e col Primordio si paga così.",
       "Dissonanza": "Dissonanza",
       "DissonanzaHint": "Il lancio stride con la realtà intorno, come evocare acqua in un vulcano: un Volgare dà 1 punto di Paradosso in più. Sull'Accidentale non conta.",
       "Bussola": "Bussola",
@@ -2162,7 +2163,12 @@
       "DadiParola": "dadi",
       "DadoParola": "dado",
       "Indulgi": "Indulgi",
-      "IndulgiHint": "Dichiari prima del lancio che indulgi: il Narratore dice se lo scopo è l'Hubris o il Silenzio, l'incantesimo riesce, e dopo tiri Saggezza (Fermezza + Autocontrollo, con successi pari alla soglia dell'incantesimo, fino a 7)."
+      "IndulgiHint": "Dichiari prima del lancio che indulgi: il Narratore dice se lo scopo è l'Hubris o il Silenzio, l'incantesimo riesce, e dopo tiri Saggezza (Fermezza + Autocontrollo, con successi pari alla soglia dell'incantesimo, fino a 7).",
+      "KindDifesa": "Tiro di difesa",
+      "Contro": "Contro",
+      "ControHint": "La difesa di chi si difende dall'incantesimo, contata intera: te la dice il Narratore. La soglia è la più alta fra quella degli Ambiti e la difesa. A zero non c'è nessuno che si difende.",
+      "ControNota": "Contro una difesa di {difesa}: la soglia è la più alta fra gli Ambiti e la difesa.",
+      "DifesaDaNota": "Si difende da {azione} di {nemico}."
     },
     "Ritratti": {
       "NextHint": "Gira i ritratti: quello che vedi è anche l'immagine sulla mappa e in chat",
@@ -2663,8 +2669,6 @@
       "CondizioneNessuna": "nessuna",
       "Limite": "Limite d'uso",
       "LimiteNessuno": "nessuno",
-      "SogliaBersaglio": "Soglia del bersaglio",
-      "SogliaBersaglioHint": "I successi che gli servono contro il bersaglio: metà della riserva con cui il bersaglio si difende, per eccesso. Si scrive a mano; senza numero ne serve uno.",
       "NoteAzione": "Note",
       "NasceDa": "Nasce da",
       "Spara": "Spara",
@@ -2720,9 +2724,9 @@
       "ManoDominio": "Dominio, come",
       "Lente": "Clic: la lente dopo",
       "SogliaGrande": "Soglia",
-      "TuttiZero": "tutti a 0",
+      "TuttiZero": "nessun Ambito",
       "Aggiungi": "Aggiungi",
-      "TettoAmbiti": "In un lancio si alzano sopra lo 0 al massimo tre Ambiti, l'Epicità a parte: abbassane uno prima di alzarne un altro.",
+      "TettoAmbiti": "In un lancio si usano al massimo tre Ambiti, l'Epicità a parte: togline uno prima di aggiungerne un altro.",
       "EffettoMagickTogli": "Togli l'effetto di Magick",
       "EffettoMagickApri": "Apri i dettagli",
       "Armi": "Armi",
@@ -2792,7 +2796,6 @@
       "ManoMeno": "Mano del Narratore: un dado in meno",
       "ManoPiu": "Mano del Narratore: un dado in più",
       "DannoParola": "danno",
-      "TiraCon": "tira {riserva}",
       "Matita": "Apri e riscrivi",
       "AzioneAggiungi": "Azione",
       "AzioneAggiungiHint": "un'arma negli Oggetti crea la sua da sola",
@@ -2832,7 +2835,35 @@
         "weapon": "Arma",
         "armor": "Protezione",
         "gear": "Oggetto"
-      }
+      },
+      "DifesaHint": "{nome}: chi agisce contro di lui tira contro soglia {soglia}, metà della riserva. Contro un incantesimo la difesa vale intera: {intera}.",
+      "DifesaOppure": " o ",
+      "AzioneHint": "Manda l'azione in chat: il nemico non tira, chi la subisce tira la difesa contro soglia {soglia} (metà di {riserva}, {dadi} dadi).",
+      "DifeseAzione": {
+        "colpo": "Schivare o Parare (colpo da vicino)",
+        "schivare": "Schivare (colpo da lontano)",
+        "animo": "Animo",
+        "lucidita": "Lucidità",
+        "guardia": "Guardia"
+      },
+      "MetaConto": "{conto} = {dadi} dadi · la metà è la soglia",
+      "MetaContoSemplice": "{nome} {dadi} dadi · la metà è la soglia",
+      "DannoPiuMargine": "danno {danno} {tipo} più il margine",
+      "SeFallisce": "Se la difesa fallisce: {esito}",
+      "DifesaCon": "Ci si difende con {difese}",
+      "Difenditi": "Difenditi · {difesa}",
+      "DifenditiHint": "Apre il Tiro di {bersaglio} con {difesa} e la soglia {soglia} già dentro.",
+      "DifenditiAperto": "Il Tiro di {bersaglio}: {difesa} contro soglia {soglia}.",
+      "Difeso": "Difeso: {azione} di {nemico} non passa.",
+      "NonDifeso": "{azione} di {nemico} passa",
+      "DifesaCampo": "Ci si difende con",
+      "DifesaCampoHint": "La difesa che tira chi subisce l'azione, contro metà della riserva. Senza scelta la dice la riserva: col Fisico un colpo, col Sociale l'Animo, col Mentale la Lucidità.",
+      "DifesaDalCampo": "La dice la riserva",
+      "AgisceCon": "agisce con {riserva} · ci si difende con {difesa}",
+      "Agguato": "Agguato",
+      "AgguatoHint": "Quando il giocatore non deve sapere di essere preso di mira tira il Narratore: la riserva del nemico contro metà della difesa del bersaglio. Il tiro lo vede solo il Narratore.",
+      "AgguatoNota": "Agguato: {bersaglio} ha {difesa} {valore}, la metà è la soglia {soglia}.",
+      "ResisteDifesaNessuna": "una difesa"
     },
     "NomiScheda": {
       "SenzaScheda": "senza scheda"
@@ -2905,7 +2936,7 @@
     "Danni": {
       "Titolo": "Danni",
       "Tira": "Tira i danni",
-      "Hint": "Dadi dei danni della Potenza: {dadi}. La vuota non fa danni, la scintilla ne fa 2, la stellina 4.",
+      "Hint": "Dadi dei danni dell'Intensità: {dadi}. La vuota non fa danni, la scintilla ne fa 2, la stellina 4.",
       "Conto": "danni · dadi {dadi}: scintille {scintille}, stelline {stelline}",
       "Applica": "Applica {danni} danni a {bersaglio}",
       "Applicati": "{bersaglio}: {danni} danni superficiali segnati."
@@ -3004,8 +3035,8 @@
         },
         "sfereEffetto": "Sfere Effetto",
         "ambiti": "Ambiti",
-        "notaMax": "Tre Ambiti sopra lo 0: è il massimo.",
-        "notaBase": "L'Epicità va da 1 a 7; sopra lo 0 vanno al massimo tre Ambiti.",
+        "notaMax": "Tre Ambiti: è il massimo.",
+        "notaBase": "L'Epicità va da 1 a 7; gli altri Ambiti sono al massimo tre.",
         "piede": "Versione ridotta della finestra del lancio dei maghi, già sulla Sfera scelta.",
         "sogliaPng": "Soglia del lancio per {nome}: {s}",
         "vai": "Lancia"
@@ -3388,6 +3419,26 @@
         "description": "Descrizione",
         "touchstones": "Pietre di paragone",
         "tenets": "Principi"
+      }
+    },
+    "Difese": {
+      "Label": "Difese",
+      "animo": "Animo",
+      "lucidita": "Lucidità",
+      "guardia": "Guardia",
+      "schivare": "Schivare",
+      "parare": "Parare",
+      "Hint": {
+        "animo": "Animo: Autocontrollo + Fermezza. Ti difende da paura, minacce, umiliazioni e da chi vuole piegarti la volontà. Il clic la mette nel tiro al posto di Attributo e Abilità.",
+        "lucidita": "Lucidità: Autocontrollo + Prontezza. Ti difende da distrazioni, inganni dei sensi e da chi vuole farti perdere il filo. Il clic la mette nel tiro al posto di Attributo e Abilità.",
+        "guardia": "Guardia: Destrezza + Prontezza. Ti difende da chi ti studia per trovare un'apertura. Il clic la mette nel tiro al posto di Attributo e Abilità."
+      }
+    },
+    "Ruoli": {
+      "Hint": {
+        "potenza": "Ruolo: Potenza.",
+        "finezza": "Ruolo: Finezza.",
+        "resistenza": "Ruolo: Resistenza."
       }
     }
   },

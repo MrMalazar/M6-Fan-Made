@@ -6,13 +6,13 @@
  * 1 a 7, e c'è in ogni lancio (almeno 1); sta fuori dal tetto dei tre e
  * prende il posto del +5 delle imprese impossibili, che diventano il 6 e il
  * 7. Sotto, i sei Ambiti che dicono quanto: Bersagli, Condizioni, Durata,
- * Portata, Potenza, Precisione, ognuno da 0 a 7, letto con una, due o tre
+ * Portata, Intensità, Precisione, ognuno da 0 a 7, letto con una, due o tre
  * lenti (misure alternative della stessa cosa: in un lancio se ne usa una).
  * Lo 0 è la base e non costa niente, ogni livello vale il suo numero; la
  * soglia è l'Epicità più la somma degli Ambiti. Nella Portata la prima
  * riga vale nello scontro e la seconda fuori; la terza, il Legame (Blue,
  * 3/10), quando arrivi al bersaglio attraverso quello che vi lega, e non
- * misura la distanza ma quanto ti è vicino; nella Potenza i Danni servono
+ * misura la distanza ma quanto ti è vicino; nell'Intensità i Danni servono
  * nello scontro; nella Durata la prima riga conta il tempo di gioco, la
  * seconda quello del mondo; le altre lenti sono libere. Dal 2/10 Malus e
  * Beneficio sono una lente sola (Malus e bonus), e Scontro e Narrativa
@@ -104,7 +104,7 @@ export const SCOPE_TABLE_ROWS = Object.freeze([
   { id: "range", scope: "range", sublabel: "M6.Scopes.Sub.range", layout: "text" },
   { id: "rangeNarrative", scope: "range", sublabel: "M6.Scopes.Sub.rangeNarrative", layout: "text" },
   { id: "rangeBond", scope: "range", sublabel: "M6.Scopes.Sub.rangeBond", layout: "text" },
-  // Potenza: i Danni sono dadi dei danni, uno per livello (il Sistema: la
+  // Intensità: i Danni sono dadi dei danni, uno per livello (il Sistema: la
   // vuota non fa danni, la scintilla ne fa 2, la stellina 4; fino alla 1.40.0
   // erano l'Areté più il numero); il Peso dice quanto pesa quello che
   // l'effetto muove; l'Influenza quanto cambia una persona, dalle emozioni

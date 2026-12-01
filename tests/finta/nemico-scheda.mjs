@@ -249,7 +249,7 @@ for (const nuova of ["nemicoModo", "nemicoMano", "nemicoArmatura", "nemicoEffett
   // Una Formula dal Grimorio: la soglia base e i suoi Ambiti, la resistenza da scrivere.
   await azioni.nemicoFormula.call(sheet, evento, tasto({ formula: "suggestionare", indice: "0" }));
   const [formula] = Object.values(bandiera(actor).magick.effetti);
-  assert.deepEqual([formula.nome, formula.da, formula.formula, formula.resiste], ["Suggestionare", "grimorio", "suggestionare", { attribute: "", skill: "", testo: "" }]);
+  assert.deepEqual([formula.nome, formula.da, formula.formula, formula.resiste], ["Suggestionare", "grimorio", "suggestionare", { difesa: "", attribute: "", skill: "", testo: "" }]);
   assert.equal(formula.ambiti.epic, 1, "la Formula parte dall'Epicità 1 di ogni lancio (2/10)");
   assert.equal(Object.hasOwn(formula, "impossibile"), false);
   // Un effetto a mano: i livelli nella memoria della scheda, la soglia sommata con l'Epicità, e il cassetto si richiude.
@@ -264,8 +264,8 @@ for (const nuova of ["nemicoModo", "nemicoMano", "nemicoArmatura", "nemicoEffett
   sheet._stato.mano.nome = "Scarica";
   await azioni.nemicoManoAggiungi.call(sheet, evento, tasto());
   const mano = Object.values(bandiera(actor).magick.effetti).find((row) => row.da === "mano");
-  assert.deepEqual([mano.nome, mano.soglia, mano.conto, mano.ambiti, mano.come, mano.lentePotenza, sheet._stato.cassetto, Object.hasOwn(mano, "impossibile")], ["Scarica", 3, 3, { epic: 2, range: 2, potency: 3 }, "volgare", "danni", "", false], "la Potenza 3 fa da base; con Areté 2 l'Epicità e la Portata a 2 non aggiungono niente. Il conto si scrive accanto alla soglia");
-  assert.equal(sheet.contesto().magick.effetti.find((e) => e.nome === "Scarica").danni, 3, "tre dadi dei danni: la Potenza 3, l'Areté non c'entra");
+  assert.deepEqual([mano.nome, mano.soglia, mano.conto, mano.ambiti, mano.come, mano.lentePotenza, sheet._stato.cassetto, Object.hasOwn(mano, "impossibile")], ["Scarica", 3, 3, { epic: 2, range: 2, potency: 3 }, "volgare", "danni", "", false], "l'Intensità 3 fa da base; con Areté 2 l'Epicità e la Portata a 2 non aggiungono niente. Il conto si scrive accanto alla soglia");
+  assert.equal(sheet.contesto().magick.effetti.find((e) => e.nome === "Scarica").danni, 3, "tre dadi dei danni: l'Intensità 3, l'Areté non c'entra");
   // Un effetto si apre e si toglie.
   const idMano = Object.entries(bandiera(actor).magick.effetti).find(([, row]) => row.da === "mano")[0];
   await azioni.nemicoMagickApri.call(sheet, evento, tasto({ effetto: idMano }));

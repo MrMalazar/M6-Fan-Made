@@ -754,7 +754,7 @@
       },
       "passivo": {
         "cadenza": "Sempre",
-        "testo": "Quando conti gli Ambiti di un tuo lancio di Forza, puoi sempre barattare la Potenza con le Condizioni, purché lo dichiari prima del tiro: il livello che metti in una vale per l'altra (Potenza 3 può diventare Condizioni 3, e il contrario)."
+        "testo": "Quando conti gli Ambiti di un tuo lancio di Forza, puoi sempre barattare l'Intensità con le Condizioni, purché lo dichiari prima del tiro: il livello che metti in una vale per l'altra (Intensità 3 può diventare Condizioni 3, e il contrario)."
       },
       "paradosso": "Segue il lancio in tutte e due le forme; con un'arma o a mani nude, nessuno.",
       "nome": "Lascia il segno"
@@ -783,7 +783,7 @@
       },
       "passivo": {
         "cadenza": "Sempre",
-        "testo": "I danni dei tuoi lanci di Forza non si curano per un tempo pari alla Durata dello stesso livello della Potenza: se hai usato Potenza 3, non si curano finché non passa il tempo di Durata 3. Li chiude prima solo un effetto contrario di Vita e Forza insieme, o un potere fatto apposta."
+        "testo": "I danni dei tuoi lanci di Forza non si curano per un tempo pari alla Durata dello stesso livello dell'Intensità: se hai usato Intensità 3, non si curano finché non passa il tempo di Durata 3. Li chiude prima solo un effetto contrario di Vita e Forza insieme, o un potere fatto apposta."
       },
       "paradosso": "Nessuno per l'effetto attivo; il passivo segue il lancio."
     },
@@ -793,7 +793,7 @@
       "amalgama": "nessuna",
       "attivo": {
         "costo": "2 Quintessenza",
-        "testo": "I danni da fuoco o da elettricità di un tuo lancio di Forza continuano per tutta la sua Durata: il bersaglio subisce di nuovo i danni della Potenza a ogni turno, se si gioca col metro del combattimento, o a ogni scena, se si gioca col metro narrativo. Il metro lo sceglie il Narratore."
+        "testo": "I danni da fuoco o da elettricità di un tuo lancio di Forza continuano per tutta la sua Durata: il bersaglio subisce di nuovo i danni dell'Intensità a ogni turno, se si gioca col metro del combattimento, o a ogni scena, se si gioca col metro narrativo. Il metro lo sceglie il Narratore."
       },
       "passivo": {
         "cadenza": "Sempre",
@@ -821,7 +821,7 @@
       "amalgama": "nessuna",
       "attivo": {
         "costo": "2 Quintessenza",
-        "testo": "Un tuo lancio di Forza colpisce altri bersagli, tanti quanto il suo livello di Potenza, senza pagare l'Ambito Bersagli: con Potenza 3, tre bersagli in più."
+        "testo": "Un tuo lancio di Forza colpisce altri bersagli, tanti quanto il suo livello di Intensità, senza pagare l'Ambito Bersagli: con Intensità 3, tre bersagli in più."
       },
       "passivo": {
         "cadenza": "Sempre",
@@ -1972,7 +1972,7 @@
       },
       "passivo": {
         "cadenza": "Sempre",
-        "testo": "L'Ambito di Potenza di un tuo lancio non conta fino al livello 4, se in scena c'è una leva: qualcosa che fa già una parte del lavoro, e tu lo spingi, non lo crei. Un temporale in arrivo, se vuoi un fulmine; un pilastro già incrinato, se vuoi che crolli il soffitto; la rabbia che la guardia prova già, se vuoi che attacchi il suo capo."
+        "testo": "L'Ambito di Intensità di un tuo lancio non conta fino al livello 4, se in scena c'è una leva: qualcosa che fa già una parte del lavoro, e tu lo spingi, non lo crei. Un temporale in arrivo, se vuoi un fulmine; un pilastro già incrinato, se vuoi che crolli il soffitto; la rabbia che la guardia prova già, se vuoi che attacchi il suo capo."
       },
       "paradosso": "Segue il lancio in tutte e due le forme."
     },
@@ -2248,7 +2248,7 @@
       "amalgama": "nessuna",
       "attivo": {
         "costo": "Quintessenza pari al Peso",
-        "testo": "Cambi il peso di un oggetto che tocchi, per la scena: leggero come una piuma o pesante come un'auto (sollevi una cassaforte, blocchi una porta, porti via un ferito etc..). Paghi tanta Quintessenza quanto il livello di Peso che serve, sulla tabella della Potenza."
+        "testo": "Cambi il peso di un oggetto che tocchi, per la scena: leggero come una piuma o pesante come un'auto (sollevi una cassaforte, blocchi una porta, porti via un ferito etc..). Paghi tanta Quintessenza quanto il livello di Peso che serve, sulla tabella dell'Intensità."
       },
       "passivo": {
         "cadenza": "Sempre",

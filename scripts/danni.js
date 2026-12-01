@@ -6,14 +6,14 @@ import { addSaluteDamage } from "./salute.js";
 import { contaDanni, contaSuccessi, esito, faccia } from "./sistema.js";
 
 /**
- * Il dado dei danni (il Sistema, voce Potenza). Con la lente Danni la Potenza
+ * Il dado dei danni (il Sistema, voce Intensità). Con la lente Danni l'Intensità
  * dà un dado dei danni per livello: un dado a dieci facce coi simboli di
  * sempre, dove la vuota non fa danni, la scintilla ne fa 2 e la stellina 4.
- * Fino alla 1.40.0 i danni di un effetto erano l'Areté più la Potenza, un
+ * Fino alla 1.40.0 i danni di un effetto erano l'Areté più l'Intensità, un
  * numero fisso; l'Areté nella riserva non entra più, e nemmeno qui.
  *
  * Il tasto «Tira i danni» sta sotto la carta di un lancio riuscito che porta
- * la Potenza con la lente Danni, e sulla carta della Magick di un nemico. Il
+ * l'Intensità con la lente Danni, e sulla carta della Magick di un nemico. Il
  * tiro va in chat con le facce uscite e il totale; se la carta sapeva il
  * bersaglio, chi lo possiede (o il Narratore) li segna sulla Salute.
  * I conti sono puri: si provano fuori da Foundry.
@@ -21,12 +21,12 @@ import { contaDanni, contaSuccessi, esito, faccia } from "./sistema.js";
 
 export const DANNI_FLAG = "danni";
 
-/** La lente della Potenza che fa danni. */
+/** La lente dell'Intensità che fa danni. */
 export const LENTE_DANNI = "potencyDamage";
 
 const intero = (value) => Math.max(Math.trunc(Number(value) || 0), 0);
 
-/** I dadi dei danni di un effetto: il livello della Potenza quando si legge con la lente Danni, altrimenti nessuno. */
+/** I dadi dei danni di un effetto: il livello dell'Intensità quando si legge con la lente Danni, altrimenti nessuno. */
 export function dadiDeiDanni(potenza, lente = LENTE_DANNI) {
   return lente === LENTE_DANNI ? Math.min(intero(potenza), 7) : 0;
 }
@@ -103,7 +103,7 @@ function speakerActor(message) {
   return actor ?? null;
 }
 
-/** Sotto la carta di un lancio riuscito con la Potenza in Danni: il tasto, per chi ha il mago. */
+/** Sotto la carta di un lancio riuscito con l'Intensità in Danni: il tasto, per chi ha il mago. */
 export function decorateDanniLancio(message, html) {
   if (!html?.querySelector) return false;
   const card = message.getFlag?.(MODULE_ID, ROLL_CARD_FLAG) ?? {};

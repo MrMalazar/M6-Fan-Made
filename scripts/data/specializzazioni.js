@@ -13,7 +13,7 @@ export const SPECIALIZZAZIONI = Object.freeze({
   awareness: Object.freeze(["Empatia", "Menzogne", "Intenzioni", "Agguati", "Pericolo", "Vista", "Udito", "Olfatto", "Tatto", "Soprannaturale"]),
   firearms: Object.freeze(["Armi da fuoco leggere", "Armi da fuoco medie", "Armi da fuoco pesanti", "Armi improvvisate", "Armi medievali", "Artiglieria", "Armi non letali", "Armi sperimentali", "Armi hi-tech", "Armi subacquee"]),
   performance: Object.freeze(["Recitazione", "Scena", "Danza", "Musica", "Scrittura", "Oratoria", "Disegno", "Pittura", "Scultura", "Fotografia"]),
-  athletics: Object.freeze(["Correre", "Parkour", "Scalare", "Acrobazia", "Liberarsi", "Nuotare", "Sollevare", "Resistenza", "Guidare", "Sport (a scelta)"]),
+  athletics: Object.freeze(["Correre", "Parkour", "Scalare", "Acrobazia", "Liberarsi", "Nuotare", "Sollevare", "Tenacia", "Guidare", "Sport (a scelta)"]),
   academics: Object.freeze(["Storia", "Legge", "Politica", "Affari", "Religione", "Lingue", "Informatica", "Chimica", "Biologia", "Ingegneria"]),
   persuasion: Object.freeze(["Galateo", "Fraternizzare", "Diplomazia", "Negoziare", "Comandare", "Sedurre", "Distrarre", "Minacciare", "Ricattare", "Corrompere"]),
   larceny: Object.freeze(["Scassinare", "Infiltrarsi", "Allarmi", "Hackerare", "Demolire", "Manomettere", "Rapinare", "Rapire", "Occultare", "Riciclare"]),
