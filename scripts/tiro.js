@@ -99,7 +99,8 @@ export function emptyTiro() {
     // Contro chi si difende (1/12): la difesa del bersaglio di un incantesimo, intera; 0 se non c'è nessuno.
     contro: 0,
     // Da che cosa ci si difende (1/12): null, oppure l'azione del nemico che ha aperto questo tiro,
-    // { nome, nemico, danno, aggravato, condizione }. La carta del tiro ne dice l'esito.
+    // { nome, nemico, danno, aggravato, condizione, modo, successi, sorpresa }: il modo della difesa, i successi del
+    // nemico quando il Narratore ha tirato (null con la metà), e se chi si difende è sorpreso. La carta ne dice l'esito.
     attacco: null,
     traits: [],
     power: null,

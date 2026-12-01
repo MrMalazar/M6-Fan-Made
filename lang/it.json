@@ -2168,7 +2168,8 @@
       "Contro": "Contro",
       "ControHint": "La difesa di chi si difende dall'incantesimo, contata intera: te la dice il Narratore. La soglia è la più alta fra quella degli Ambiti e la difesa. A zero non c'è nessuno che si difende.",
       "ControNota": "Contro una difesa di {difesa}: la soglia è la più alta fra gli Ambiti e la difesa.",
-      "DifesaDaNota": "Si difende da {azione} di {nemico}."
+      "DifesaDaNota": "Si difende da {azione} di {nemico}.",
+      "SorpresaNota": "Sorpreso: 2 dadi in meno."
     },
     "Ritratti": {
       "NextHint": "Gira i ritratti: quello che vedi è anche l'immagine sulla mappa e in chat",
@@ -2838,7 +2839,7 @@
       },
       "DifesaHint": "{nome}: chi agisce contro di lui tira contro soglia {soglia}, metà della riserva. Contro un incantesimo la difesa vale intera: {intera}.",
       "DifesaOppure": " o ",
-      "AzioneHint": "Manda l'azione in chat: il nemico non tira, chi la subisce tira la difesa contro soglia {soglia} (metà di {riserva}, {dadi} dadi).",
+      "AzioneHint": "La metà: il Narratore non tira, e chi subisce l'azione tira la difesa contro soglia {soglia} (metà di {riserva}, {dadi} dadi). Per comparse, folle e nemici che il giocatore non deve scoprire.",
       "DifeseAzione": {
         "colpo": "Schivare o Parare (colpo da vicino)",
         "schivare": "Schivare (colpo da lontano)",
@@ -2857,13 +2858,28 @@
       "Difeso": "Difeso: {azione} di {nemico} non passa.",
       "NonDifeso": "{azione} di {nemico} passa",
       "DifesaCampo": "Ci si difende con",
-      "DifesaCampoHint": "La difesa che tira chi subisce l'azione, contro metà della riserva. Senza scelta la dice la riserva: col Fisico un colpo, col Sociale l'Animo, col Mentale la Lucidità.",
-      "DifesaDalCampo": "La dice la riserva",
+      "DifesaCampoHint": "La coppia con cui si difende chi subisce l'azione. Il colpo di un'arma si schiva, e da vicino si para; per ogni altra azione la scegli qui.",
       "AgisceCon": "agisce con {riserva} · ci si difende con {difesa}",
-      "Agguato": "Agguato",
-      "AgguatoHint": "Quando il giocatore non deve sapere di essere preso di mira tira il Narratore: la riserva del nemico contro metà della difesa del bersaglio. Il tiro lo vede solo il Narratore.",
-      "AgguatoNota": "Agguato: {bersaglio} ha {difesa} {valore}, la metà è la soglia {soglia}.",
-      "ResisteDifesaNessuna": "una difesa"
+      "ResisteDifesaNessuna": "una difesa",
+      "Meta": "Metà: soglia {soglia}",
+      "TiraControHint": "I successi sono la soglia della difesa di chi subisce l'azione",
+      "ContoContro": "{conto} = {dadi} dadi · i successi sono la soglia della difesa",
+      "ContoControSemplice": "{nome} {dadi} dadi · i successi sono la soglia della difesa",
+      "SuccessiSoglia": "Soglia della difesa: {successi}",
+      "NessunSuccesso": "Nessun successo: l'azione fallisce.",
+      "DifesaDaScegliere": "difesa da scegliere",
+      "DifesaDaScegliereCarta": "La difesa si decide col Narratore",
+      "DifesaDallArma": "Dall'arma: schivare, e parare da vicino",
+      "DifenditiLibero": "Difenditi",
+      "DifenditiLiberoHint": "Apre il Tiro di {bersaglio} con la soglia {soglia} già dentro: la coppia la dice il Narratore.",
+      "Sorpresa": "Sorpresa",
+      "SorpresaOn": "Sorpresa: 2 dadi in meno alla difesa",
+      "SorpresaHint": "Chi è sorpreso ha 2 dadi in meno a tutti i tiri, difesa compresa. Accesa, il tasto Difenditi apre il Tiro con 2 dadi in meno.",
+      "Parita": "Parità con {nemico} su {azione}, {successi} a {successi}: vince chi ha l'Attributo più alto, e se sono pari chi ha cominciato. Per un nemico l'Attributo è metà della riserva.",
+      "MargineParata": "Parata netta: il prossimo attacco contro {nemico} ha 1 dado in più.",
+      "MargineSchivata": "Puoi spostarti, restando a due passi da {nemico}.",
+      "MargineSchivataLunga": "Puoi staccarti da {nemico} e allontanarti, restando nella stanza.",
+      "AgisceSenzaDifesa": "agisce con {riserva} · difesa da scegliere"
     },
     "NomiScheda": {
       "SenzaScheda": "senza scheda"

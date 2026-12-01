@@ -1,7 +1,7 @@
 // Le azioni di un nemico contro un giocatore, con la finta Foundry (il
-// Sistema, 1/12): il nemico non tira, in chat va la carta con la soglia e le
-// difese; nell'agguato tira il Narratore contro metà della difesa del
-// bersaglio. Si usa con `node --import ./tests/finta/register.mjs`.
+// Sistema, voce Confronto): di norma il Narratore tira, e i successi sono la
+// soglia della difesa; con la metà il nemico non tira, e in chat va la carta
+// con la soglia e le difese. Si usa con `node --import ./tests/finta/register.mjs`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import Handlebars from "handlebars";
@@ -45,26 +45,34 @@ const attributi = { dexterity: "Destrezza", wits: "Prontezza", composure: "Autoc
 const abilita = { athletics: "Atletica", brawl: "Mischia" };
 const [colpisce] = N.azioniDelNemico(N.datiNemico({}), armi, { system: nemico.system, attributi, abilita, localize, format });
 
-// L'esempio del Sistema: un buttafuori con riserva Fisica 4 colpisce col manganello. Il nemico non tira:
-// la carta dice soglia 2 (metà di 4), il danno del manganello più il margine, e le due difese del colpo.
+// L'esempio del Sistema: un buttafuori con riserva Fisica 4 colpisce col manganello. È una comparsa, e il
+// Narratore prende la metà: la carta dice soglia 2, il danno del manganello più il margine, e le due difese del colpo.
 const carta = await C.annunciaAzione(nemico, colpisce);
-assert.equal(globalThis.__sim.rolls.length, 0, "il nemico non tira");
+assert.equal(globalThis.__sim.rolls.length, 0, "con la metà il nemico non tira");
 assert.match(carta.content, /<b>Buttafuori<\/b><small>Colpisce · su Guendalina<\/small>/);
 assert.match(carta.content, /<div class="m6-nemico-carta-soglia"><b>2<\/b><span>Fisico 4 dadi · la metà è la soglia<\/span><\/div>/);
 assert.match(carta.content, /Se la difesa fallisce: danno 2 Superficiali più il margine/);
 assert.match(carta.content, /Ci si difende con Schivare \(Destrezza \+ Atletica\) o Parare \(Destrezza \+ Mischia\)/);
 const dati = carta.getFlag("m6", C.NEMICO_AZIONE_FLAG);
 assert.deepEqual([dati.nome, dati.nemico, dati.soglia, dati.danno, dati.aggravato, dati.condizione, dati.modi.map((m) => m.id), dati.bersaglio], ["Colpisce", "Buttafuori", 2, 2, false, "", ["schivare", "parare"], { uuid: "Actor.g", name: "Guendalina" }]);
+assert.equal(dati.sorpresa, false, "la sorpresa la accende il Narratore sulla carta");
 
 // Marco schiva e fa 1 successo su 2: il colpo passa con margine 1, e fa il danno del manganello più 1.
 const esito = C.esitoDellaCartaDifesa({ total: 1, difficulty: dati.soglia, difesaDa: { danno: dati.danno } });
 assert.deepEqual([esito.difeso, esito.margineNemico, esito.danno], [false, 1, 3]);
 
-// L'agguato: tira il Narratore, la riserva del nemico contro metà della difesa del bersaglio. Guendalina schiva
-// con 7 (Destrezza 4 più Atletica 3) e para con 5: vale la più alta, e la metà per eccesso è 4. Lo vede solo lui.
-const tiro = await C.agguatoNemico(nemico, colpisce);
-assert.ok(tiro, "l'agguato è un tiro");
+// La norma: il Narratore tira la riserva del nemico, e i successi sono la soglia della difesa.
+globalThis.__sim.faces = [7, 8, 2, 3];
+const tiro = await C.tiraNemico(nemico, { nome: colpisce.nome, riserva: colpisce.riserva, danno: colpisce.danno, aggravato: colpisce.aggravato, condizione: colpisce.condizione, difesa: colpisce.difesa });
+assert.ok(tiro, "l'azione contro chi si difende è un tiro del Narratore");
 const tirata = tiro.getFlag("m6", "rollCard");
-assert.deepEqual([tirata.difficulty, tirata.nemico.danno, tirata.nemico.bersaglio.name], [4, 2, "Guendalina"]);
+assert.deepEqual([tirata.nemico.contro, tirata.nemico.azione, tirata.nemico.nemicoNome, tirata.nemico.danno, tirata.nemico.sorpresa, tirata.nemico.modi.map((m) => m.id), tirata.nemico.bersaglio.name], [true, "Colpisce", "Buttafuori", 2, false, ["schivare", "parare"], "Guendalina"]);
+assert.match(tirata.nemico.conto, /^Fisico 4 dadi · i successi sono la soglia della difesa$/);
+assert.equal(tirata.difficulty, 1, "contro chi si difende il tiro conta i successi: senza nemmeno uno l'azione fallisce");
+// Un'azione scritta a mano senza difesa: la carta della metà dice che la difesa si decide col Narratore.
+const [minaccia] = N.azioniDelNemico(N.datiNemico({ azioni: { m: { nome: "Minaccia", riserva: "social", sort: 1 } } }), [], { system: nemico.system, attributi, abilita, localize, format });
+const libera = await C.annunciaAzione(nemico, minaccia);
+assert.match(libera.content, /<div class="m6-nemico-carta-res">La difesa si decide col Narratore<\/div>/);
+assert.deepEqual([libera.getFlag("m6", C.NEMICO_AZIONE_FLAG).modi, libera.getFlag("m6", C.NEMICO_AZIONE_FLAG).soglia, libera.getFlag("m6", C.NEMICO_AZIONE_FLAG).sorpresa], [[], 2, false]);
 
-console.log("nemico, azioni e agguato: ok,", globalThis.__sim.messages.length, "messaggi");
+console.log("nemico, azioni contro chi si difende: ok,", globalThis.__sim.messages.length, "messaggi");

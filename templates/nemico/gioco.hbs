@@ -105,7 +105,7 @@
 
         <div class="m6-nemico-col">
 
-            {{!-- Azioni: nome, arma, danno e il tasto viola con la soglia che il giocatore deve battere (1/12: il nemico non tira, metà della riserva); il resto nella riga aperta. --}}
+            {{!-- Azioni: nome, arma, danno e il tasto viola coi dadi (il Sistema, voce Confronto: il Narratore tira, e i successi sono la soglia della difesa); nella riga aperta il resto, col tasto della metà per non tirare. --}}
             <div class="m6-nemico-riq">
                 <h3 class="m6-nemico-titolo">{{localize "M6.Nemico.Azioni"}}</h3>
                 <div class="m6-nemico-righe">
@@ -125,7 +125,7 @@
                                         {{#if @root.scrivi}}
                                             <span class="m6-nemico-dato">{{localize "M6.Nemico.Dadi"}} <b>{{azione.riserva.base}}</b></span>
                                         {{else}}
-                                            <button type="button" class="m6-nemico-tira stretto" data-action="nemicoAzioneTira" data-azione="{{azione.id}}" title="{{azione.difesaHint}}" aria-label="{{azione.nome}}. {{azione.difesaHint}}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>{{#if azione.riserva.verso}}<i class="fa-solid fa-arrow-{{#if (eq azione.riserva.verso 'giu')}}down{{else}}up{{/if}}" aria-hidden="true"></i>{{/if}}<b>{{azione.sogliaDifesa}}</b></button>
+                                            <button type="button" class="m6-nemico-tira stretto" data-action="nemicoAzioneTira" data-azione="{{azione.id}}" title="{{azione.riserva.hint}}. {{localize 'M6.Nemico.TiraControHint'}}" aria-label="{{localize 'M6.Nemico.Tira'}}: {{azione.nome}}. {{azione.riserva.hint}}">{{#if azione.riserva.verso}}<i class="fa-solid fa-arrow-{{#if (eq azione.riserva.verso 'giu')}}down{{else}}up{{/if}}" aria-hidden="true"></i>{{/if}}<b>{{azione.riserva.dadi}}</b></button>
                                         {{/if}}
                                     {{/if}}
                                     {{#if @root.scrivi}}<button type="button" class="m6-nemico-matita" data-action="nemicoAzioneApri" data-azione="{{azione.id}}" title="{{localize 'M6.Nemico.Matita'}}" aria-label="{{localize 'M6.Nemico.Matita'}}: {{azione.nome}}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>{{/if}}
@@ -149,7 +149,7 @@
                                                 <label><span>{{localize "M6.Nemico.Portata"}}</span><select name="flags.m6.nemico.azioni.{{azione.id}}.portata"><option value="">{{localize "M6.Nemico.PortataNessuna"}}</option>{{#each @root.portate as |p|}}<option value="{{p}}" {{#if (eq p azione.portata)}}selected{{/if}}>{{p}}</option>{{/each}}</select></label>
                                             {{/if}}
                                             <label><span>{{localize "M6.Nemico.Condizione"}}</span><select name="flags.m6.nemico.azioni.{{azione.id}}.condizione"><option value="">{{localize "M6.Nemico.CondizioneNessuna"}}</option>{{#if azione.condizioneFuori}}<option value="{{azione.condizione}}" selected>{{azione.condizione}}</option>{{/if}}{{#each @root.condizioniGruppi as |g|}}<optgroup label="{{g.label}}">{{#each g.voci as |c|}}<option value="{{c.name}}" {{#if (eq c.name azione.condizione)}}selected{{/if}}>{{c.label}}</option>{{/each}}</optgroup>{{/each}}</select></label>
-                                            <label><span>{{localize "M6.Nemico.DifesaCampo"}}</span><select name="flags.m6.nemico.azioni.{{azione.id}}.difesa" title="{{localize 'M6.Nemico.DifesaCampoHint'}}"><option value="">{{localize "M6.Nemico.DifesaDalCampo"}}</option>{{#each @root.difeseAzione as |d|}}<option value="{{d.id}}" {{#if (eq d.id azione.difesa.scritta)}}selected{{/if}}>{{d.label}}</option>{{/each}}</select></label>
+                                            <label><span>{{localize "M6.Nemico.DifesaCampo"}}</span><select name="flags.m6.nemico.azioni.{{azione.id}}.difesa" title="{{localize 'M6.Nemico.DifesaCampoHint'}}"><option value="">{{#if azione.daArma}}{{localize "M6.Nemico.DifesaDallArma"}}{{else}}{{localize "M6.Nemico.DifesaDaScegliere"}}{{/if}}</option>{{#each @root.difeseAzione as |d|}}<option value="{{d.id}}" {{#if (eq d.id azione.difesa.scritta)}}selected{{/if}}>{{d.label}}</option>{{/each}}</select></label>
                                         {{else}}
                                             {{!-- Senza tiro: cosa accende «Usa», per esempio +2 alla soglia «Da lontano» fino al suo turno. --}}
                                             <label><span>{{localize "M6.Nemico.BonusSoglia"}}</span><input type="number" class="m6-nemico-num" name="flags.m6.nemico.azioni.{{azione.id}}.bonusSoglia" value="{{azione.bonusSoglia}}" min="-10" max="10"></label>
@@ -166,8 +166,8 @@
                                 {{else}}
                                     <div class="m6-nemico-riga-corpo">
                                         <p>{{#if azione.testo}}{{azione.testo}}{{else}}{{#each azione.breve.pezzi as |pezzo|}}{{#if @index}} · {{/if}}{{pezzo}}{{/each}}{{#if azione.breve.condizione}}{{#if azione.breve.pezzi.length}} · {{/if}}<span class="m6-nemico-cn">{{azione.breve.condizione}}</span>{{/if}}{{#if azione.breve.portata}}{{#if azione.breve.pezzi.length}} · {{else}}{{#if azione.breve.condizione}} · {{/if}}{{/if}}{{azione.breve.portata}}{{/if}}{{/if}}</p>
-                                        <p class="m6-nemico-tenue">{{#if azione.senzaTiro}}{{localize "M6.Nemico.SenzaTiro"}}{{else}}{{localize "M6.Nemico.AgisceCon" riserva=azione.riserva.label difesa=azione.difesa.label}}{{/if}}{{#if azione.limite}} · {{azione.limite}}{{/if}}{{#if azione.note}} · {{azione.note}}{{/if}}</p>
-                                        {{#unless azione.senzaTiro}}<button type="button" class="m6-nemico-agguato" data-action="nemicoAzioneAgguato" data-azione="{{azione.id}}" title="{{localize 'M6.Nemico.AgguatoHint'}}"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i>{{localize "M6.Nemico.Agguato"}}</button>{{/unless}}
+                                        <p class="m6-nemico-tenue">{{#if azione.senzaTiro}}{{localize "M6.Nemico.SenzaTiro"}}{{else}}{{#if azione.difesa.manca}}{{localize "M6.Nemico.AgisceSenzaDifesa" riserva=azione.riserva.label}}{{else}}{{localize "M6.Nemico.AgisceCon" riserva=azione.riserva.label difesa=azione.difesa.label}}{{/if}}{{/if}}{{#if azione.limite}} · {{azione.limite}}{{/if}}{{#if azione.note}} · {{azione.note}}{{/if}}</p>
+                                        {{#unless azione.senzaTiro}}<button type="button" class="m6-nemico-meta" data-action="nemicoAzioneMeta" data-azione="{{azione.id}}" title="{{azione.metaHint}}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>{{localize "M6.Nemico.Meta" soglia=azione.sogliaDifesa}}</button>{{/unless}}
                                     </div>
                                 {{/if}}
                             {{/if}}

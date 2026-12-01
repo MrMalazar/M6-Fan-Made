@@ -142,7 +142,8 @@ export async function caricaNelTiro(sheet, id, spell) {
 export async function caricaResistenza(sheet, { soglia = 0, attribute = "", skill = "", difesa = "", attacco = null } = {}) {
   let tiro = emptyTiro();
   // L'azione da cui ci si difende viaggia col tiro: a tiro fatto la carta dice se il colpo passa e con che danno.
-  if (attacco) tiro.attacco = { nome: String(attacco.nome ?? ""), nemico: String(attacco.nemico ?? ""), danno: Math.max(Math.trunc(Number(attacco.danno) || 0), 0), aggravato: Boolean(attacco.aggravato), condizione: String(attacco.condizione ?? "") };
+  const successi = attacco?.successi === null || attacco?.successi === undefined ? null : Math.max(Math.trunc(Number(attacco.successi) || 0), 0);
+  if (attacco) tiro.attacco = { nome: String(attacco.nome ?? ""), nemico: String(attacco.nemico ?? ""), danno: Math.max(Math.trunc(Number(attacco.danno) || 0), 0), aggravato: Boolean(attacco.aggravato), condizione: String(attacco.condizione ?? ""), modo: String(attacco.modo ?? ""), successi, sorpresa: Boolean(attacco.sorpresa) };
   const modo = String(difesa ?? "");
   const fisica = DIFESE_FISICHE[modo];
   const secondo = fisica ? fisica.skill : String(skill ?? "");
@@ -154,11 +155,16 @@ export async function caricaResistenza(sheet, { soglia = 0, attribute = "", skil
   if (!tiro.difesa && secondo && !secondo.startsWith("attribute:")) tiro = pickSkill(tiro, secondo.includes(":") ? secondo : `skill:${secondo}`);
   // La soglia del nemico è tutta a mano (30/9): in un tiro di Abilità non c'è conto sotto.
   tiro = setSoglia(tiro, Math.max(Math.trunc(Number(soglia) || 0), 0));
+  // Chi è sorpreso tira con 2 dadi in meno, difesa compresa (il Sistema, voce Sorpresa).
+  if (tiro.attacco?.sorpresa) tiro = setDadi(tiro, -DADI_SORPRESA);
   sheet._tiro = tiro;
   sheet.changeTab?.("stats", "primary");
   await sheet.render({ parts: ["stats"] });
   return tiro;
 }
+
+/** I dadi che la Sorpresa toglie a tutti i tiri di chi è sorpreso, difesa compresa (il Sistema, voce Sorpresa). */
+export const DADI_SORPRESA = 2;
 
 /** Quanto vale una difesa sulla scheda di un Mago: i suoi due tratti sommati (le tre difese, schivare, parare). */
 export function valoreDellaDifesa(actor, modo) {
@@ -1153,6 +1159,7 @@ export async function launchTiro(actor, tiro) {
   if (conto.adjust) notes.push(format("M6.Tiro.DadiNote", { dice: `${conto.adjust > 0 ? "+" : ""}${conto.adjust}` }));
   // La difesa da un'azione di un nemico (1/12): la carta dice da che cosa ci si difende.
   if (tiro.attacco && !magick) notes.push(format("M6.Tiro.DifesaDaNota", { azione: tiro.attacco.nome, nemico: tiro.attacco.nemico }));
+  if (tiro.attacco?.sorpresa && !magick) notes.push(localize("M6.Tiro.SorpresaNota"));
 
   // Il tiro di Abilità: niente rossi, la soglia la dice il Narratore (da 1 a 7).
   if (!magick) {

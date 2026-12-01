@@ -37,6 +37,7 @@ import {
   magickDelNemico,
   azioniDelNemico,
   contoDellAzione,
+  contoDelTiro,
   DIFESE_AZIONE,
   difesaDellAzione,
   difesaDellaCoppia,
@@ -44,7 +45,7 @@ import {
   difeseScheda,
   nomeDifesa
 } from "../scripts/nemico.js";
-import { dannoDelNemico, esitoDellaCartaDifesa, testoEsito } from "../scripts/nemico-chat.js";
+import { dannoDelNemico, effettoDelMargine, esitoDellaCartaDifesa, testoEsito } from "../scripts/nemico-chat.js";
 import { SCOPES_PER_CAST, scopeLensIds } from "../scripts/scopes.js";
 
 // La scheda del nemico (Blue, 25/9): i conti in funzioni pure.
@@ -310,13 +311,17 @@ assert.match(css, /\.m6-nemico \.window-content :where\(\.m6-nemico-testa, \.m6-
 assert.match(css, /:is\(button, input, select, textarea, summary\):focus-visible,\s*[^{}]*\bselect:focus \{\s*outline: 2px solid var\(--nemico-fuoco\);/s, "la tendina col fuoco ha l'anello della scheda");
 assert.match(css, /\.m6-nemico \.window-content input\[type="checkbox"\] \{[^}]*--checkbox-background-color: transparent;[^}]*background: var\(--nemico-carta\);[^}]*border: 1px solid var\(--nemico-carta-bordo\);/s, "il quadretto della spunta è carta, col bordo della carta");
 
-// Le difese (il Sistema, 1/12). Chi subisce un'azione tira la difesa: la dice il campo della riserva, o la tendina dell'azione.
+// Le difese (il Sistema, voce Confronto). Chi subisce un'azione tira la difesa che l'azione scrive: il colpo di
+// un'arma si schiva o si para, e da lontano si schiva soltanto; per ogni altra azione la coppia si sceglie, e
+// non la decide la riserva con cui il nemico agisce.
 assert.deepEqual(DIFESE_AZIONE, ["colpo", "schivare", "animo", "lucidita", "guardia"]);
-assert.deepEqual(difesaDellAzione({}, "physical"), { id: "colpo", scritta: "", modi: ["schivare", "parare"] });
-assert.deepEqual(difesaDellAzione({ aDistanza: true }, "physical").modi, ["schivare"], "un colpo da lontano non si para");
-assert.deepEqual([difesaDellAzione({}, "social").id, difesaDellAzione({}, "mental").id], ["animo", "lucidita"]);
-assert.deepEqual(difesaDellAzione({ difesa: "guardia" }, "social"), { id: "guardia", scritta: "guardia", modi: ["guardia"] });
-assert.equal(difesaDellAzione({ difesa: "boh" }, "mental").id, "lucidita", "una difesa che non esiste vale come non scritta");
+assert.deepEqual(difesaDellAzione({ arma: "w1" }), { id: "colpo", scritta: "", modi: ["schivare", "parare"] });
+assert.deepEqual(difesaDellAzione({ arma: "w1", aDistanza: true }).modi, ["schivare"], "un colpo da lontano non si para");
+assert.deepEqual(difesaDellAzione({}), { id: "", scritta: "", modi: [] }, "un'azione scritta a mano senza difesa resta da completare");
+assert.deepEqual(difesaDellAzione({ riserva: "social" }).modi, [], "la riserva non sceglie la difesa");
+assert.deepEqual(difesaDellAzione({ difesa: "guardia" }), { id: "guardia", scritta: "guardia", modi: ["guardia"] });
+assert.deepEqual(difesaDellAzione({ arma: "w1", difesa: "animo" }).modi, ["animo"], "la difesa scritta vince su quella dell'arma");
+assert.equal(difesaDellAzione({ difesa: "boh" }).id, "", "una difesa che non esiste vale come non scritta");
 {
   const parole = (k) => k.split(".").pop();
   const conDati = (k, d) => `${parole(k)} ${JSON.stringify(d)}`;
@@ -353,7 +358,17 @@ assert.equal(difesaDellAzione({ difesa: "boh" }, "mental").id, "lucidita", "una 
   assert.deepEqual(perNome.Pistola.difesa.modi.map((m) => m.id), ["schivare"]);
   assert.deepEqual(perNome.Manganello.difesa.modi.map((m) => [m.id, m.coppia]), [["schivare", "schivare (Destrezza + Atletica)"], ["parare", "parare (Destrezza + Mischia)"]]);
   assert.deepEqual([perNome.Pistola.sogliaDifesa, perNome.Minaccia.sogliaDifesa, perNome.Studia.sogliaDifesa], [3, 2, 2], "metà di 5, di 4 e di 3, per eccesso");
-  assert.deepEqual([perNome.Minaccia.difesa.id, perNome.Studia.difesa.id, perNome.Studia.difesa.scritta], ["animo", "guardia", "guardia"]);
+  assert.deepEqual([perNome.Minaccia.difesa.id, perNome.Minaccia.difesa.manca, perNome.Minaccia.difesa.label], ["", true, "DifesaDaScegliere"], "la Minaccia non ha ancora una difesa: la sceglie il Narratore");
+  assert.deepEqual([perNome.Studia.difesa.id, perNome.Studia.difesa.scritta, perNome.Studia.difesa.manca], ["guardia", "guardia", false]);
+  assert.equal(perNome.Pistola.metaHint, 'AzioneHint {"soglia":3,"riserva":"physical","dadi":5}');
+  // Quando il Narratore tira (la norma): niente soglia, i successi del nemico sono la soglia della difesa.
+  const tirata = contoDelTiro({ nome: "Spara", riserva: mira, bersaglio: { uuid: "Actor.g", name: "Guendalina" }, danno: 4, modi: perNome.Pistola.difesa.modi, localize: parole, format: conDati });
+  assert.deepEqual([tirata.contro, tirata.soglia, tirata.dadi, tirata.danno], [true, 0, 5, 4]);
+  assert.equal(tirata.conto, 'ContoContro {"conto":"Mira 7 -2 Atterrato","dadi":5}');
+  assert.equal(tirata.esito, 'DannoPiuMargine {"danno":4,"tipo":"Superficiali"}');
+  assert.deepEqual(tirata.modi.map((m) => m.id), ["schivare"]);
+  // Il tiro secco di una riserva resta com'è: senza soglia scritta ne chiede uno.
+  assert.deepEqual((({ contro, soglia }) => [contro, soglia])(contoDelTiro({ nome: "Fisico", riserva: mira, localize: parole, format: conDati })), [undefined, 1]);
   assert.equal(perNome.Manganello.difesa.label, "schivareDifesaOppureparare");
   assert.deepEqual([perNome.Vecchia.soglia, perNome.Vecchia.servono], [5, undefined], "la soglia scritta a mano di ieri resta nella bandiera e non conta più");
 }
@@ -373,5 +388,23 @@ assert.deepEqual((({ difeso, margineNemico, danno }) => [difeso, margineNemico, 
 assert.deepEqual((({ difeso, margineNemico, danno }) => [difeso, margineNemico, danno])(esitoDellaCartaDifesa({ total: 3, difficulty: 3, difesaDa: { danno: 4 } })), [true, 0, 0]);
 assert.deepEqual((({ difeso, margineNemico, danno }) => [difeso, margineNemico, danno])(esitoDellaCartaDifesa({ total: 0, difficulty: 3, difesaDa: { danno: 0, condizione: "Atterrato" } })), [false, 3, 0], "senza danno scritto passa solo la Condizione");
 assert.deepEqual((({ difeso, danno }) => [difeso, danno])(esitoDellaCartaDifesa({ total: 1, difficulty: 3, priced: true, difesaDa: { danno: 4 } })), [true, 0], "vinta a un prezzo, la difesa tiene");
+// Quando il Narratore ha tirato vince chi fa più successi: il margine del nemico sono i successi in più.
+{
+  const esito = (card) => (({ difeso, parita, margine, margineNemico, danno }) => [difeso, parita, margine, margineNemico, danno])(esitoDellaCartaDifesa(card));
+  assert.deepEqual(esito({ total: 1, difficulty: 3, difesaDa: { danno: 2, successi: 3 } }), [false, false, 0, 2, 4], "3 successi contro 1: danno dell'arma più 2");
+  assert.deepEqual(esito({ total: 5, difficulty: 3, difesaDa: { danno: 2, successi: 3 } }), [true, false, 2, 0, 0], "5 contro 3: difeso con margine 2");
+  assert.deepEqual(esito({ total: 3, difficulty: 3, difesaDa: { danno: 2, successi: 3 } }), [false, true, 0, 0, 2], "parità: decide il Narratore, e se vince il nemico il danno è quello dell'arma");
+  assert.deepEqual(esito({ total: 3, difficulty: 3, difesaDa: { danno: 2, successi: null } }), [true, false, 0, 0, 0], "con la metà i successi pari alla soglia bastano");
+  assert.deepEqual(esito({ total: 2, difficulty: 3, forced: true, difesaDa: { danno: 2, successi: 3 } }), [true, false, 0, 0, 0]);
+}
+// Il margine di una difesa riuscita (strato facoltativo): la parata con 2 sbilancia, la schivata con 1 sposta e con 3 stacca.
+{
+  const conDati = (k, d) => `${k.split(".").pop()} ${JSON.stringify(d)}`;
+  assert.equal(effettoDelMargine("parare", 2, { nemico: "Buttafuori", format: conDati }), 'MargineParata {"nemico":"Buttafuori"}');
+  assert.equal(effettoDelMargine("parare", 1, { nemico: "Buttafuori", format: conDati }), "");
+  assert.equal(effettoDelMargine("schivare", 1, { nemico: "Buttafuori", format: conDati }), 'MargineSchivata {"nemico":"Buttafuori"}');
+  assert.equal(effettoDelMargine("schivare", 3, { nemico: "Buttafuori", format: conDati }), 'MargineSchivataLunga {"nemico":"Buttafuori"}');
+  assert.equal(effettoDelMargine("animo", 5, { nemico: "Buttafuori", format: conDati }), "", "le tre difese della scheda non hanno effetti del margine");
+}
 
 console.log("nemico, conti: ok");

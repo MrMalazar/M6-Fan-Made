@@ -18,7 +18,8 @@
  *   azioni     { id: { nome, testo, riserva, senzaTiro, danno, aggravato, portata, condizione, limite, difesa,
  *                      note, bonusSoglia, bonusA, sort } }; le azioni nate da un'arma hanno l'id «arma:<idOggetto>»
  *              e nella bandiera stanno solo i campi cambiati a mano. `difesa` è come si difende chi la subisce
- *              (il Sistema, 1/12): il nemico non tira, il giocatore tira la difesa contro metà della riserva
+ *              (il Sistema, voce Confronto): il Narratore tira la riserva e i successi sono la soglia della
+ *              difesa, oppure prende la metà e non tira; la coppia la scrive l'azione
  *   attive     { idAzione: true }: le azioni senza tiro accese («Usa»)
  *   effetti    { id: { nome, testo, tipo, catalogo, sort } }: quello che ha di suo senza tirare
  *   magick     { on, arete, domini: { sfera: true }, tipo, effetti: { id: EFFETTO } }
@@ -612,16 +613,17 @@ export function carteCampi(system = {}, dati = datiNemico(), { casi = [], malus 
 export const DIFESE_AZIONE = Object.freeze(["colpo", "schivare", ...DIFESE_ORDINE]);
 
 /**
- * La difesa che un'azione chiede: quella scritta, altrimenti quella del campo
- * della sua riserva (il Fisico un colpo, o solo la schivata se l'arma è a
- * distanza; il Sociale l'Animo; il Mentale la Lucidità). `modi` sono i modi
- * fra cui il giocatore sceglie.
+ * La difesa che un'azione chiede (il Sistema, voce Confronto): quella scritta
+ * nell'azione; per il colpo di un'arma, schivare o parare da vicino e solo
+ * schivare da lontano. Un'azione scritta a mano senza difesa resta da
+ * completare: la coppia la scrive l'azione, non la riserva con cui il nemico
+ * agisce. `modi` sono i modi fra cui il giocatore sceglie.
  */
-export function difesaDellAzione(azione = {}, campo = "physical") {
-  const scritta = testo(azione?.difesa);
-  const daCampo = campo === "social" ? "animo" : (campo === "mental" ? "lucidita" : (azione?.aDistanza ? "schivare" : "colpo"));
-  const id = DIFESE_AZIONE.includes(scritta) ? scritta : daCampo;
-  return { id, scritta: DIFESE_AZIONE.includes(scritta) ? scritta : "", modi: id === "colpo" ? ["schivare", "parare"] : [id] };
+export function difesaDellAzione(azione = {}) {
+  const scritta = DIFESE_AZIONE.includes(testo(azione?.difesa)) ? testo(azione.difesa) : "";
+  const dallArma = testo(azione?.arma) ? (azione?.aDistanza ? "schivare" : "colpo") : "";
+  const id = scritta || dallArma;
+  return { id, scritta, modi: id === "colpo" ? ["schivare", "parare"] : (id ? [id] : []) };
 }
 
 /** Il nome di un modo di difendersi con la sua coppia: «Animo (Autocontrollo + Fermezza)», «Schivare (Destrezza + Atletica)». */
@@ -751,12 +753,12 @@ export function azioniDelNemico(dati = datiNemico(), items = [], { system = {}, 
       condizione,
       portata,
       limite: testo(azione.limite),
-      // Contro un giocatore il nemico non tira (il Sistema, 1/12): il giocatore tira la difesa contro
-      // metà della riserva con cui il nemico agisce, per eccesso, già scalata dalle Condizioni.
+      // Chi subisce l'azione tira la difesa (il Sistema, voce Confronto): contro i successi del nemico, quando
+      // il Narratore tira; contro metà della riserva, per eccesso, quando prende la metà. La riserva è già scalata.
       difesa: (() => {
-        const difesa = difesaDellAzione(azione, riserva.campo);
+        const difesa = difesaDellAzione(azione);
         const modi = difesa.modi.map((modo) => ({ id: modo, label: String(localize(`M6.Difese.${modo}`)), coppia: nomeDifesa(modo, { attributi, abilita, localize }) }));
-        return { ...difesa, modi, label: modi.map((modo) => modo.label).join(localize("M6.Nemico.DifesaOppure")) };
+        return { ...difesa, modi, manca: !modi.length, label: modi.length ? modi.map((modo) => modo.label).join(localize("M6.Nemico.DifesaOppure")) : String(localize("M6.Nemico.DifesaDaScegliere")) };
       })(),
       sogliaDifesa: sogliaFissa(scalata.totale),
       note: testo(azione.note),
@@ -768,10 +770,10 @@ export function azioniDelNemico(dati = datiNemico(), items = [], { system = {}, 
       testo: testo(azione.testo),
       // Il testo in breve, quando non è scritto a mano: danno · Condizione · portata.
       breve: { pezzi, condizione, portata },
-      // I dadi sono la riserva scalata, tutta: servono al tiro dell'agguato, quando il giocatore non deve sapere.
+      // I dadi sono la riserva scalata, tutta: il Narratore la tira, e i successi sono la soglia della difesa.
       riserva: { ...riserva, ...scalata, dadi: scalata.totale, verso: versoDi(scalata.totale, scalata.base), hint: scalata.cambiata ? format("M6.Nemico.TiraScalataHint", { nome: riserva.label, base: scalata.base, voci: vociTesto(scalata.voci), dadi: scalata.totale }) : format("M6.Nemico.TiraHint", { nome: riserva.label, conto: scalata.totale }) },
-      // Il sorvolo del tasto: la soglia che il giocatore deve battere e da dove viene.
-      difesaHint: format("M6.Nemico.AzioneHint", { soglia: sogliaFissa(scalata.totale), riserva: riserva.label, dadi: scalata.totale })
+      // Il sorvolo del tasto piccolo: la metà, cioè la soglia senza tirare, e da dove viene.
+      metaHint: format("M6.Nemico.AzioneHint", { soglia: sogliaFissa(scalata.totale), riserva: riserva.label, dadi: scalata.totale })
     };
   });
 }
@@ -1247,7 +1249,7 @@ export function prepareNemicoContext({ actor = {}, items = [], salute = null, st
     attributiScelta,
     abilitaScelta,
     secondoTratto,
-    // Le tendine delle difese (1/12): per un'azione, come si difende chi la subisce; per un effetto di Magick, con cosa si resiste.
+    // Le tendine delle difese: per un'azione, la coppia con cui si difende chi la subisce; per un effetto di Magick, con cosa si resiste.
     difeseAzione: DIFESE_AZIONE.map((id) => ({ id, label: String(localize(`M6.Nemico.DifeseAzione.${id}`)) })),
     difeseResistenza: MODI_DIFESA.map((id) => ({ id, label: nomeDifesa(id, { attributi: nomiAttributi, abilita: nomiAbilita, localize }) })),
     condizioniNomi: CONDIZIONI.map((entry) => entry.name),
@@ -1263,11 +1265,11 @@ export function prepareNemicoContext({ actor = {}, items = [], salute = null, st
 }
 
 /**
- * Il contesto della carta di un'azione contro un giocatore (il Sistema, 1/12):
- * il nemico non tira. Il Narratore prende la metà della riserva con cui il
- * nemico agisce, già scalata dalle Condizioni, per eccesso: è la soglia che
- * il giocatore deve battere con la difesa. `modi` sono le difese fra cui
- * sceglie; se la difesa fallisce il colpo fa il danno dell'arma più il margine.
+ * Il contesto della carta di un'azione contro un giocatore quando il Narratore
+ * prende la metà (il Sistema, voce Confronto): il nemico non tira, e metà
+ * della riserva con cui agisce, già scalata dalle Condizioni, per eccesso, è
+ * la soglia della difesa. `modi` sono le difese fra cui il giocatore sceglie;
+ * se la difesa fallisce il colpo fa il danno dell'arma più il margine.
  */
 export function contoDellAzione({ nome = "", riserva = null, bersaglio = null, danno = 0, aggravato = false, condizione = "", modi = [], localize = (k) => k, format = (k, d) => `${k} ${JSON.stringify(d)}` } = {}) {
   const scalata = riserva ?? riservaScalata(0, []);
@@ -1308,12 +1310,26 @@ export function gruppiOggetti(oggetti, localize = (k) => k) {
  * Il contesto della carta del tiro di un'azione o di una riserva: il titolo
  * («Spara · su Guendalina»), il conto («Pistola 7 −2 Atterrato = 5 dadi ·
  * soglia 3»), e cosa applicare se riesce. Si tira tutta la riserva scalata e
- * servono successi pari alla soglia del bersaglio (almeno uno); il danno di
- * un colpo è quello dell'arma più il margine, e lo conta la carta a tiro fatto.
+ * servono successi pari alla soglia (almeno uno). Con `modi`, cioè quando il
+ * tiro è l'azione contro qualcuno che si difende (il Sistema, voce
+ * Confronto), soglia non ce n'è: i successi del nemico sono la soglia della
+ * difesa, e il danno è quello dell'arma più il margine, contato a difesa fatta.
  */
-export function contoDelTiro({ nome = "", riserva = null, soglia = 0, bersaglio = null, danno = 0, aggravato = false, condizione = "", localize = (k) => k, format = (k, d) => `${k} ${JSON.stringify(d)}` } = {}) {
+export function contoDelTiro({ nome = "", riserva = null, soglia = 0, bersaglio = null, danno = 0, aggravato = false, condizione = "", modi = null, localize = (k) => k, format = (k, d) => `${k} ${JSON.stringify(d)}` } = {}) {
   const scalata = riserva ?? riservaScalata(0, []);
   const dadi = intero(scalata.totale);
+  if (modi) {
+    const base = contoDellAzione({ nome, riserva, bersaglio, danno, aggravato, condizione, modi, localize, format });
+    const voci = [`${scalata.label ?? ""} ${scalata.base}`.trim(), ...(scalata.voci ?? []).map((v) => `${valoreVoce(v)} ${v.nome}`)];
+    return {
+      ...base,
+      soglia: 0,
+      contro: true,
+      conto: scalata.cambiata
+        ? format("M6.Nemico.ContoContro", { conto: voci.join(" "), dadi })
+        : format("M6.Nemico.ContoControSemplice", { nome: scalata.label ?? "", dadi })
+    };
+  }
   const servono = Math.max(intero(soglia), SOGLIA_MIN);
   const titolo = bersaglio?.name ? format("M6.Nemico.TiroSu", { azione: nome, bersaglio: bersaglio.name }) : format("M6.Nemico.TiroTitolo", { azione: nome });
   const parti = [`${scalata.label ?? ""} ${scalata.base}`.trim(), ...scalata.voci.map((v) => `${valoreVoce(v)} ${v.nome}`)];

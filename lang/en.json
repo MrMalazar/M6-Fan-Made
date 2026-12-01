@@ -2168,7 +2168,8 @@
       "Contro": "Against",
       "ControHint": "The defense of whoever defends against the spell, counted in full: the Storyteller tells you. The threshold is the higher of the Scopes' threshold and the defense. At zero nobody is defending.",
       "ControNota": "Against a defense of {difesa}: the threshold is the higher of the Scopes and the defense.",
-      "DifesaDaNota": "Defending against {azione} by {nemico}."
+      "DifesaDaNota": "Defending against {azione} by {nemico}.",
+      "SorpresaNota": "Surprised: 2 fewer dice."
     },
     "Ritratti": {
       "NextHint": "Cycle the portraits: the one you see is also the image on the map and in chat",
@@ -2838,7 +2839,7 @@
       },
       "DifesaHint": "{nome}: whoever acts against them rolls against threshold {soglia}, half the pool. Against a spell the defense counts in full: {intera}.",
       "DifesaOppure": " or ",
-      "AzioneHint": "Sends the action to chat: the enemy does not roll, the target rolls their defense against threshold {soglia} (half of {riserva}, {dadi} dice).",
+      "AzioneHint": "Taking half: the Storyteller does not roll, and whoever suffers the action rolls their defense against threshold {soglia} (half of {riserva}, {dadi} dice). For bystanders, crowds and enemies the player must not discover.",
       "DifeseAzione": {
         "colpo": "Dodge or Parry (close blow)",
         "schivare": "Dodge (ranged blow)",
@@ -2857,13 +2858,28 @@
       "Difeso": "Defended: {azione} by {nemico} does not land.",
       "NonDifeso": "{azione} by {nemico} lands",
       "DifesaCampo": "Defended with",
-      "DifesaCampoHint": "The defense rolled by whoever suffers the action, against half the pool. With no choice the pool decides: Physical a blow, Social Nerve, Mental Clarity.",
-      "DifesaDalCampo": "The pool decides",
+      "DifesaCampoHint": "The pair used to defend by whoever suffers the action. A weapon blow is dodged, and parried up close; for any other action you choose it here.",
       "AgisceCon": "acts with {riserva} · defended with {difesa}",
-      "Agguato": "Ambush",
-      "AgguatoHint": "When the player must not know they are being targeted the Storyteller rolls: the enemy's pool against half the target's defense. Only the Storyteller sees the roll.",
-      "AgguatoNota": "Ambush: {bersaglio} has {difesa} {valore}, half is threshold {soglia}.",
-      "ResisteDifesaNessuna": "a defense"
+      "ResisteDifesaNessuna": "a defense",
+      "Meta": "Half: threshold {soglia}",
+      "TiraControHint": "The successes are the threshold for the defense of whoever suffers the action",
+      "ContoContro": "{conto} = {dadi} dice · the successes are the threshold for the defense",
+      "ContoControSemplice": "{nome} {dadi} dice · the successes are the threshold for the defense",
+      "SuccessiSoglia": "Threshold for the defense: {successi}",
+      "NessunSuccesso": "No successes: the action fails.",
+      "DifesaDaScegliere": "defense to choose",
+      "DifesaDaScegliereCarta": "The defense is agreed with the Storyteller",
+      "DifesaDallArma": "From the weapon: dodge, and parry up close",
+      "DifenditiLibero": "Defend",
+      "DifenditiLiberoHint": "Opens {bersaglio}'s Roll with threshold {soglia} already in: the Storyteller names the pair.",
+      "Sorpresa": "Surprise",
+      "SorpresaOn": "Surprise: 2 fewer dice to the defense",
+      "SorpresaHint": "Whoever is surprised has 2 fewer dice on all rolls, defense included. When on, the Defend button opens the Roll with 2 fewer dice.",
+      "Parita": "Tie with {nemico} on {azione}, {successi} to {successi}: the higher Attribute wins, and if they are equal whoever started. For an enemy the Attribute is half the pool.",
+      "MargineParata": "Clean parry: the next attack against {nemico} gets 1 extra die.",
+      "MargineSchivata": "You may move, staying within two steps of {nemico}.",
+      "MargineSchivataLunga": "You may break away from {nemico} and move off, staying in the room.",
+      "AgisceSenzaDifesa": "acts with {riserva} · defense to choose"
     },
     "NomiScheda": {
       "SenzaScheda": "no sheet"

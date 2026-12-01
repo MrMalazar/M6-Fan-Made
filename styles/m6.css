@@ -20799,8 +20799,8 @@
   opacity: 0.75;
 }
 
-/* L'agguato: il tasto piccolo nella riga aperta di un'azione, per quando tira il Narratore. */
-.m6.m6w.actor.sheet.m6-nemico .m6-nemico-agguato {
+/* La metà: il tasto piccolo nella riga aperta di un'azione, per quando il Narratore non tira. */
+.m6.m6w.actor.sheet.m6-nemico .m6-nemico-meta {
   align-items: center;
   align-self: flex-start;
   background: transparent;
@@ -20817,7 +20817,7 @@
   width: auto;
 }
 
-.m6.m6w.actor.sheet.m6-nemico .m6-nemico-agguato:hover {
+.m6.m6w.actor.sheet.m6-nemico .m6-nemico-meta:hover {
   box-shadow: none;
   color: var(--mage-oro);
 }
@@ -20825,4 +20825,22 @@
 /* La difesa che tiene, sulla carta del tiro di chi si è difeso. */
 .chat-message .m6-nemico-esito.difeso {
   font-weight: 600;
+}
+
+/* «Sorpresa» sotto la carta di un'azione, del solo Narratore: accesa, chi si difende tira con 2 dadi in meno. */
+.chat-message .m6-nemico-sorpresa {
+  background: transparent;
+  border: 1px solid rgb(152 119 43 / 55%);
+  border-radius: 7px;
+  color: var(--mage-tenue, #ab9f85);
+  cursor: pointer;
+  font: 600 12px "Signika", sans-serif;
+  padding: 5px 10px;
+  width: 100%;
+}
+
+.chat-message .m6-nemico-sorpresa.on {
+  background: rgb(217 168 39 / 18%);
+  border-color: var(--mage-oro, #d9a827);
+  color: var(--mage-oro, #d9a827);
 }

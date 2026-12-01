@@ -631,4 +631,22 @@ assert.deepEqual(sheetFinta._tiro, T.emptyTiro());
   assert.deepEqual([carta.difesaDa.nome, carta.difesaDa.nemico, carta.difesaDa.condizione, carta.difesaDa.applicato, carta.difficulty], ["Studia", "Buttafuori", "Scoperto", false, 3]);
 }
 
+// Dalla carta di un'azione: «Difenditi» carica il Tiro con la soglia, la difesa e l'azione da cui ci si difende.
+// Quando il Narratore ha tirato viaggiano anche i successi del nemico; chi è sorpreso parte con 2 dadi in meno.
+{
+  const scheda = { _tiro: null, changeTab() {}, render: async () => {} };
+  const caricato = await S.caricaResistenza(scheda, { soglia: 3, difesa: "schivare", attacco: { nome: "Colpisce", nemico: "Buttafuori", danno: 2, modo: "schivare", successi: 3, sorpresa: true } });
+  assert.deepEqual([caricato.attribute, caricato.skill, caricato.soglia, caricato.dadi, caricato.attacco.successi, caricato.attacco.sorpresa, caricato.attacco.modo], ["dexterity", "skill:athletics", 3, -2, 3, true, "schivare"]);
+  assert.equal(scheda._tiro, caricato, "il Tiro caricato sta sulla scheda");
+  const prima = globalThis.__sim.messages.length;
+  await S.launchTiro(actor, caricato);
+  assert.equal(globalThis.__sim.messages.length, prima + 1);
+  const carta = globalThis.__sim.messages.at(-1).getFlag("m6", ROLL_CARD_FLAG);
+  assert.deepEqual([carta.difesaDa.successi, carta.difesaDa.modo, carta.difesaDa.sorpresa, carta.difficulty], [3, "schivare", true, 3]);
+  // Con la metà i successi del nemico non ci sono, e senza sorpresa i dadi restano quelli.
+  const senza = await S.caricaResistenza(scheda, { soglia: 2, difesa: "animo", attacco: { nome: "Minaccia", nemico: "Buttafuori" } });
+  assert.deepEqual([senza.difesa, senza.dadi, senza.attacco.successi, senza.attacco.sorpresa], ["animo", 0, null, false]);
+  assert.equal(S.DADI_SORPRESA, 2);
+}
+
 console.log("compositore: ok,", globalThis.__sim.messages.length, "messaggi");

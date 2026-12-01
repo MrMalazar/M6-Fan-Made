@@ -26,7 +26,7 @@ import { openCatalogoPerNemico } from "../catalogo-poteri.js";
 import { POTERI } from "../data/poteri.js";
 import { findFormula } from "../grimorio.js";
 import { CAMPI, datiNemico, effettoDaFormula, effettoDaPotere, idNuovo, malusCondizioni, manoDelNarratore, MODI, modoDelNemico, NEMICO_FLAG, numeroDelCampo, partiDelPotere, prepareNemicoContext, puoAlzare, riservaDellAzione, riservaScalata, sogliaDagliAmbiti } from "../nemico.js";
-import { agguatoNemico, annunciaAzione, lanciaNemico, tiraNemico } from "../nemico-chat.js";
+import { annunciaAzione, lanciaNemico, tiraNemico } from "../nemico-chat.js";
 import { onGuidedItemCreate, onGuidedItemEdit } from "../oggetti-guidati.js";
 import { modDelMondo, POTERI_MOD_SETTING } from "../poteri-mod.js";
 import { getSalute, onSaluteCellChange, onSaluteDanni, onSaluteReset, onSaluteRiposo } from "../salute.js";
@@ -178,23 +178,23 @@ async function onNemicoTira(event, target) {
 }
 
 /**
- * Il tasto di un'azione (il Sistema, 1/12): contro un giocatore il nemico non
- * tira. Va in chat la carta con la soglia (metà della riserva con cui agisce)
- * e il tasto «Difenditi», che apre il Tiro di chi si difende.
+ * Il tasto di un'azione (il Sistema, voce Confronto): il Narratore tira la
+ * riserva del nemico, e i successi sono la soglia della difesa di chi la
+ * subisce. Sotto la carta del tiro sta il tasto «Difenditi».
  */
 async function onNemicoAzioneTira(event, target) {
   event.preventDefault();
   const azione = this.contesto().azioni.find((row) => row.id === target.dataset.azione);
   if (!azione || azione.senzaTiro) return;
-  await annunciaAzione(this.actor, azione);
+  await tiraNemico(this.actor, { nome: azione.nome, riserva: azione.riserva, danno: azione.danno, aggravato: azione.aggravato, condizione: azione.condizione, difesa: azione.difesa });
 }
 
-/** L'agguato: il giocatore non deve sapere, e tira il Narratore, la riserva contro metà della difesa del bersaglio. */
-async function onNemicoAzioneAgguato(event, target) {
+/** La metà: il Narratore non tira, e va in chat la carta con la soglia, metà della riserva. Per comparse, folle e nemici nascosti. */
+async function onNemicoAzioneMeta(event, target) {
   event.preventDefault();
   const azione = this.contesto().azioni.find((row) => row.id === target.dataset.azione);
   if (!azione || azione.senzaTiro) return;
-  await agguatoNemico(this.actor, azione);
+  await annunciaAzione(this.actor, azione);
 }
 
 /** «Usa»: accende l'effetto dell'azione senza tiro; un altro clic lo spegne (e il suo turno dopo, in combattimento). */
@@ -525,7 +525,7 @@ export class NemicoSheet extends SchedaAttore {
       nemicoArmatura: onNemicoArmatura,
       nemicoTira: onNemicoTira,
       nemicoAzioneTira: onNemicoAzioneTira,
-      nemicoAzioneAgguato: onNemicoAzioneAgguato,
+      nemicoAzioneMeta: onNemicoAzioneMeta,
       nemicoAzioneUsa: onNemicoAzioneUsa,
       nemicoAzioneApri: onNemicoAzioneApri,
       nemicoAzioneNuova: onNemicoAzioneNuova,

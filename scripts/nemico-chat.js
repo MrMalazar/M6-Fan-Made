@@ -1,18 +1,21 @@
 /**
- * Le carte in chat del nemico (Blue, 25/9, dal mock): l'azione contro un
- * giocatore (il Sistema, 1/12: il nemico non tira, la carta dice la soglia e
- * il tasto «Difenditi» apre il Tiro di chi si difende), il tiro di una
- * riserva o di un agguato (ritratto e nome, «Spara · su Guendalina», il
- * conto, i dadi del modulo, l'esito, e il tasto che applica il danno o la
- * Condizione al bersaglio) e il lancio di Magick (la soglia in grande con gli Ambiti, cosa
- * fa, i danni, «Resiste con …», il tasto Resisti che apre il Tiro del PG con
- * la soglia già dentro). Il bersaglio è il token preso di mira dal Narratore.
+ * Le carte in chat del nemico (Blue, 25/9, dal mock; il Sistema, voce
+ * Confronto). L'azione contro qualcuno che si difende: di norma il Narratore
+ * tira la riserva del nemico, e i successi sono la soglia della difesa;
+ * oppure prende la metà, non tira, e la carta porta la soglia. Sotto, in
+ * tutti e due i casi, il tasto «Difenditi» apre il Tiro di chi si difende
+ * con la soglia e la difesa già dentro, e per il Narratore c'è «Sorpresa»,
+ * che toglie 2 dadi alla difesa di chi è colto alla sprovvista. Poi il tiro
+ * secco di una riserva (ritratto e nome, il conto, i dadi del modulo) e il
+ * lancio di Magick (la soglia in grande con gli Ambiti, cosa fa, i danni,
+ * «Resiste con …», il tasto Resisti). Il bersaglio è il token preso di mira
+ * dal Narratore.
  *
  * Il tiro passa da rollRamoCDirect (paradox-dice.js), come i tiri di Abilità
  * del mago: la carta è quella del modulo, i dadi hanno le sue facce, e i
  * tasti del mago (Volontà, Indulgere, Prezzo, Ustione) non compaiono perché
- * l'attore non è un Mago. Quello che serve al tasto «Applica» sta nella
- * bandiera della carta, sotto `nemico`.
+ * l'attore non è un Mago. Quello che serve ai tasti sta nella bandiera della
+ * carta, sotto `nemico`.
  */
 import { applicaCondizione, findCondizioneByName } from "./condizioni.js";
 import { tiraDanni } from "./danni.js";
@@ -21,7 +24,7 @@ import { isMageActor } from "./mage-dice.js";
 import { armaturaDi, contoDellAzione, contoDelTiro, difesaDellaResistenza, pesiCondizioni, valoreVoce } from "./nemico.js";
 import { renderRollCard, ROLL_CARD_FLAG, rollActionsBox } from "./roll-card.js";
 import { addSaluteDamage } from "./salute.js";
-import { dannoDelColpo, esito as esitoDelTiro, esitoDellaDifesa, sogliaFissa } from "./sistema.js";
+import { dannoDelColpo, esito as esitoDelTiro, esitoDellaDifesa } from "./sistema.js";
 
 export const NEMICO_MAGICK_FLAG = "nemicoMagick";
 export const NEMICO_AZIONE_FLAG = "nemicoAzione";
@@ -36,14 +39,14 @@ export function bersaglioPreso(user = globalThis.game?.user) {
 
 /**
  * Il tiro del nemico (il Sistema): tutta la riserva, già scalata dalle
- * Condizioni (−2 al grado 1, la metà al grado 2), contro la soglia che gli
- * serve; un tiro senza soglia ne chiede uno, e conta i successi per il
- * confronto. Contro un giocatore il nemico di norma non tira (annunciaAzione):
- * qui tira una riserva secca, il confronto con un rivale, e l'agguato. A zero
- * dadi non si tira, e nemmeno con una Condizione che fa fallire (29/9: il
- * Narratore la toglie, se non c'entra). Torna il messaggio.
+ * Condizioni (−2 al grado 1, la metà al grado 2). Con `difesa` è l'azione
+ * contro qualcuno che si difende: non c'è soglia, i successi del nemico
+ * sono la soglia della difesa, e la carta porta i tasti di chi si difende.
+ * Senza, è il tiro secco di una riserva: conta i successi, e senza soglia
+ * ne chiede uno. A zero dadi non si tira, e nemmeno con una Condizione che
+ * fa fallire (29/9: il Narratore la toglie, se non c'entra). Torna il messaggio.
  */
-export async function tiraNemico(actor, { nome = "", riserva, soglia = 0, danno = 0, aggravato = false, condizione = "", nota = "", messageMode = null } = {}) {
+export async function tiraNemico(actor, { nome = "", riserva, soglia = 0, danno = 0, aggravato = false, condizione = "", difesa = null } = {}) {
   const localize = game.i18n.localize.bind(game.i18n);
   const format = game.i18n.format.bind(game.i18n);
   const bersaglio = bersaglioPreso();
@@ -52,18 +55,18 @@ export async function tiraNemico(actor, { nome = "", riserva, soglia = 0, danno 
     ui.notifications.warn(format("M6.Nemico.Fallisce", { names: pesi.fallisce.join(", ") }));
     return null;
   }
-  const conto = contoDelTiro({ nome, riserva, soglia, bersaglio, danno, aggravato, condizione, localize, format });
+  const conto = contoDelTiro({ nome, riserva, soglia, bersaglio, danno, aggravato, condizione, modi: difesa ? difesa.modi ?? [] : null, localize, format });
   if (conto.dadi <= 0) {
     ui.notifications.warn(localize("M6.Nemico.ZeroDadi"));
     return null;
   }
   const armatura = bersaglio?.actor ? armaturaDi(bersaglio.actor.items?.contents ?? [...(bersaglio.actor.items ?? [])]) : null;
   const notes = armatura?.totale ? [format("M6.Nemico.ArmaturaBersaglio", { bersaglio: bersaglio.name, punti: armatura.totale })] : [];
-  if (nota) notes.unshift(nota);
   const flavor = renderRollCard({
     traits: [{ label: riserva.label ?? "", value: riserva.base }],
     bonusParts: (riserva.voci ?? []).map((voce) => `${valoreVoce(voce)} ${voce.nome}`),
-    threshold: conto.soglia
+    // Contro chi si difende la soglia non c'è: la riga non si mostra.
+    threshold: conto.contro ? null : conto.soglia
   }, localize);
   const { rollRamoCDirect } = await import("./paradox-dice.js");
   return rollRamoCDirect({
@@ -78,21 +81,20 @@ export async function tiraNemico(actor, { nome = "", riserva, soglia = 0, danno 
     card: {
       symbols: [],
       traits: [{ id: String(riserva.id ?? ""), type: "nemico", label: riserva.label ?? "", value: riserva.totale }],
-      nemico: { ...conto, bersaglio: conto.bersaglio, armatura: armatura?.totale ?? 0, applicato: false }
+      nemico: { ...conto, azione: String(nome ?? ""), nemicoNome: String(actor.name ?? ""), bersaglio: conto.bersaglio, armatura: armatura?.totale ?? 0, applicato: false, sorpresa: false }
     },
     activeModifiers: (riserva.voci ?? []).map((voce) => ({ label: voce.nome, value: valoreVoce(voce) })),
-    messageMode,
     notes
   });
 }
 
 /**
- * L'azione di un nemico contro un giocatore (il Sistema, 1/12): il nemico non
- * tira. La carta dice la soglia (metà della riserva con cui agisce, per
- * eccesso), con che cosa ci si difende e cosa succede se la difesa fallisce;
- * il tasto «Difenditi» apre il Tiro di chi si difende con la soglia e la
- * difesa già dentro. Una Condizione che fa fallire ferma l'azione, come
- * fermava il tiro. Torna il messaggio.
+ * L'azione di un nemico quando il Narratore prende la metà (il Sistema, voce
+ * Confronto): il nemico non tira. La carta dice la soglia (metà della riserva
+ * con cui agisce, per eccesso), con che cosa ci si difende e cosa succede se
+ * la difesa fallisce. Va bene per le comparse, per le folle e per i nemici
+ * che il giocatore non deve scoprire. Una Condizione che fa fallire ferma
+ * l'azione, come ferma il tiro. Torna il messaggio.
  */
 export async function annunciaAzione(actor, azione) {
   const localize = game.i18n.localize.bind(game.i18n);
@@ -106,44 +108,22 @@ export async function annunciaAzione(actor, azione) {
   }
   const conto = contoDellAzione({ nome: azione.nome, riserva, bersaglio, danno: azione.danno, aggravato: azione.aggravato, condizione: azione.condizione, modi: azione.difesa?.modi ?? [], localize, format });
   const coppie = conto.modi.map((modo) => modo.coppia || modo.label);
+  const difesaLabel = coppie.length
+    ? format("M6.Nemico.DifesaCon", { difese: coppie.join(localize("M6.Nemico.DifesaOppure")) })
+    : localize("M6.Nemico.DifesaDaScegliereCarta");
   const content = await foundry.applications.handlebars.renderTemplate(`systems/${MODULE_ID}/templates/chat/nemico-azione.hbs`, {
     nemico: { name: actor.name, img: actor.img },
     titolo: conto.titolo,
     soglia: conto.soglia,
     conto: conto.conto,
     esito: conto.esito ? format("M6.Nemico.SeFallisce", { esito: conto.esito }) : "",
-    difesaLabel: format("M6.Nemico.DifesaCon", { difese: coppie.join(localize("M6.Nemico.DifesaOppure")) })
+    difesaLabel
   });
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content,
-    flags: { [MODULE_ID]: { [NEMICO_AZIONE_FLAG]: { nome: String(azione.nome ?? ""), nemico: String(actor.name ?? ""), soglia: conto.soglia, modi: conto.modi, danno: conto.danno, aggravato: conto.aggravato, condizione: conto.condizione, bersaglio: conto.bersaglio } } }
+    flags: { [MODULE_ID]: { [NEMICO_AZIONE_FLAG]: { nome: String(azione.nome ?? ""), nemico: String(actor.name ?? ""), soglia: conto.soglia, modi: conto.modi, danno: conto.danno, aggravato: conto.aggravato, condizione: conto.condizione, bersaglio: conto.bersaglio, sorpresa: false } } }
   });
-}
-
-/**
- * L'agguato (il Sistema, 1/12): quando il giocatore non deve sapere di essere
- * preso di mira tira il Narratore, la riserva del nemico contro metà della
- * difesa del personaggio. La difesa si legge dalla scheda del bersaglio preso
- * di mira: fra i modi che l'azione ammette vale il più alto. Senza un Mago
- * nel mirino il tiro conta i successi, e la soglia la dice il Narratore.
- */
-export async function agguatoNemico(actor, azione) {
-  const format = game.i18n.format.bind(game.i18n);
-  const bersaglio = bersaglioPreso();
-  let soglia = 0;
-  let nota = "";
-  if (bersaglio?.actor && isMageActor(bersaglio.actor)) {
-    const { valoreDellaDifesa } = await import("./tiro-scheda.js");
-    const valori = (azione?.difesa?.modi ?? []).map((modo) => ({ ...modo, valore: valoreDellaDifesa(bersaglio.actor, modo.id) })).sort((a, b) => b.valore - a.valore);
-    if (valori.length) {
-      soglia = sogliaFissa(valori[0].valore);
-      nota = format("M6.Nemico.AgguatoNota", { difesa: valori[0].label, valore: valori[0].valore, soglia, bersaglio: bersaglio.name });
-    }
-  }
-  // Il giocatore non deve sapere: il tiro lo vede solo il Narratore.
-  const messageMode = CONFIG.ChatMessage?.modes?.gm ? "gm" : null;
-  return tiraNemico(actor, { nome: azione.nome, riserva: azione.riserva, soglia, danno: azione.danno, aggravato: azione.aggravato, condizione: azione.condizione, nota, messageMode });
 }
 
 /** Il lancio di Magick del nemico: la carta con la soglia, cosa fa, i danni e il tiro di resistenza. */
@@ -186,6 +166,28 @@ async function decoraCartaTiro(message, html) {
   riga.textContent = nemico.conto ?? "";
   const icons = result.querySelector(".dice-icons");
   if (icons) icons.before(riga); else result.prepend(riga);
+  // L'azione contro chi si difende: i successi sono la soglia della difesa; senza successi l'azione fallisce.
+  if (nemico.contro) {
+    const successi = Math.max(Math.trunc(Number(card.total) || 0), 0);
+    const coppie = (nemico.modi ?? []).map((modo) => modo.coppia || modo.label);
+    const parti = successi > 0
+      ? [
+        format("M6.Nemico.SuccessiSoglia", { successi }),
+        nemico.esito ? format("M6.Nemico.SeFallisce", { esito: nemico.esito }) : "",
+        coppie.length ? format("M6.Nemico.DifesaCon", { difese: coppie.join(localize("M6.Nemico.DifesaOppure")) }) : localize("M6.Nemico.DifesaDaScegliereCarta")
+      ]
+      : [localize("M6.Nemico.NessunSuccesso")];
+    const esito = document.createElement("div");
+    esito.className = "m6-nemico-esito";
+    esito.textContent = parti.filter(Boolean).join(" · ");
+    result.querySelector(".m6-roll-actions")?.before(esito) ?? result.append(esito);
+    if (successi <= 0) return true;
+    await tastiDifesa(message, rollActionsBox(result), {
+      nome: nemico.azione, nemico: nemico.nemicoNome, soglia: successi, successi, modi: nemico.modi ?? [],
+      danno: nemico.danno, aggravato: nemico.aggravato, condizione: nemico.condizione, bersaglio: nemico.bersaglio, sorpresa: Boolean(nemico.sorpresa)
+    }, `${ROLL_CARD_FLAG}.nemico`);
+    return true;
+  }
   // Riesce coi successi pari alla soglia; il danno di un colpo è quello dell'arma più il margine.
   const fatto = esitoDelTiro({ successi: card.total, soglia: card.difficulty });
   const riuscito = fatto.riuscito;
@@ -300,39 +302,71 @@ async function decoraCartaMagick(message, html) {
 }
 
 /**
- * La carta di un'azione: un tasto «Difenditi» per ogni difesa che l'azione
- * ammette (Schivare e Parare contro un colpo da vicino), per chi possiede chi
- * si difende: il bersaglio preso di mira, o senza bersaglio il personaggio di
- * chi guarda.
+ * I tasti sotto la carta di un'azione. Per chi possiede chi si difende (il
+ * bersaglio preso di mira, o senza bersaglio il personaggio di chi guarda):
+ * un «Difenditi» per ogni difesa che l'azione ammette, o uno solo quando la
+ * difesa si decide col Narratore. Per il Narratore: «Sorpresa», che segna la
+ * carta, e da lì chi si difende tira con 2 dadi in meno (il Sistema, voce
+ * Sorpresa). `percorso` è dove la carta tiene i suoi dati, sotto la bandiera.
  */
-async function decoraCartaAzione(message, html) {
-  const dati = message?.getFlag?.(MODULE_ID, NEMICO_AZIONE_FLAG);
-  if (!dati || !html?.querySelector) return false;
-  const carta = html.querySelector(".m6-nemico-carta");
-  if (!carta || carta.querySelector("[data-nemico-difenditi]")) return false;
+async function tastiDifesa(message, contenitore, dati, percorso) {
+  const localize = game.i18n.localize.bind(game.i18n);
+  const format = game.i18n.format.bind(game.i18n);
+  if (game.user?.isGM) {
+    const sorpresa = document.createElement("button");
+    sorpresa.type = "button";
+    sorpresa.className = `m6-nemico-sorpresa${dati.sorpresa ? " on" : ""}`;
+    sorpresa.dataset.nemicoSorpresa = "1";
+    sorpresa.setAttribute("aria-pressed", String(Boolean(dati.sorpresa)));
+    sorpresa.title = localize("M6.Nemico.SorpresaHint");
+    sorpresa.innerHTML = `<i class="fa-solid fa-eye-slash" aria-hidden="true"></i> ${localize(dati.sorpresa ? "M6.Nemico.SorpresaOn" : "M6.Nemico.Sorpresa")}`;
+    sorpresa.addEventListener("click", async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      sorpresa.disabled = true;
+      await message.update({ [`flags.${MODULE_ID}.${percorso}.sorpresa`]: !dati.sorpresa }).catch(() => null);
+    });
+    contenitore.append(sorpresa);
+  }
   const target = dati.bersaglio?.uuid
     ? await fromUuid(dati.bersaglio.uuid).catch(() => null)
     : (game.user?.isGM ? null : game.user?.character ?? null);
-  if (!target || !puoToccare(target)) return true;
-  const format = game.i18n.format.bind(game.i18n);
-  for (const modo of dati.modi ?? []) {
+  if (!target || !puoToccare(target)) return;
+  const modi = dati.modi?.length ? dati.modi : [{ id: "", label: "", coppia: "" }];
+  for (const modo of modi) {
+    const nome = String(modo.label ?? "");
     const button = document.createElement("button");
     button.type = "button";
     button.className = "m6-nemico-resisti";
     button.dataset.nemicoDifenditi = String(modo.id ?? "");
-    button.title = format("M6.Nemico.DifenditiHint", { bersaglio: target.name, difesa: modo.coppia || modo.label, soglia: dati.soglia });
-    button.innerHTML = `<i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ${format("M6.Nemico.Difenditi", { difesa: foundry.utils.escapeHTML(String(modo.label ?? "")) })}`;
+    button.title = nome
+      ? format("M6.Nemico.DifenditiHint", { bersaglio: target.name, difesa: modo.coppia || nome, soglia: dati.soglia })
+      : format("M6.Nemico.DifenditiLiberoHint", { bersaglio: target.name, soglia: dati.soglia });
+    button.innerHTML = `<i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ${nome ? format("M6.Nemico.Difenditi", { difesa: foundry.utils.escapeHTML(nome) }) : localize("M6.Nemico.DifenditiLibero")}`;
     button.addEventListener("click", async (event) => {
       event.preventDefault();
       await apriDifesa(target, dati, modo);
     });
-    carta.append(button);
+    contenitore.append(button);
   }
+}
+
+/** La carta della metà: i tasti di chi si difende e, per il Narratore, «Sorpresa». */
+async function decoraCartaAzione(message, html) {
+  const dati = message?.getFlag?.(MODULE_ID, NEMICO_AZIONE_FLAG);
+  if (!dati || !html?.querySelector) return false;
+  const carta = html.querySelector(".m6-nemico-carta");
+  if (!carta || carta.querySelector("[data-nemico-difenditi], [data-nemico-sorpresa]")) return false;
+  await tastiDifesa(message, carta, dati, NEMICO_AZIONE_FLAG);
   return true;
 }
 
-/** Il Tiro di chi si difende con la soglia e la difesa già dentro; l'azione viaggia col tiro, per l'esito. */
+/**
+ * Il Tiro di chi si difende con la soglia e la difesa già dentro; l'azione
+ * viaggia col tiro, per l'esito. Chi è sorpreso parte con 2 dadi in meno.
+ */
 export async function apriDifesa(target, dati, modo) {
+  const localize = game.i18n.localize.bind(game.i18n);
   const format = game.i18n.format.bind(game.i18n);
   if (!isMageActor(target)) {
     ui.notifications.warn(format("M6.Nemico.ResistiSenzaScheda", { bersaglio: target.name }));
@@ -341,24 +375,59 @@ export async function apriDifesa(target, dati, modo) {
   const sheet = target.sheet;
   await sheet.render(true);
   const { caricaResistenza } = await import("./tiro-scheda.js");
-  await caricaResistenza(sheet, { soglia: dati.soglia, difesa: String(modo?.id ?? ""), attacco: { nome: dati.nome, nemico: dati.nemico, danno: dati.danno, aggravato: dati.aggravato, condizione: dati.condizione } });
-  ui.notifications.info(format("M6.Nemico.DifenditiAperto", { bersaglio: target.name, difesa: String(modo?.label ?? ""), soglia: dati.soglia }));
+  const id = String(modo?.id ?? "");
+  await caricaResistenza(sheet, {
+    soglia: dati.soglia,
+    difesa: id,
+    attacco: { nome: dati.nome, nemico: dati.nemico, danno: dati.danno, aggravato: dati.aggravato, condizione: dati.condizione, modo: id, successi: dati.successi ?? null, sorpresa: Boolean(dati.sorpresa) }
+  });
+  ui.notifications.info(format("M6.Nemico.DifenditiAperto", { bersaglio: target.name, difesa: String(modo?.label ?? "") || localize("M6.Nemico.DifesaDaScegliere"), soglia: dati.soglia }));
   return true;
 }
 
-/** L'esito di una difesa letto dalla carta del tiro: riuscita anche se forzata, comprata o vinta a un prezzo. */
+/**
+ * L'esito di una difesa letto dalla carta del tiro (il Sistema, voce
+ * Confronto). Quando il Narratore ha tirato (`successi` del nemico): vince
+ * chi fa più successi, e la parità la scioglie il Narratore, con l'Attributo
+ * più alto e poi con chi ha cominciato. Quando ha preso la metà: la difesa
+ * tiene coi successi pari alla soglia. Se fallisce, il margine del nemico
+ * sono i successi in più che ha fatto, o quelli che mancavano alla soglia,
+ * e il colpo fa il danno dell'arma più quel margine. Forzata, comprata o
+ * vinta a un prezzo, la difesa tiene.
+ */
 export function esitoDellaCartaDifesa(card = {}) {
   const da = card?.difesaDa ?? {};
-  const fatto = esitoDellaDifesa({ successi: card?.total, soglia: card?.difficulty, danno: da.danno });
-  if (card?.forced || card?.priced || card?.bought) return { ...fatto, difeso: true, margineNemico: 0, danno: 0 };
-  return fatto;
+  const successi = Math.max(Math.trunc(Number(card?.total) || 0), 0);
+  const arma = Math.max(Math.trunc(Number(da.danno) || 0), 0);
+  if (card?.forced || card?.priced || card?.bought) return { difeso: true, parita: false, margine: 0, margineNemico: 0, danno: 0 };
+  if (da.successi !== null && da.successi !== undefined && Number.isFinite(Number(da.successi))) {
+    const nemico = Math.max(Math.trunc(Number(da.successi)), 0);
+    if (successi > nemico) return { difeso: true, parita: false, margine: successi - nemico, margineNemico: 0, danno: 0 };
+    if (successi === nemico) return { difeso: false, parita: true, margine: 0, margineNemico: 0, danno: arma };
+    return { difeso: false, parita: false, margine: 0, margineNemico: nemico - successi, danno: arma > 0 ? dannoDelColpo(arma, nemico - successi) : 0 };
+  }
+  const fatto = esitoDellaDifesa({ successi, soglia: card?.difficulty, danno: da.danno });
+  return { difeso: fatto.difeso, parita: false, margine: fatto.difeso ? fatto.margine : 0, margineNemico: fatto.margineNemico, danno: fatto.danno };
 }
 
 /**
- * La carta del tiro di una difesa (il Sistema, 1/12): se la difesa tiene lo
- * dice; se fallisce, il margine del nemico sono i successi che mancavano, il
- * colpo fa il danno dell'arma più quel margine, e il tasto lo applica a chi
- * si è difeso (per il Narratore o per chi possiede la scheda).
+ * Quello che una difesa riuscita bene dà in più (il Sistema, voce Difese:
+ * uno strato facoltativo): la parata con margine 2 sbilancia chi ha
+ * attaccato, la schivata con margine 1 lascia spostarsi e con 3 staccarsi.
+ */
+export function effettoDelMargine(modo, margine, { nemico = "", format = (k, d) => `${k} ${JSON.stringify(d)}` } = {}) {
+  const m = Math.max(Math.trunc(Number(margine) || 0), 0);
+  if (modo === "parare" && m >= 2) return format("M6.Nemico.MargineParata", { nemico });
+  if (modo === "schivare" && m >= 3) return format("M6.Nemico.MargineSchivataLunga", { nemico });
+  if (modo === "schivare" && m >= 1) return format("M6.Nemico.MargineSchivata", { nemico });
+  return "";
+}
+
+/**
+ * La carta del tiro di una difesa: se tiene lo dice, con quello che il
+ * margine dà in più; se fallisce dice il danno, e il tasto lo applica a chi
+ * si è difeso (per il Narratore o per chi possiede la scheda). A parità
+ * decide il Narratore: se vince il nemico, il tasto applica il danno dell'arma.
  */
 async function decoraCartaDifesa(message, html) {
   const card = message?.getFlag?.(MODULE_ID, ROLL_CARD_FLAG);
@@ -373,9 +442,9 @@ async function decoraCartaDifesa(message, html) {
   const colpo = { danno: da.danno, aggravato: da.aggravato, condizione: da.condizione };
   const riga = document.createElement("div");
   riga.className = `m6-nemico-esito${fatto.difeso ? " difeso" : ""}`;
-  riga.textContent = fatto.difeso
-    ? format("M6.Nemico.Difeso", { azione: da.nome, nemico: da.nemico })
-    : [format("M6.Nemico.NonDifeso", { azione: da.nome, nemico: da.nemico }), testoEsito(colpo, fatto.margineNemico, { localize, format })].filter(Boolean).join(" · ");
+  if (fatto.difeso) riga.textContent = [format("M6.Nemico.Difeso", { azione: da.nome, nemico: da.nemico }), effettoDelMargine(da.modo, fatto.margine, { nemico: da.nemico, format })].filter(Boolean).join(" ");
+  else if (fatto.parita) riga.textContent = format("M6.Nemico.Parita", { azione: da.nome, nemico: da.nemico, successi: Math.trunc(Number(da.successi) || 0) });
+  else riga.textContent = [format("M6.Nemico.NonDifeso", { azione: da.nome, nemico: da.nemico }), testoEsito(colpo, fatto.margineNemico, { localize, format })].filter(Boolean).join(" · ");
   result.querySelector(".m6-roll-actions")?.before(riga) ?? result.append(riga);
   if (fatto.difeso || (!da.danno && !da.condizione) || da.applicato) return true;
   const target = ChatMessage.getSpeakerActor?.(message.speaker) ?? null;
