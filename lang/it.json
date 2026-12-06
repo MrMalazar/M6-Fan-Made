@@ -404,15 +404,15 @@
       "precision": "Precisione",
       "area": "Area",
       "TableTitle": "Gli Ambiti",
-      "TableHint": "Gli Ambiti danno la misura a un effetto di Magick. In cima l'Epicità, da 1 a 7, dice quanto in fondo arriva il gesto; sotto, sei Ambiti da 1 a 7 dicono quanto. Un Ambito che non serve non c'è, e l'effetto resta al minimo, che è la prima colonna. Ogni Ambito si legge con una, due o tre lenti, misure alternative della stessa cosa: in un lancio se ne usa una. La soglia è il conto degli Ambiti: fa da base l'Ambito più alto, Epicità compresa, e ogni altro Ambito usato aggiunge 1 se sta sopra l'Areté; il conto si ferma a 10. In un lancio si usano al massimo tre Ambiti; l'Epicità non conta.",
+      "TableHint": "Gli Ambiti danno la misura a un effetto di Magick. In cima l'Epicità, da 1 a 7, dice quanto in fondo arriva il gesto; sotto, sei Ambiti da 1 a 7 dicono quanto. Un Ambito che non serve non c'è, e l'effetto resta al minimo, che è la prima colonna. Ogni Ambito si legge con una, due o tre lenti, misure alternative della stessa cosa: in un lancio se ne usa una. La soglia è il conto degli Ambiti: fa da base l'Ambito più alto, Epicità compresa, e ogni altro Ambito usato aggiunge 1 se sta sopra l'Areté; la soglia sta fra 1 e 10. In un lancio si usano al massimo tre Ambiti; l'Epicità non conta.",
       "TableModes": "Nella Portata la lente Scontro vale nel combattimento, la Narrativa fuori e il Legame quando arrivi al bersaglio attraverso quello che vi lega; nell'Intensità i Danni servono nello scontro: è il Narratore a dichiarare quando si legge in combattimento. Nella Durata la lente Combattimento conta il tempo di gioco, la Scenica quello del mondo. Le altre lenti (Soggetti, Area, Malus e bonus, Complessità, Peso, Influenza, Dettaglio, Informazione) sono libere, buone in ogni scena.",
       "TableSuccesses": "Ambito",
       "TableReading": "Lente",
       "TableNote": "Gli Ambiti servono a canalizzare la generalità e la variabilità degli effetti di Magick: è consigliato pensare un effetto nel minor numero di Ambiti possibile, ragionando per necessità e obiettivo.",
       "Desc": {
-        "epic": "Quanto in fondo arriva il gesto: da 1, un trucco, a 7, l'impossibile. Il giocatore la sceglie sugli esempi e il Narratore la corregge. C'è in ogni lancio, almeno 1, e non conta fra i tre Ambiti. Si legge a parte dal Consenso: un destino riscritto a colpi di coincidenze è Accidentale e vale 6.",
+        "epic": "Quanto in fondo arriva il gesto: da 1, un trucco, a 7, l'impossibile. Il giocatore la sceglie sugli esempi e il Narratore la corregge. C'è in ogni lancio, almeno 1, e non conta fra i tre Ambiti. Si legge a parte dal tipo di lancio: un destino riscritto a colpi di coincidenze è Accidentale e vale 6.",
         "targets": "Chi o cosa prende l'effetto. I Soggetti si contano uno per uno; l'Area prende tutto quello che sta dentro uno spazio, i compagni e il mago compresi.",
-        "conditions": "Cosa l'effetto lascia addosso e a quali patti funziona. Malus e bonus dice quanto pesa: il bonus è il malus girato, e non entra nei lanci di Magick. La Complessità sono le clausole che lo regolano.",
+        "conditions": "Cosa l'effetto lascia addosso e a quali patti funziona. Malus e bonus dice quanto pesa: il bonus è il malus girato. La Complessità sono le clausole che lo regolano, una per livello, e non toccano gli altri Ambiti.",
         "duration": "Quanto resta in piedi l'effetto. Combattimento conta in tempo di gioco, nello scontro e nelle scene giocate; Scenica in tempo del mondo, per quello che deve durare fuori scena. Quale si legge lo dice il Narratore.",
         "range": "Fin dove arriva l'effetto. Scontro e Narrativa misurano la distanza: per agire su quello che non percepisci serve la Corrispondenza. Il Legame misura quanto ti è vicino il bersaglio, dal sangue (1) al filo più esile (7): con un legame lo raggiungi ovunque sia, anche senza Corrispondenza. Conta il più stretto fra chi è per te e cosa hai di suo.",
         "potency": "Quanto è forte l'effetto. I Danni valgono nello scontro: un dado dei danni per livello, dove la scintilla fa 2 danni e la stellina 4. Il Peso dice quanto l'effetto muove o regge. L'Influenza dice quanto cambia una persona, dalle emozioni fino a pilotarla, e non è una Condizione.",
@@ -455,7 +455,7 @@
           "7": "+7"
         },
         "targetsArea": {
-          "0": "Un punto",
+          "0": "Un bersaglio",
           "1": "Stanza",
           "2": "Edificio",
           "3": "Quartiere",
@@ -476,13 +476,13 @@
         },
         "conditionsComplexity": {
           "0": "Assente",
-          "1": "Molto semplice",
-          "2": "Semplice",
-          "3": "Articolata",
-          "4": "Lunga",
-          "5": "Complessa",
-          "6": "Molto complessa",
-          "7": "Livello contratto"
+          "1": "Una clausola",
+          "2": "Due clausole",
+          "3": "Tre clausole",
+          "4": "Quattro clausole",
+          "5": "Cinque clausole",
+          "6": "Sei clausole",
+          "7": "Sette clausole"
         },
         "duration": {
           "0": "1",
@@ -545,7 +545,7 @@
           "7": "7 dadi"
         },
         "potencyWeight": {
-          "0": "1 kg",
+          "0": "Niente",
           "1": "10 kg",
           "2": "100 kg",
           "3": "2 t",
@@ -555,7 +555,7 @@
           "7": "Una montagna"
         },
         "potencyInfluence": {
-          "0": "Un'esitazione",
+          "0": "Nessuna",
           "1": "Le emozioni",
           "2": "Un'opinione o un'azione",
           "3": "Una scelta",
@@ -606,7 +606,7 @@
           "7": "Sette bersagli in più, scelti uno per uno."
         },
         "targetsArea": {
-          "0": "Il solo punto toccato, senza spazio intorno.",
+          "0": "Un bersaglio solo.",
           "1": "Un ambiente chiuso: una stanza, un vagone, un ascensore.",
           "2": "Una casa o un palazzo intero, piani e cantine compresi.",
           "3": "Più isolati, con le strade in mezzo.",
@@ -627,13 +627,13 @@
         },
         "conditionsComplexity": {
           "0": "L'effetto scatta subito e vale per tutto quello che tocca. Nessuna clausola.",
-          "1": "Una clausola sola, su chi riguarda, quando scatta o dove vale. Solo per i tuoi.",
-          "2": "Due clausole che non si toccano fra loro. Solo per i tuoi, solo di notte.",
-          "3": "L'effetto aspetta un fatto per scattare, oppure ha un'eccezione, e il Narratore deve seguire la scena per sapere quando. Quando gira la chiave; tutti tranne il capo.",
-          "4": "Tre o quattro clausole insieme: va scritta, perché al tavolo se ne perde un pezzo. Solo per i tuoi, solo di notte, finché la porta resta chiusa.",
-          "5": "Clausole che dipendono l'una dall'altra, e una cambia il senso dell'altra. Se entra un estraneo scatta l'allarme, ma solo se la porta era chiusa.",
-          "6": "Un regolamento: casi diversi con risposte diverse. Un amico passa, un nemico resta fuori, un Dormiente si perde nel corridoio.",
-          "7": "Un patto fra più parti, con obblighi, eccezioni e penali per chi lo rompe. Chi tradisce il patto resta Muto finché non ripara."
+          "1": "Una frase finita, con un soggetto, un verbo e un complemento, fra le 3 e le 20 parole.",
+          "2": "Due frasi finite. Ogni clausola in più allarga il numero di parole che si possono usare.",
+          "3": "Tre frasi finite. Ogni clausola in più allarga il numero di parole che si possono usare.",
+          "4": "Quattro frasi finite. Ogni clausola in più allarga il numero di parole che si possono usare.",
+          "5": "Cinque frasi finite. Ogni clausola in più allarga il numero di parole che si possono usare.",
+          "6": "Sei frasi finite. Ogni clausola in più allarga il numero di parole che si possono usare.",
+          "7": "Sette frasi finite. Ogni clausola in più allarga il numero di parole che si possono usare."
         },
         "duration": {
           "0": "L'effetto accade e si chiude nel turno del lancio.",
@@ -689,7 +689,7 @@
           "7": "Sette dadi dei danni: la vuota non fa danni, la scintilla ne fa 2, la stellina 4."
         },
         "potencyWeight": {
-          "0": "Un libro.",
+          "0": "L'effetto non muove e non regge pesi.",
           "1": "Uno zaino pieno.",
           "2": "Una persona.",
           "3": "Un'auto.",
@@ -699,7 +699,7 @@
           "7": "Una montagna."
         },
         "potencyInfluence": {
-          "0": "Si ferma un istante, perde il filo, guarda altrove; poi torna com'era.",
+          "0": "L'effetto non cambia la persona.",
           "1": "Cambi quello che prova: la calmi, la spaventi, la commuovi.",
           "2": "Cambia idea su di te, su un'offerta, su un fatto.",
           "3": "Cambia una decisione: apre la porta, non chiama la polizia, firma il contratto.",

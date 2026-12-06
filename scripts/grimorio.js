@@ -61,7 +61,7 @@ export function effectSphereLevels(entry) {
 /**
  * L'Epicità di un effetto del Grimorio (Blue, 2/10: «gli effetti del
  * Grimorio partono dal loro livello»): il livello dell'effetto, da 1 a 5.
- * Le imprese impossibili salgono al 6 o al 7 quando il libro lo scrive.
+ * Il miracolo e l'impossibile salgono al 6 o al 7 quando il libro lo scrive.
  */
 export function effectEpic(entry) {
   const value = Math.trunc(Number(entry?.epic ?? entry?.level) || 0);

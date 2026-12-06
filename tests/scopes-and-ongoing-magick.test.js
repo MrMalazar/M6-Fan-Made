@@ -41,8 +41,8 @@ function mageActor(flags = {}) {
 
 // Gli Ambiti (la tavola del 23/9 rifatta il 29/9 e il 2/10): in cima
 // l'Epicità, poi i sei; l'Area è una lente dei Bersagli; l'Impatto è uscito,
-// e l'Informazione è tornata nella Precisione. Il +5 delle imprese
-// impossibili non c'è più: sono l'Epicità 6 e 7.
+// e l'Informazione è tornata nella Precisione. Il miracolo e
+// l'impossibile sono l'Epicità 6 e 7.
 assert.deepEqual([...SCOPES], ["epic", "targets", "conditions", "duration", "range", "potency", "precision"]);
 assert.equal(EPIC_SCOPE, "epic");
 assert.equal(EPIC_MIN, 1);
@@ -116,10 +116,11 @@ assert.equal(itScopes.Table.potencyInfluence["7"], "La piloti");
 assert.equal(itScopes.Table.precisionInfo["1"], "Lo sanno tutti");
 assert.equal(itScopes.Table.precisionInfo["7"], "Non l'ha mai saputo nessuno");
 assert.match(itScopes.Desc.potency, /non è una Condizione/);
-assert.match(itScopes.Desc.conditions, /il bonus è il malus girato, e non entra nei lanci di Magick/);
+assert.match(itScopes.Desc.conditions, /il bonus è il malus girato\. /);
+assert.doesNotMatch(itScopes.Desc.conditions, /non entra nei lanci di Magick/, "la frase è implicita nei programmi (Blue, 6/12)");
 assert.doesNotMatch(JSON.stringify(itScopes), /Impatto|Beneficio|impresa impossibile|\+5 dopo il conto/);
 assert.equal(itScopes.Zero, undefined, "il pallino dello 0 non c'è più (2/10)");
-assert.equal(itScopes.Table.conditionsComplexity["7"], "Livello contratto");
+assert.equal(itScopes.Table.conditionsComplexity["7"], "Sette clausole");
 // Il Legame (3/10): la terza lente della Portata, dal sangue al filo più
 // esile; lo 0 è lo stesso delle altre lenti, il 7 è ancora un legame e senza
 // nemmeno quello serve la Corrispondenza.
@@ -383,7 +384,7 @@ assert.deepEqual(editableActor.lastUpdate, {
   assert.deepEqual(mine.potency[3][0], plain.potency[3][0], "l'Areté non cambia i dadi dei danni");
   assert.equal(mine.potency[3][1].text, plain.potency[3][1].text, "le altre letture non cambiano");
   assert.deepEqual(mine.targets[4].map((part) => [part.sub, part.text]), [["Soggetti", "+4"], ["Area", "Città"]]);
-  assert.deepEqual(mine.targets[0].map((part) => part.text), ["Un bersaglio", "Un punto"]);
+  assert.deepEqual(mine.targets[0].map((part) => part.text), ["Un bersaglio", "Un bersaglio"]);
   assert.equal(mine.range[0][0].text, "A contatto");
   assert.equal(mine.duration[5][1].text, "Un anno");
   // La Durata in gioco: numero e unità («3 turni», «1 scena»).

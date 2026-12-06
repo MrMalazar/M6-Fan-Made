@@ -3,13 +3,12 @@
  * rifatta coi verdetti di Blue del 29/9 e del 2/10). In cima l'Epicità
  * (Blue, 2/10: «come impatto sopra con gli altri, però leggermente
  * distaccato»): dice cosa fa l'effetto, quanto in fondo arriva il gesto, da
- * 1 a 7, e c'è in ogni lancio (almeno 1); sta fuori dal tetto dei tre e
- * prende il posto del +5 delle imprese impossibili, che diventano il 6 e il
- * 7. Sotto, i sei Ambiti che dicono quanto: Bersagli, Condizioni, Durata,
- * Portata, Intensità, Precisione, ognuno da 0 a 7, letto con una, due o tre
+ * 1 a 7, e c'è in ogni lancio (almeno 1); sta fuori dal tetto dei tre.
+ * Sotto, i sei Ambiti che dicono quanto: Bersagli, Condizioni, Durata,
+ * Portata, Intensità, Precisione, ognuno da 1 a 7, letto con una, due o tre
  * lenti (misure alternative della stessa cosa: in un lancio se ne usa una).
- * Lo 0 è la base e non costa niente, ogni livello vale il suo numero; la
- * soglia è l'Epicità più la somma degli Ambiti. Nella Portata la prima
+ * Un Ambito che non serve non c'è (nei dati sta a 0) e l'effetto resta al
+ * minimo; la soglia è il Conto del Sistema (sistema.js). Nella Portata la prima
  * riga vale nello scontro e la seconda fuori; la terza, il Legame (Blue,
  * 3/10), quando arrivi al bersaglio attraverso quello che vi lega, e non
  * misura la distanza ma quanto ti è vicino; nell'Intensità i Danni servono

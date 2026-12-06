@@ -28,7 +28,7 @@ assert.deepEqual(effectSphereLevels(proiettare), { forces: 2, prime: 1 });
 assert.deepEqual(effectSphereLevels(curvare), { forces: 2 });
 // L'Epicità di un effetto parte dal suo livello (Blue, 2/10); una scritta a parte vince; mai sotto 1 né sopra 7.
 assert.equal(effectEpic(curvare), 2);
-// Le imprese impossibili che il libro scrive (2/10): Viaggiare nel tempo 7, Rianimare un morto recente 6.
+// Il miracolo e l'impossibile che il libro scrive (2/10): Viaggiare nel tempo 7, Rianimare un morto recente 6.
 assert.deepEqual([findEffetto("time-5-viaggiare-nel-tempo")?.epic, effectEpic(findEffetto("time-5-viaggiare-nel-tempo"))], [7, 7]);
 assert.deepEqual([findEffetto("spirit-4-rianimare-un-morto-recente")?.epic, effectEpic(findEffetto("spirit-4-rianimare-un-morto-recente"))], [6, 6]);
 assert.equal(EFFETTI.filter((entry) => entry.epic).length, 2, "solo le due scritte nel libro; gli altri partono dal loro livello");

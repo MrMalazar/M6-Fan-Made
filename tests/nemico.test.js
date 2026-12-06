@@ -171,7 +171,7 @@ assert.equal(aMano({ range: 9 }).righe.find((r) => r.id === "range").lente.id, "
 // Un effetto scritto prima del 29/9 con l'Impatto: l'Impatto non conta, e l'Epicità 1 si vede fra gli Ambiti.
 const vecchio = magickDelNemico(datiNemico({ magick: { on: true, arete: 2, effetti: { v: { nome: "Vecchio", soglia: 6, ambiti: { impact: 3, duration: 1, potency: 2 }, lentePotenza: "danni" } } } }));
 assert.deepEqual([vecchio.effetti[0].soglia, vecchio.effetti[0].ambiti.map((a) => a.id), vecchio.effetti[0].danni], [2, ["epic", "duration", "potency"], 2], "l'Intensità 2 fa da base, la Durata 1 non aggiunge; due dadi dei danni");
-// Un vecchio effetto impossibile: il +5 di allora è l'Epicità 6, che fa da base.
+// Un vecchio effetto col segno «impossibile»: vale l'Epicità 6, che fa da base.
 const vecchioImpossibile = magickDelNemico(datiNemico({ magick: { on: true, arete: 2, effetti: { v: { nome: "Vecchio", soglia: 8, impossibile: true, ambiti: { impact: 3, potency: 2 } } } } }));
 assert.deepEqual([vecchioImpossibile.effetti[0].soglia, vecchioImpossibile.effetti[0].ambiti.map((a) => [a.id, a.level])], [6, [["epic", 6], ["potency", 2]]]);
 const scritto = magickDelNemico(datiNemico({ magick: { on: true, arete: 2, effetti: { v: { nome: "Scritto", soglia: 9, impossibile: true, ambiti: { potency: 4 } } } } }));

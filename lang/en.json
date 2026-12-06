@@ -404,15 +404,15 @@
       "precision": "Precision",
       "area": "Area",
       "TableTitle": "The Scopes",
-      "TableHint": "Scopes give a Magick effect its measure. On top, Epicness, from 1 to 7, says how deep the gesture goes; below, six Scopes from 1 to 7 say how much. A Scope the effect does not need is not there, and the effect stays at its minimum, which is the first column. Each Scope is read through one, two or three lenses, alternative measures of the same thing: a casting uses one. The threshold is the count of the Scopes: the highest Scope, Epicness included, is the base, and every other Scope in use adds 1 if it sits above your Arete; the count stops at 10. A casting uses at most three Scopes; Epicness does not count.",
+      "TableHint": "Scopes give a Magick effect its measure. On top, Epicness, from 1 to 7, says how deep the gesture goes; below, six Scopes from 1 to 7 say how much. A Scope the effect does not need is not there, and the effect stays at its minimum, which is the first column. Each Scope is read through one, two or three lenses, alternative measures of the same thing: a casting uses one. The threshold is the count of the Scopes: the highest Scope, Epicness included, is the base, and every other Scope in use adds 1 if it sits above your Arete; the threshold stays between 1 and 10. A casting uses at most three Scopes; Epicness does not count.",
       "TableModes": "In Range the Fight lens applies in combat, Narrative outside it and Bond when you reach the target through what ties you; in Intensity, Damage is for the fight: the Storyteller declares when a combat reading applies. In Duration the Combat lens counts game time, Scene counts world time. The other lenses (Subjects, Area, Malus and bonus, Complexity, Weight, Influence, Detail, Information) are free, good in any scene.",
       "TableSuccesses": "Scope",
       "TableReading": "Lens",
       "TableNote": "Scopes channel the generality and variability of Magick effects: think an effect in as few Scopes as possible, by need and goal.",
       "Desc": {
-        "epic": "How deep the gesture goes: from 1, a trick, to 7, the impossible. The player picks it from the examples and the Storyteller corrects it. Every casting has it, at least 1, and it does not count among the three Scopes. It is read apart from the Consensus: a fate rewritten through coincidences is Coincidental and worth 6.",
+        "epic": "How deep the gesture goes: from 1, a trick, to 7, the impossible. The player picks it from the examples and the Storyteller corrects it. Every casting has it, at least 1, and it does not count among the three Scopes. It is read apart from the type of casting: a fate rewritten through coincidences is Coincidental and worth 6.",
         "targets": "Who or what takes the effect. Subjects are counted one by one; Area takes everything inside a space, companions and the mage included.",
-        "conditions": "What the effect leaves on someone and under which terms it works. Malus and bonus says how much it weighs: the bonus is the malus turned around, and it never enters Magick castings. Complexity is the clauses that rule it.",
+        "conditions": "What the effect leaves on someone and under which terms it works. Malus and bonus says how much it weighs: the bonus is the malus turned around. Complexity is the clauses that rule it, one per level, and they do not touch the other Scopes.",
         "duration": "How long the effect stands. Combat counts game time, in a fight and in played scenes; Scene counts world time, for what must last off-scene. The Storyteller says which one applies.",
         "range": "How far the effect reaches. Fight and Narrative measure distance: to act on what you cannot perceive you need Correspondence. Bond measures how close the target is to you, from blood (1) to the faintest thread (7): with a bond you reach them wherever they are, even without Correspondence. The closer of who they are to you and what you hold of theirs counts.",
         "potency": "How strong the effect is. Damage applies in a fight: one damage die per level, where the spark deals 2 damage and the star 4. Weight says how much the effect moves or holds. Influence says how much it changes a person, from their emotions up to steering them, and it is not a Condition.",
@@ -455,7 +455,7 @@
           "7": "+7"
         },
         "targetsArea": {
-          "0": "A point",
+          "0": "One target",
           "1": "Room",
           "2": "Building",
           "3": "Block",
@@ -476,13 +476,13 @@
         },
         "conditionsComplexity": {
           "0": "None",
-          "1": "Very simple",
-          "2": "Simple",
-          "3": "Articulated",
-          "4": "Long",
-          "5": "Complex",
-          "6": "Very complex",
-          "7": "Contract level"
+          "1": "One clause",
+          "2": "Two clauses",
+          "3": "Three clauses",
+          "4": "Four clauses",
+          "5": "Five clauses",
+          "6": "Six clauses",
+          "7": "Seven clauses"
         },
         "duration": {
           "0": "1",
@@ -545,7 +545,7 @@
           "7": "7 dice"
         },
         "potencyWeight": {
-          "0": "1 kg",
+          "0": "Nothing",
           "1": "10 kg",
           "2": "100 kg",
           "3": "2 t",
@@ -555,7 +555,7 @@
           "7": "A mountain"
         },
         "potencyInfluence": {
-          "0": "A hesitation",
+          "0": "None",
           "1": "The emotions",
           "2": "An opinion or an action",
           "3": "A choice",
@@ -606,7 +606,7 @@
           "7": "Seven more targets, picked one by one."
         },
         "targetsArea": {
-          "0": "Only the point touched, no space around it.",
+          "0": "A single target.",
           "1": "A closed space: a room, a carriage, a lift.",
           "2": "A whole house or building, floors and cellars included.",
           "3": "Several blocks, streets in between.",
@@ -627,13 +627,13 @@
         },
         "conditionsComplexity": {
           "0": "The effect fires at once and applies to everything it touches. No clause.",
-          "1": "A single clause, about whom, when or where. Only for your own.",
-          "2": "Two clauses that do not touch each other. Only for your own, only at night.",
-          "3": "The effect waits for a fact to fire, or has an exception, and the Storyteller must follow the scene to know when. When the key turns; everyone but the boss.",
-          "4": "Three or four clauses together: write it down, because at the table a piece gets lost. Only for your own, only at night, while the door stays shut.",
-          "5": "Clauses that depend on one another, and one changes the meaning of another. If a stranger enters the alarm fires, but only if the door was shut.",
-          "6": "A rulebook: different cases with different answers. A friend passes, a foe stays out, a Sleeper gets lost in the corridor.",
-          "7": "A pact among several parties, with duties, exceptions and penalties for who breaks it. Who betrays the pact stays Mute until they make amends."
+          "1": "One complete sentence, with a subject, a verb and an object, between 3 and 20 words.",
+          "2": "Two complete sentences. Each further clause widens the number of words you may use.",
+          "3": "Three complete sentences. Each further clause widens the number of words you may use.",
+          "4": "Four complete sentences. Each further clause widens the number of words you may use.",
+          "5": "Five complete sentences. Each further clause widens the number of words you may use.",
+          "6": "Six complete sentences. Each further clause widens the number of words you may use.",
+          "7": "Seven complete sentences. Each further clause widens the number of words you may use."
         },
         "duration": {
           "0": "The effect happens and ends within the casting turn.",
@@ -689,7 +689,7 @@
           "7": "Seven damage dice: the empty face deals no damage, the spark deals 2, the star 4."
         },
         "potencyWeight": {
-          "0": "A book.",
+          "0": "The effect moves and holds no weight.",
           "1": "A full backpack.",
           "2": "A person.",
           "3": "A car.",
@@ -699,7 +699,7 @@
           "7": "A mountain."
         },
         "potencyInfluence": {
-          "0": "They stop for an instant, lose the thread, look away; then they are as before.",
+          "0": "The effect does not change the person.",
           "1": "You change what they feel: you calm them, scare them, move them.",
           "2": "They change their mind about you, about an offer, about a fact.",
           "3": "They change a decision: they open the door, do not call the police, sign the contract.",

@@ -1008,7 +1008,7 @@ export function magickDelNemico(dati = datiNemico(), { aperte = new Set(), attri
     // La soglia si conta sugli Ambiti dell'effetto con l'Areté del nemico (il
     // Sistema): quella scritta resta solo per un effetto senza Ambiti. Un
     // effetto scritto prima del 29/9 può portare l'Impatto: è uscito, e non
-    // conta. Se era un'impresa impossibile (il +5 di prima), l'Epicità è 6.
+    // conta. Se portava il vecchio segno «impossibile», l'Epicità è 6.
     const scritti = oggetto(row.ambiti);
     const conImpatto = intero(scritti.impact) > 0;
     const letti = { ...scritti, ...(row.impossibile && !intero(scritti[EPIC_SCOPE]) ? { [EPIC_SCOPE]: 6 } : {}) };

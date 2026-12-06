@@ -1350,7 +1350,7 @@
     }
    ],
    "thresholdText": "3 (Intensità 3)",
-   "use": "In genere serve a riportare un compagno morto in questa sessione, e cambia la direzione del capitolo; il Narratore può dichiararla impresa impossibile (+5).",
+   "use": "In genere serve a riportare un compagno morto in questa sessione, e cambia la direzione del capitolo.",
    "powers": [
     "il-ritorno"
    ],
@@ -1642,7 +1642,7 @@
     }
    ],
    "thresholdText": "4 (Durata 4)",
-   "use": "In genere serve a piegare il corso della storia in un luogo per una sessione; la valle in cui il tempo va all'indietro per sempre è un'impresa impossibile.",
+   "use": "In genere serve a piegare il corso della storia in un luogo per una sessione.",
    "powers": [
     "il-narratore-ti-ascolta",
     "impresa-impossibile"
