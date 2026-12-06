@@ -8645,7 +8645,7 @@
    "formulaName": "Rivoluzionare",
    "link": "regola",
    "grimorioEffect": "",
-   "note": "il +5 statico",
+   "note": "sull'Epicità",
    "flavor": "«Impossibile è una parola per chi non ha studiato abbastanza.»",
    "level": 5,
    "access": [
@@ -8659,7 +8659,7 @@
     "rows": [
      {
       "spheres": [],
-      "text": "Una volta per sessione un tuo lancio di quella Sfera ignora il +5 statico delle imprese impossibili."
+      "text": "Una volta per sessione, in un tuo lancio di Magick di quella Sfera, riduci di 2 l'Ambito Epicità e ottieni 1 successo di base."
      },
      {
       "spheres": [

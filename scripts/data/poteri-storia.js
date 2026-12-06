@@ -1,5 +1,5 @@
 // GENERATO da tools/storia-poteri.mjs: non si scrive a mano.
-// La storia del catalogo dei poteri (versioni 26aaf72, 22e870e, fcf17d7, 15f7a2c, 01539af, 2cb20fc, 80c526a, a8c6221, 4ec8359, fb33ef8, 98d0273 di scripts/data/poteri.js):
+// La storia del catalogo dei poteri (versioni a0d7322, 75caa58, 26aaf72, 22e870e, fcf17d7, 15f7a2c, 01539af, 2cb20fc, 80c526a, a8c6221, 4ec8359, fb33ef8, 98d0273 di scripts/data/poteri.js):
 // per potere e per campo, le impronte dei valori che il catalogo aveva prima e che oggi non ha più.
 // scripts/poteri-allinea.js riscrive un campo di una riga solo se è ancora uno di questi (o se manca).
 export const STORIA_POTERI = Object.freeze({
@@ -839,6 +839,7 @@ export const STORIA_POTERI = Object.freeze({
    "01cb2e86"
   ],
   "text": [
+   "46995b08",
    "bc6224bb"
   ],
   "flavor": [
@@ -874,7 +875,8 @@ export const STORIA_POTERI = Object.freeze({
    "01cb2e86"
   ],
   "text": [
-   "1994e15c"
+   "1994e15c",
+   "e13f5ac4"
   ],
   "flavor": [
    "caff7a97"
@@ -894,6 +896,7 @@ export const STORIA_POTERI = Object.freeze({
    "01cb2e86"
   ],
   "text": [
+   "af2e3259",
    "bd633add"
   ],
   "amalgam": [
@@ -938,7 +941,8 @@ export const STORIA_POTERI = Object.freeze({
    "01cb2e86"
   ],
   "text": [
-   "54d91bef"
+   "54d91bef",
+   "d6cc4be3"
   ],
   "flavor": [
    "51d3e78e"
@@ -1038,6 +1042,9 @@ export const STORIA_POTERI = Object.freeze({
   ]
  },
  "peso-piuma": {
+  "text": [
+   "26aa93c3"
+  ],
   "paradox": [
    "ed1cf5ec"
   ]
@@ -2754,6 +2761,7 @@ export const STORIA_POTERI = Object.freeze({
    "350ca8af"
   ],
   "text": [
+   "39afdb8d",
    "c4c1e283"
   ],
   "flavor": [
@@ -2763,6 +2771,7 @@ export const STORIA_POTERI = Object.freeze({
    "0d2afc07"
   ],
   "effects": [
+   "11add6fb",
    "3a36f09e",
    "741638a5"
   ]
@@ -2845,6 +2854,9 @@ export const STORIA_POTERI = Object.freeze({
  "impresa-impossibile": {
   "dot": [
    "350ca8af"
+  ],
+  "text": [
+   "b769259b"
   ],
   "flavor": [
    "bb37c309"

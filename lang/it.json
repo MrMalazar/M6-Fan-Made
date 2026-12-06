@@ -411,8 +411,8 @@
       "TableNote": "Gli Ambiti servono a canalizzare la generalità e la variabilità degli effetti di Magick: è consigliato pensare un effetto nel minor numero di Ambiti possibile, ragionando per necessità e obiettivo.",
       "Desc": {
         "epic": "Quanto in fondo arriva il gesto: da 1, un trucco, a 7, l'impossibile. Il giocatore la sceglie sugli esempi e il Narratore la corregge. C'è in ogni lancio, almeno 1, e non conta fra i tre Ambiti. Si legge a parte dal tipo di lancio: un destino riscritto a colpi di coincidenze è Accidentale e vale 6.",
-        "targets": "Chi o cosa prende l'effetto. I Soggetti si contano uno per uno; l'Area prende tutto quello che sta dentro uno spazio, i compagni e il mago compresi.",
-        "conditions": "Cosa l'effetto lascia addosso e a quali patti funziona. Malus e bonus dice quanto pesa: il bonus è il malus girato. La Complessità sono le clausole che lo regolano, una per livello, e non toccano gli altri Ambiti.",
+        "targets": "Chi o cosa prende l'effetto: scegli se colpire dei bersagli o un'area. I Soggetti si contano uno per uno; l'Area prende tutto quello che sta dentro uno spazio, i compagni e il mago compresi. Per lasciare fuori qualcuno da un'Area aggiungi le Condizioni: ogni clausola toglie una persona.",
+        "conditions": "Cosa l'effetto lascia addosso e a quali patti funziona. Malus e bonus dice quanto pesa: il bonus è il malus girato. La Complessità sono le clausole che lo regolano, una per livello. Da sole non toccano gli altri Ambiti; con l'Area nel lancio ogni clausola lascia fuori una persona.",
         "duration": "Quanto resta in piedi l'effetto. Combattimento conta in tempo di gioco, nello scontro e nelle scene giocate; Scenica in tempo del mondo, per quello che deve durare fuori scena. Quale si legge lo dice il Narratore.",
         "range": "Fin dove arriva l'effetto. Scontro e Narrativa misurano la distanza: per agire su quello che non percepisci serve la Corrispondenza. Il Legame misura quanto ti è vicino il bersaglio, dal sangue (1) al filo più esile (7): con un legame lo raggiungi ovunque sia, anche senza Corrispondenza. Conta il più stretto fra chi è per te e cosa hai di suo.",
         "potency": "Quanto è forte l'effetto. I Danni valgono nello scontro: un dado dei danni per livello, dove la scintilla fa 2 danni e la stellina 4. Il Peso dice quanto l'effetto muove o regge. L'Influenza dice quanto cambia una persona, dalle emozioni fino a pilotarla, e non è una Condizione.",
@@ -627,7 +627,7 @@
         },
         "conditionsComplexity": {
           "0": "L'effetto scatta subito e vale per tutto quello che tocca. Nessuna clausola.",
-          "1": "Una frase finita, con un soggetto, un verbo e un complemento, fra le 3 e le 20 parole.",
+          "1": "Una frase finita, con un soggetto, un verbo e un complemento, fra le 3 e le 20 parole. Per esempio: «Quando il sole oggi tramonterà, tu ti trasformerai in un rospo.»",
           "2": "Due frasi finite. Ogni clausola in più allarga il numero di parole che si possono usare.",
           "3": "Tre frasi finite. Ogni clausola in più allarga il numero di parole che si possono usare.",
           "4": "Quattro frasi finite. Ogni clausola in più allarga il numero di parole che si possono usare.",

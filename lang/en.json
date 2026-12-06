@@ -411,8 +411,8 @@
       "TableNote": "Scopes channel the generality and variability of Magick effects: think an effect in as few Scopes as possible, by need and goal.",
       "Desc": {
         "epic": "How deep the gesture goes: from 1, a trick, to 7, the impossible. The player picks it from the examples and the Storyteller corrects it. Every casting has it, at least 1, and it does not count among the three Scopes. It is read apart from the type of casting: a fate rewritten through coincidences is Coincidental and worth 6.",
-        "targets": "Who or what takes the effect. Subjects are counted one by one; Area takes everything inside a space, companions and the mage included.",
-        "conditions": "What the effect leaves on someone and under which terms it works. Malus and bonus says how much it weighs: the bonus is the malus turned around. Complexity is the clauses that rule it, one per level, and they do not touch the other Scopes.",
+        "targets": "Who or what takes the effect: choose whether to hit targets or an area. Subjects are counted one by one; Area takes everything inside a space, companions and the mage included. To leave someone out of an Area add Conditions: each clause removes one person.",
+        "conditions": "What the effect leaves on someone and under which terms it works. Malus and bonus says how much it weighs: the bonus is the malus turned around. Complexity is the clauses that rule it, one per level. On their own they do not touch the other Scopes; with Area in the casting each clause leaves one person out.",
         "duration": "How long the effect stands. Combat counts game time, in a fight and in played scenes; Scene counts world time, for what must last off-scene. The Storyteller says which one applies.",
         "range": "How far the effect reaches. Fight and Narrative measure distance: to act on what you cannot perceive you need Correspondence. Bond measures how close the target is to you, from blood (1) to the faintest thread (7): with a bond you reach them wherever they are, even without Correspondence. The closer of who they are to you and what you hold of theirs counts.",
         "potency": "How strong the effect is. Damage applies in a fight: one damage die per level, where the spark deals 2 damage and the star 4. Weight says how much the effect moves or holds. Influence says how much it changes a person, from their emotions up to steering them, and it is not a Condition.",
@@ -627,7 +627,7 @@
         },
         "conditionsComplexity": {
           "0": "The effect fires at once and applies to everything it touches. No clause.",
-          "1": "One complete sentence, with a subject, a verb and an object, between 3 and 20 words.",
+          "1": "One complete sentence, with a subject, a verb and an object, between 3 and 20 words. For example: «When the sun sets today, you will turn into a toad.»",
           "2": "Two complete sentences. Each further clause widens the number of words you may use.",
           "3": "Three complete sentences. Each further clause widens the number of words you may use.",
           "4": "Four complete sentences. Each further clause widens the number of words you may use.",
